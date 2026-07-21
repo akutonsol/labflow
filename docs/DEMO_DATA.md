@@ -1,8 +1,9 @@
 # LabFlow — Demonstration Data Strategy
 
 How LabFlow's fictional data is authored so screens are coherent, dashboards
-aggregate correctly, and nothing is random or real. **No fixtures are created in
-this phase** — this is the contract they will follow (Phase 1).
+aggregate correctly, and nothing is random or real. The fixtures and read-only
+repositories are implemented in `src/data/` (Phase 1B); this document is their
+governing contract.
 
 ## Principles
 
@@ -49,30 +50,86 @@ if desired, running a documented offset over fixture dates). Because fixtures ar
 authored relative to this anchor, shifting it moves the whole dataset coherently.
 This will be documented in `CUSTOMIZATION.md` when the fixtures land.
 
-## Proposed fixtures layer (Phase 1, not built yet)
+## Fixtures layer (Phase 1B — built)
 
 ```
 src/data/
-  demoDate.ts        DEMO_TODAY + date helpers (pure, deterministic)
-  fixtures/          departments, sites, clients, providers, tests/panels,
-                     orders, specimens, aliquots, workItems, results,
-                     qcRuns, controls, equipment, inventory, staff/roles
-  repositories/      typed read accessors + derived selectors (aggregations)
-  index.ts           controlled barrel
+  fixtures/
+    _time.ts         pure ISO timestamp helpers anchored to DEMO_NOW
+    organization.ts  organization · facility · departments · collection sites
+    people.ts        staff · clients · providers · demo patients
+    catalog.ts       test definitions · panels · reference ranges
+    equipment.ts     equipment · maintenance records
+    inventory.ts     inventory items · reagent lots
+    quality.ts       control lots · QC runs
+    operations.ts    orders → ordered tests → specimens → aliquots →
+                     work items → results → reports (deterministic builder)
+    index.ts         re-exports raw collections
+  dataset.ts         DemoDataset type + frozen DEMO_DATASET
+  validation/
+    validateDataset.ts   validateDemoDataset / assertValidDemoDataset
+  repositories/      read-only query layer (one file per area) + query utils
+  index.ts           controlled barrel (dataset + validation + repositories)
 ```
 
-- **Repositories** expose read-only accessors (`getOrders()`,
-  `getWorkItemsByDepartment()`, `getDashboardKpis()`), so screens never import raw
-  arrays and dashboard aggregates are computed in one place from fixture records.
-- **Fixture validation (Phase 1B):** every fixture record is parsed with its
-  Phase 1A schema, and a validation test asserts **cross-entity referential
-  integrity** — every referenced id (e.g. `Order.specimenIds`, `Result.workItemId`)
-  resolves to an existing fixture. The domain schemas parse independently; this
-  fixture pass is what guarantees the graph is internally consistent.
-- **Volume/consistency targets (indicative):** ~6 departments, 3 sites, ~12
-  clients, ~25 providers, ~40 tests across ~10 panels, ~120 orders, ~200
-  specimens, ~350 work items/results, ~60 QC runs, ~25 instruments, ~50 inventory
-  lots. Tuned so lists paginate and charts look real without being unwieldy.
+Master data (organization, people, catalog, equipment, inventory, quality) is
+authored as literal arrays. The tightly-coupled **operational graph** is built by
+a deterministic pass over a fixed table of order archetypes — same output every
+run, reciprocal IDs guaranteed by construction. `DEMO_DATASET` is deep-frozen.
+
+### Final entity counts
+
+| Entity             | n   |     | Entity          | n   |     | Entity             | n   |
+| ------------------ | --- | --- | --------------- | --- | --- | ------------------ | --- |
+| organizations      | 1   |     | referenceRanges | 15  |     | results            | 62  |
+| facilities         | 1   |     | orders          | 28  |     | reports            | 12  |
+| departments        | 6   |     | orderedTests    | 80  |     | qualityControlRuns | 8   |
+| collectionSites    | 3   |     | specimens       | 38  |     | controlLots        | 3   |
+| staffUsers         | 12  |     | aliquots        | 6   |     | equipment          | 8   |
+| clients            | 8   |     | workItems       | 76  |     | maintenanceRecords | 8   |
+| referringProviders | 14  |     | testDefinitions | 18  |     | inventoryItems     | 18  |
+| demoPatients       | 22  |     | testPanels      | 4   |     | reagentLots        | 20  |
+
+### Validating modified fixtures
+
+After editing any fixture, run the validator (used by the test suite, dev, and
+buyers):
+
+```ts
+import { DEMO_DATASET, validateDemoDataset } from "./src/data";
+const { ok, issues } = validateDemoDataset(DEMO_DATASET); // { ok, issues[] }
+// or: assertValidDemoDataset(DEMO_DATASET)  // throws DatasetValidationError
+```
+
+It parses every collection with its Zod schema and checks duplicate IDs,
+cross-entity references, reciprocal relationships, timestamp ordering, and
+status/timestamp coherence. Invalid records are reported, never discarded.
+`npm run test:run` runs this automatically.
+
+### Repository conventions & read-only limitation
+
+Screens read through the **repositories** (`orderRepository`, `specimenRepository`,
+…), never raw arrays. They are **synchronous and strictly read-only** — there are
+no create/update/delete/assign/verify/release/adjust methods, no server
+simulation, and no artificial latency. Lists support case-insensitive search,
+multi-value filters, deterministic (stable, tie-broken) sorting, and
+`{ items, total }` pagination. Returned data is frozen and copied, so consumers
+cannot mutate `DEMO_DATASET`. Presentation-only UI actions in later phases stay
+local to the component and never write back to this dataset.
+
+### Replacing fixtures with a real API (buyer guide)
+
+A buyer swaps demo data for a backend by reimplementing the repository objects to
+call `fetch`/GraphQL/etc. and return the **same shapes** (`ListResult<T>`, entity
+types). Because screens depend only on the repository interface — not on
+`DEMO_DATASET` — no screen code changes. (Async APIs would change return types to
+`Promise<…>`; adapt call sites accordingly.)
+
+### Stored vs. calculated interpretation
+
+Result `interpretation` is **authored/stored** on each fixture result. Nothing in
+the data layer derives interpretation from a value or reference range, and there
+is no QC or clinical calculation — consistent with the domain contract.
 
 ## Safety rules
 

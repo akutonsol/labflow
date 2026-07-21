@@ -93,8 +93,9 @@ clinical logic, and no compliance claims.
 
 The blueprint is backed by typed, runtime-validated domain contracts (Zod) under
 [src/domain/](src/domain/) with a deterministic demo clock in
-[src/demo/clock.ts](src/demo/clock.ts). Fixtures and screens are built on these
-in later phases.
+[src/demo/clock.ts](src/demo/clock.ts). A coherent fictional dataset for
+**Northstar Diagnostics** and a read-only query layer live in
+[src/data/](src/data/). Screens are built on these in later phases.
 
 ## Licensing
 

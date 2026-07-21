@@ -170,6 +170,37 @@ src/demo/
 Imports use clear relative paths (no `@/` alias configured; one can be added
 later without new dependencies).
 
+## Demonstration data & repositories (Phase 1B)
+
+A deterministic fictional dataset for Northstar Diagnostics plus a read-only
+query layer, under `src/data/` (see [DEMO_DATA.md](DEMO_DATA.md) for counts and
+the buyer guide):
+
+```
+src/data/
+  fixtures/      literal master data + a deterministic operational-graph builder
+  dataset.ts     frozen DEMO_DATASET (deep-frozen) + DemoDataset type
+  validation/    validateDemoDataset / assertValidDemoDataset (+ tests)
+  repositories/  one read-only repository per area + pure query utils
+  index.ts       barrel: dataset + validation + repositories
+```
+
+- **Deterministic:** no randomness and no wall clock — every timestamp derives
+  from the `DEMO_NOW` anchor via pure arithmetic, so the dataset is byte-stable.
+- **Schema-validated & coherent:** `validateDemoDataset` parses every collection
+  with its Phase 1A Zod schema and checks duplicate ids, cross-entity references,
+  reciprocal links, timestamp ordering, and status/timestamp coherence.
+- **Read-only:** repositories are synchronous and expose only queries (list with
+  filter/search/sort/pagination, `get…`). No mutation methods, no server
+  simulation, no latency. Returned data is frozen/copied so `DEMO_DATASET` can't
+  be mutated. Presentation-only UI actions (later phases) stay local and never
+  write back.
+- **Swappable:** a buyer replaces demo data with a real API by reimplementing the
+  repository objects to return the same shapes — screens depend on the repository
+  interface, not on `DEMO_DATASET`.
+- **Not in the bundle yet:** no screen imports `src/data/` in this phase, so it is
+  tree-shaken out of the production build.
+
 ## Out of scope (by design, for this phase)
 
 Data tables, charts, and laboratory workflow screens are intentionally not
