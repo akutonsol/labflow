@@ -6,6 +6,22 @@ visual tone, and whether an existing theme token fits. **These are demonstration
 states** — transitions illustrate a plausible flow and never represent clinically
 valid authorization. Interactive vs. presentation-only is flagged per machine.
 
+## Implementation (Phase 1A)
+
+These contracts are implemented as Zod-backed readonly metadata:
+
+- Status values + metadata: [../src/domain/workflow/statuses.ts](../src/domain/workflow/statuses.ts)
+- Allowed transitions + `getAllowedTransitions`: [../src/domain/workflow/transitions.ts](../src/domain/workflow/transitions.ts)
+- Priority / integrity / interpretation / exception: [../src/domain/workflow/classifications.ts](../src/domain/workflow/classifications.ts)
+
+Machine values in code **exactly match this document** (enforced by tests). Each
+status/classification carries a constrained `tone`
+(`neutral|info|brand|success|warning|danger|critical`) and, for classifications,
+an abstract non-color `indicator` key — never a raw color. The nuanced lab tokens
+in the tables below (status-in-progress, status-pending, result-critical, …) are
+resolved by the Phase 1C StatusBadge from the status value + tone. Transitions are
+**metadata, not execution** — nothing here performs or authorizes a transition.
+
 ## Token & accessibility notes
 
 - **Existing semantic tokens:** `success`, `warning`, `danger`, `info`,

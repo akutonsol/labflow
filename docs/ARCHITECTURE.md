@@ -129,6 +129,47 @@ Planned feature source will live under `src/data/` (fixtures + repositories),
 consuming semantic tokens and the existing shell. The blueprint is a
 documentation contract; no domain models, fixtures, or feature UI exist yet.
 
+## Domain layer (Phase 1A)
+
+Shared, typed data contracts consumed by future fixtures and screens. Zod
+schemas with `z.infer` types; readonly metadata; no classes, no UI imports, no
+browser/network/current-time access.
+
+```
+src/domain/
+  common/        ids.ts · primitives.ts · pagination.ts     (validated scalars)
+  workflow/      metadata.ts · statuses.ts · transitions.ts · classifications.ts
+  organization/  organization.ts   people/ people.ts   catalog/ catalog.ts
+  orders/ specimens/ work/ results/ quality/ equipment/ inventory/
+  index.ts       controlled barrel — import { OrderSchema, type Order, … }
+src/demo/
+  clock.ts       DEMO_TODAY / DEMO_NOW + pure date helpers
+```
+
+- **Schema ↔ type:** every schema is the runtime contract; its `z.infer` type is
+  the compile-time shape. Schemas parse **independently** (ID-based
+  relationships, no embedded graphs, no recursion).
+- **Deterministic time rule:** the domain and demo layers never call `Date.now()`
+  or `new Date()`. All relative time derives from the fixed `DEMO_TODAY`
+  (`2026-07-21`) / `DEMO_NOW` anchors in `src/demo/clock.ts`, whose helpers are
+  pure integer arithmetic.
+- **Workflow metadata ≠ execution:** the seven frozen status machines
+  (order, specimen, work-item, result, QC, equipment, inventory) expose readonly
+  metadata + allowed transitions; `getAllowedTransitions` describes possibilities
+  and never mutates or performs anything. Presentation-only flows are flagged.
+- **Stored vs. calculated:** result `interpretation` is stored presentation data,
+  never inferred from a value; the domain has no clinical logic.
+- **Tone vocabulary:** status/classification metadata carry a constrained,
+  UI-agnostic `tone` (`neutral|info|brand|success|warning|danger|critical`) and
+  an abstract `indicator` key — never raw colors or lucide imports. Phase 1C's
+  StatusBadge maps these to tokens (and adds `critical`).
+- **Future fixture validation:** Phase 1B adds `src/data/` fixtures + repositories
+  and a fixture-validation test asserting cross-entity referential integrity
+  (every referenced id resolves) using these schemas.
+
+Imports use clear relative paths (no `@/` alias configured; one can be added
+later without new dependencies).
+
 ## Out of scope (by design, for this phase)
 
 Data tables, charts, and laboratory workflow screens are intentionally not

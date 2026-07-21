@@ -91,6 +91,11 @@ The blueprint models a fictional laboratory (**Northstar Diagnostics**) for
 demonstration only. LabFlow remains a frontend template — no backend, no real
 clinical logic, and no compliance claims.
 
+The blueprint is backed by typed, runtime-validated domain contracts (Zod) under
+[src/domain/](src/domain/) with a deterministic demo clock in
+[src/demo/clock.ts](src/demo/clock.ts). Fixtures and screens are built on these
+in later phases.
+
 ## Licensing
 
 The LabFlow application source is a commercial product. See

@@ -191,10 +191,10 @@ Breadcrumbs derive from navigation + route metadata
 | -------------------------------- | --------------------------------------------------- |
 | `/dashboard`                     | Dashboard                                           |
 | `/orders`                        | Lab Operations › Orders                             |
-| `/orders/:orderId`               | Lab Operations › Orders › `ORD-2026-01042`          |
-| `/specimens/:specimenId`         | Lab Operations › Specimens › `SPC-2026-009331`      |
+| `/orders/:orderId`               | Lab Operations › Orders › `ORD-DEMO-01042`          |
+| `/specimens/:specimenId`         | Lab Operations › Specimens › `SPC-DEMO-009331`      |
 | `/quality-control`               | Quality › Quality Control                           |
-| `/quality-control/runs/:qcRunId` | Quality › Quality Control › Runs › `QC-2026-002145` |
+| `/quality-control/runs/:qcRunId` | Quality › Quality Control › Runs › `QC-DEMO-002145` |
 | `/settings/users`                | System › Settings › Users & Roles                   |
 
 The current `breadcrumbsFor` handles top-level items; **Phase 1** extends it to

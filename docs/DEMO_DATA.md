@@ -32,8 +32,12 @@ this phase** — this is the contract they will follow (Phase 1).
 
 ## Fixed demonstration date
 
+Implemented in [../src/demo/clock.ts](../src/demo/clock.ts) (Phase 1A) as pure,
+deterministic anchors — the domain/demo layers never read the wall clock:
+
 ```
-DEMO_TODAY = 2026-07-21   // "today" for all relative computations
+DEMO_TODAY = 2026-07-21               // "today" for all relative computations
+DEMO_NOW   = 2026-07-21T09:30:00-05:00 // fixed "now" (mid-morning, Central Time)
 ```
 
 All relative labels ("received today", "expiring in 5 days", TAT windows) are
@@ -60,6 +64,11 @@ src/data/
 - **Repositories** expose read-only accessors (`getOrders()`,
   `getWorkItemsByDepartment()`, `getDashboardKpis()`), so screens never import raw
   arrays and dashboard aggregates are computed in one place from fixture records.
+- **Fixture validation (Phase 1B):** every fixture record is parsed with its
+  Phase 1A schema, and a validation test asserts **cross-entity referential
+  integrity** — every referenced id (e.g. `Order.specimenIds`, `Result.workItemId`)
+  resolves to an existing fixture. The domain schemas parse independently; this
+  fixture pass is what guarantees the graph is internally consistent.
 - **Volume/consistency targets (indicative):** ~6 departments, 3 sites, ~12
   clients, ~25 providers, ~40 tests across ~10 panels, ~120 orders, ~200
   specimens, ~350 work items/results, ~60 QC runs, ~25 instruments, ~50 inventory
