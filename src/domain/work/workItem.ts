@@ -13,11 +13,11 @@ import {
   StaffUserIdSchema,
 } from "../common/ids.js";
 import { IsoDateTimeSchema } from "../common/primitives.js";
-import { WorkItemStatusSchema } from "../workflow/statuses.js";
+import { WorkItemStatusSchema } from "../workflow/schemas.js";
 import {
   OrderPrioritySchema,
   OperationalExceptionSchema,
-} from "../workflow/classifications.js";
+} from "../workflow/classificationSchemas.js";
 
 export const WorkItemSchema = z.object({
   id: WorkItemIdSchema,

@@ -9,7 +9,7 @@ import {
 import {
   RESULT_INTERPRETATION_METADATA,
   type ResultInterpretation,
-} from "../../domain/index.js";
+} from "../../domain/definitions.js";
 import { StatusBadgeBase } from "./StatusBadgeBase.js";
 import { type BadgeSize } from "./presentation.js";
 

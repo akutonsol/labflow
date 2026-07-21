@@ -41,4 +41,49 @@ export default tseslint.config(
       globals: globals.node,
     },
   },
+  // Domain presentation boundary: status/display primitives and the /foundation
+  // preview must stay Zod-free. They import the lightweight `src/domain/
+  // definitions.js`, never Zod, the schema-bearing `domain/index` barrel, the
+  // schema modules, or the data layer. Keeps runtime validation out of the bundle.
+  {
+    files: [
+      "src/components/status/**/*.{ts,tsx}",
+      "src/components/display/**/*.{ts,tsx}",
+      "src/preview/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "zod",
+              message:
+                "Presentation code must not import Zod. Use the lightweight src/domain/definitions.js.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["**/domain/index", "**/domain/index.js"],
+              message:
+                "Import the lightweight src/domain/definitions.js, not the schema-bearing domain barrel.",
+            },
+            {
+              group: [
+                "**/schemas",
+                "**/schemas.js",
+                "**/classificationSchemas",
+                "**/classificationSchemas.js",
+              ],
+              message: "Presentation code must not import Zod schema modules.",
+            },
+            {
+              group: ["**/data/**"],
+              message: "Display primitives must not import the data layer.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

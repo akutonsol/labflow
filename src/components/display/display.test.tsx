@@ -4,7 +4,7 @@ import { EntityIdentifier } from "./EntityIdentifier.js";
 import { LaboratoryValue } from "./LaboratoryValue.js";
 import { DateTimeText } from "./DateTimeText.js";
 import { formatDateTime } from "./dateTimeFormat.js";
-import type { ResultValue } from "../../domain/index.js";
+import type { ResultValue } from "../../domain/definitions.js";
 
 describe("EntityIdentifier", () => {
   it("preserves the full value (even when truncated)", () => {

@@ -26,7 +26,7 @@ import {
   RESULT_INTERPRETATION_VALUES,
   OPERATIONAL_EXCEPTION_VALUES,
   type ResultValue,
-} from "../domain/index.js";
+} from "../domain/definitions.js";
 
 const DEMO_ISO = "2026-07-21T09:30:00-05:00";
 

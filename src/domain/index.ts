@@ -1,9 +1,10 @@
 /**
- * LabFlow domain — public entry.
+ * LabFlow domain — full public entry (**includes runtime Zod schemas**).
  *
- * Every schema, inferred type, workflow status/metadata, transition helper, and
- * classification vocabulary is re-exported here. Consumers (fixtures in Phase 1B,
- * screens later) import from this barrel, e.g.:
+ * Use this at data boundaries (fixtures, dataset validation, repositories).
+ * Browser **presentation** code must NOT import this barrel — importing any of
+ * its values pulls the Zod schemas into the bundle. Presentation code imports the
+ * lightweight, Zod-free `src/domain/definitions.ts` instead (enforced by ESLint).
  *
  *   import { OrderSchema, type Order, ORDER_STATUS_METADATA } from "../domain";
  *
@@ -15,11 +16,14 @@ export * from "./common/ids.js";
 export * from "./common/primitives.js";
 export * from "./common/pagination.js";
 
-// workflow (metadata, statuses, transitions, classifications)
+// workflow — lightweight definitions (values, types, metadata, transitions)…
 export * from "./workflow/metadata.js";
 export * from "./workflow/statuses.js";
 export * from "./workflow/transitions.js";
 export * from "./workflow/classifications.js";
+// …and the runtime Zod schemas built from them.
+export * from "./workflow/schemas.js";
+export * from "./workflow/classificationSchemas.js";
 
 // entities
 export * from "./organization/organization.js";

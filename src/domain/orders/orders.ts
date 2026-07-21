@@ -23,9 +23,9 @@ import {
   StaffUserIdSchema,
 } from "../common/ids.js";
 import { IsoDateTimeSchema } from "../common/primitives.js";
-import { OrderStatusSchema } from "../workflow/statuses.js";
-import { WorkItemStatusSchema } from "../workflow/statuses.js";
-import { OrderPrioritySchema } from "../workflow/classifications.js";
+import { OrderStatusSchema } from "../workflow/schemas.js";
+import { WorkItemStatusSchema } from "../workflow/schemas.js";
+import { OrderPrioritySchema } from "../workflow/classificationSchemas.js";
 
 export const OrderSchema = z.object({
   id: OrderIdSchema,

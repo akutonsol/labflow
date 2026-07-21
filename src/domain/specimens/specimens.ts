@@ -25,8 +25,8 @@ import {
   IsoDateTimeSchema,
   DisplayNameSchema,
 } from "../common/primitives.js";
-import { SpecimenStatusSchema } from "../workflow/statuses.js";
-import { SpecimenIntegritySchema } from "../workflow/classifications.js";
+import { SpecimenStatusSchema } from "../workflow/schemas.js";
+import { SpecimenIntegritySchema } from "../workflow/classificationSchemas.js";
 import { SpecimenTypeSchema } from "../catalog/catalog.js";
 
 export const CONTAINER_TYPE_VALUES = [

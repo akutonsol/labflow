@@ -8,7 +8,7 @@ import {
   type QualityControlStatus,
   type EquipmentStatus,
   type InventoryStatus,
-} from "../../domain/index.js";
+} from "../../domain/definitions.js";
 import { StatusBadgeBase } from "./StatusBadgeBase.js";
 import { STATUS_ICON, type BadgeSize } from "./presentation.js";
 

@@ -103,10 +103,26 @@ language stays consistent (see `src/components/status/` and
 - **No workflow mutation.** These are presentational only — they render state,
   they never change it.
 
+### Import boundary (Zod-free UI)
+
+The domain has two entry points:
+
+- **`src/domain/definitions.ts`** — lightweight, Zod-free (values, union types,
+  metadata, transitions, `ResultValue`). **UI components import from here.**
+- **`src/domain/index.ts`** — the full barrel including runtime Zod schemas. Used
+  by fixtures, dataset validation, and repositories — **not** by UI.
+
+An ESLint rule blocks `src/components/status`, `src/components/display`, and
+`src/preview` from importing `zod`, the `domain/index` barrel, or schema modules,
+so a badge never drags runtime validation into the browser bundle.
+
 ### Adding a new status safely
 
-1. Add the value to the frozen domain enum + metadata in
-   `src/domain/workflow/` (statuses or classifications), including its `tone`.
+1. Add the machine value to its readonly array **and** its `*_METADATA` record
+   (with a `tone`) in the lightweight module — `src/domain/workflow/statuses.ts`
+   or `classifications.ts`. The union type and the co-located Zod enum
+   (`src/domain/workflow/schemas.ts` / `classificationSchemas.ts`, built from the
+   same array) update automatically — values and schema stay in sync.
 2. If it needs a non-color icon, map its value in
    [`src/components/status/presentation.ts`](../src/components/status/presentation.ts)
    (`STATUS_ICON` or `INDICATOR_ICON`).

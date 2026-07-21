@@ -19,8 +19,8 @@ import {
   DisplayNameSchema,
   NumericValueSchema,
 } from "../common/primitives.js";
-import { QualityControlStatusSchema } from "../workflow/statuses.js";
-import { InventoryStatusSchema } from "../workflow/statuses.js";
+import { QualityControlStatusSchema } from "../workflow/schemas.js";
+import { InventoryStatusSchema } from "../workflow/schemas.js";
 
 export const QualityControlRunSchema = z.object({
   id: QualityControlRunIdSchema,

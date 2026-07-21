@@ -1,4 +1,7 @@
-import type { ResultValue, ResultInterpretation } from "../../domain/index.js";
+import type {
+  ResultValue,
+  ResultInterpretation,
+} from "../../domain/definitions.js";
 import { ResultInterpretationBadge } from "../status/index.js";
 import { cn } from "../../lib/cn.js";
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { labflow } from "../../theme/themes/labflow.js";
-import type { SemanticTone } from "../../domain/index.js";
+import type { SemanticTone } from "../../domain/definitions.js";
 import type { SemanticColorTokens } from "../../theme/tokens/semantic.js";
 
 /** WCAG relative-luminance contrast for two hex colors (alpha ignored). */

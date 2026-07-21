@@ -28,7 +28,7 @@ import {
   OPERATIONAL_EXCEPTION_VALUES,
   OPERATIONAL_EXCEPTION_METADATA,
   type WorkflowName,
-} from "../../domain/index.js";
+} from "../../domain/definitions.js";
 
 const WORKFLOW_CASES: ReadonlyArray<[WorkflowName, readonly string[]]> = [
   ["order", ORDER_STATUS_VALUES],

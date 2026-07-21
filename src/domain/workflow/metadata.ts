@@ -1,16 +1,16 @@
 /**
- * Shared metadata vocabulary for workflow statuses and classifications.
+ * Shared metadata vocabulary for workflow statuses and classifications —
+ * **lightweight, Zod-free**. Safe for browser presentation code to import.
  *
- * `tone` is a **constrained, UI-agnostic** semantic vocabulary — never a raw
- * color and never a CSS class. Phase 1C maps a tone (and, for lab-specific
- * cases, the concrete status value) onto Badge/StatusBadge tokens. `critical`
- * is retained here as domain metadata even though the current Badge component
- * does not yet expose it; the Phase 1C StatusBadge provides that mapping.
+ * `tone` is a constrained, UI-agnostic semantic vocabulary — never a raw color
+ * and never a CSS class. Phase 1C maps a tone onto Badge/StatusBadge tokens.
+ * `critical` is retained here even though the base `Badge` does not expose it;
+ * the Phase 1C StatusBadge provides that mapping.
  *
  * `indicator` is an abstract, icon-library-agnostic key or short text so the
- * domain layer never imports lucide-react (or any UI). The UI resolves it.
+ * domain never imports lucide-react (or any UI). The runtime `SemanticToneSchema`
+ * lives in `schemas.ts` (built from `SEMANTIC_TONES`).
  */
-import { z } from "zod";
 
 export const SEMANTIC_TONES = [
   "neutral",
@@ -22,12 +22,10 @@ export const SEMANTIC_TONES = [
   "critical",
 ] as const;
 
-export const SemanticToneSchema = z.enum(SEMANTIC_TONES);
-export type SemanticTone = z.infer<typeof SemanticToneSchema>;
+export type SemanticTone = (typeof SEMANTIC_TONES)[number];
 
 export const EMPHASIS_LEVELS = ["low", "medium", "high"] as const;
-export const EmphasisSchema = z.enum(EMPHASIS_LEVELS);
-export type Emphasis = z.infer<typeof EmphasisSchema>;
+export type Emphasis = (typeof EMPHASIS_LEVELS)[number];
 
 /** Metadata for one status in a workflow state machine. */
 export interface WorkflowStatusMeta<S extends string> {

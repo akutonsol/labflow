@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import type { SemanticTone } from "../../domain/index.js";
+import type { SemanticTone } from "../../domain/definitions.js";
 import { cn } from "../../lib/cn.js";
 import {
   BADGE_SIZE,

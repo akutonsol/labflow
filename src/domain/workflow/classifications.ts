@@ -8,13 +8,11 @@
  * clinical decision logic. Each record carries a non-color `indicator` (abstract
  * icon key or flag glyph) so the UI never relies on color alone.
  */
-import { z } from "zod";
 import type { ClassificationMeta } from "./metadata.js";
 
 /* --------------------------------------------------------- order priority - */
 export const ORDER_PRIORITY_VALUES = ["routine", "urgent", "stat"] as const;
-export const OrderPrioritySchema = z.enum(ORDER_PRIORITY_VALUES);
-export type OrderPriority = z.infer<typeof OrderPrioritySchema>;
+export type OrderPriority = (typeof ORDER_PRIORITY_VALUES)[number];
 
 export const ORDER_PRIORITY_METADATA: Readonly<
   Record<OrderPriority, ClassificationMeta<OrderPriority>>
@@ -55,8 +53,7 @@ export const SPECIMEN_INTEGRITY_VALUES = [
   "leaking",
   "temperature-excursion",
 ] as const;
-export const SpecimenIntegritySchema = z.enum(SPECIMEN_INTEGRITY_VALUES);
-export type SpecimenIntegrity = z.infer<typeof SpecimenIntegritySchema>;
+export type SpecimenIntegrity = (typeof SPECIMEN_INTEGRITY_VALUES)[number];
 
 export const SPECIMEN_INTEGRITY_METADATA: Readonly<
   Record<SpecimenIntegrity, ClassificationMeta<SpecimenIntegrity>>
@@ -122,8 +119,8 @@ export const RESULT_INTERPRETATION_VALUES = [
   "indeterminate",
   "not-applicable",
 ] as const;
-export const ResultInterpretationSchema = z.enum(RESULT_INTERPRETATION_VALUES);
-export type ResultInterpretation = z.infer<typeof ResultInterpretationSchema>;
+export type ResultInterpretation =
+  (typeof RESULT_INTERPRETATION_VALUES)[number];
 
 export const RESULT_INTERPRETATION_METADATA: Readonly<
   Record<ResultInterpretation, ClassificationMeta<ResultInterpretation>>
@@ -194,8 +191,8 @@ export const OPERATIONAL_EXCEPTION_VALUES = [
   "qc-hold",
   "manual-review-required",
 ] as const;
-export const OperationalExceptionSchema = z.enum(OPERATIONAL_EXCEPTION_VALUES);
-export type OperationalException = z.infer<typeof OperationalExceptionSchema>;
+export type OperationalException =
+  (typeof OPERATIONAL_EXCEPTION_VALUES)[number];
 
 export const OPERATIONAL_EXCEPTION_METADATA: Readonly<
   Record<OperationalException, ClassificationMeta<OperationalException>>

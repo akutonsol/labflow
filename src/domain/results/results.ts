@@ -25,8 +25,9 @@ import {
   TextualValueSchema,
   UnitSchema,
 } from "../common/primitives.js";
-import { ResultStatusSchema } from "../workflow/statuses.js";
-import { ResultInterpretationSchema } from "../workflow/classifications.js";
+import { ResultStatusSchema } from "../workflow/schemas.js";
+import { ResultInterpretationSchema } from "../workflow/classificationSchemas.js";
+import type { ResultValue } from "./resultValue.js";
 
 /** Discriminated result value. `kind` selects numeric / textual / qualitative. */
 export const ResultValueSchema = z.discriminatedUnion("kind", [
@@ -45,7 +46,19 @@ export const ResultValueSchema = z.discriminatedUnion("kind", [
     value: z.string().trim().min(1).max(80),
   }),
 ]);
-export type ResultValue = z.infer<typeof ResultValueSchema>;
+
+// The runtime schema and the lightweight `ResultValue` type must stay identical.
+type _SchemaMatchesType =
+  z.infer<typeof ResultValueSchema> extends ResultValue ? true : never;
+type _TypeMatchesSchema =
+  ResultValue extends z.infer<typeof ResultValueSchema> ? true : never;
+const _resultValueContractCheck: [_SchemaMatchesType, _TypeMatchesSchema] = [
+  true,
+  true,
+];
+void _resultValueContractCheck;
+
+export type { ResultValue } from "./resultValue.js";
 
 export const ResultSchema = z.object({
   id: ResultIdSchema,

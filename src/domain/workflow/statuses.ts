@@ -11,7 +11,6 @@
  * (`under-review`) is presentation-only; Order / Specimen / Work-item flows are
  * interactive demonstrations.
  */
-import { z } from "zod";
 import type { WorkflowStatusMeta } from "./metadata.js";
 
 /* --------------------------------------------------------------- order ---- */
@@ -22,8 +21,7 @@ export const ORDER_STATUS_VALUES = [
   "completed",
   "cancelled",
 ] as const;
-export const OrderStatusSchema = z.enum(ORDER_STATUS_VALUES);
-export type OrderStatus = z.infer<typeof OrderStatusSchema>;
+export type OrderStatus = (typeof ORDER_STATUS_VALUES)[number];
 
 export const ORDER_STATUS_METADATA: Readonly<
   Record<OrderStatus, WorkflowStatusMeta<OrderStatus>>
@@ -80,8 +78,7 @@ export const SPECIMEN_STATUS_VALUES = [
   "completed",
   "rejected",
 ] as const;
-export const SpecimenStatusSchema = z.enum(SPECIMEN_STATUS_VALUES);
-export type SpecimenStatus = z.infer<typeof SpecimenStatusSchema>;
+export type SpecimenStatus = (typeof SPECIMEN_STATUS_VALUES)[number];
 
 export const SPECIMEN_STATUS_METADATA: Readonly<
   Record<SpecimenStatus, WorkflowStatusMeta<SpecimenStatus>>
@@ -153,8 +150,7 @@ export const WORK_ITEM_STATUS_VALUES = [
   "completed",
   "blocked",
 ] as const;
-export const WorkItemStatusSchema = z.enum(WORK_ITEM_STATUS_VALUES);
-export type WorkItemStatus = z.infer<typeof WorkItemStatusSchema>;
+export type WorkItemStatus = (typeof WORK_ITEM_STATUS_VALUES)[number];
 
 export const WORK_ITEM_STATUS_METADATA: Readonly<
   Record<WorkItemStatus, WorkflowStatusMeta<WorkItemStatus>>
@@ -218,8 +214,7 @@ export const RESULT_STATUS_VALUES = [
   "released",
   "amended",
 ] as const;
-export const ResultStatusSchema = z.enum(RESULT_STATUS_VALUES);
-export type ResultStatus = z.infer<typeof ResultStatusSchema>;
+export type ResultStatus = (typeof RESULT_STATUS_VALUES)[number];
 
 export const RESULT_STATUS_METADATA: Readonly<
   Record<ResultStatus, WorkflowStatusMeta<ResultStatus>>
@@ -283,8 +278,8 @@ export const QUALITY_CONTROL_STATUS_VALUES = [
   "failed",
   "under-review",
 ] as const;
-export const QualityControlStatusSchema = z.enum(QUALITY_CONTROL_STATUS_VALUES);
-export type QualityControlStatus = z.infer<typeof QualityControlStatusSchema>;
+export type QualityControlStatus =
+  (typeof QUALITY_CONTROL_STATUS_VALUES)[number];
 
 export const QUALITY_CONTROL_STATUS_METADATA: Readonly<
   Record<QualityControlStatus, WorkflowStatusMeta<QualityControlStatus>>
@@ -347,8 +342,7 @@ export const EQUIPMENT_STATUS_VALUES = [
   "warning",
   "offline",
 ] as const;
-export const EquipmentStatusSchema = z.enum(EQUIPMENT_STATUS_VALUES);
-export type EquipmentStatus = z.infer<typeof EquipmentStatusSchema>;
+export type EquipmentStatus = (typeof EQUIPMENT_STATUS_VALUES)[number];
 
 export const EQUIPMENT_STATUS_METADATA: Readonly<
   Record<EquipmentStatus, WorkflowStatusMeta<EquipmentStatus>>
@@ -404,8 +398,7 @@ export const INVENTORY_STATUS_VALUES = [
   "out-of-stock",
   "quarantined",
 ] as const;
-export const InventoryStatusSchema = z.enum(INVENTORY_STATUS_VALUES);
-export type InventoryStatus = z.infer<typeof InventoryStatusSchema>;
+export type InventoryStatus = (typeof INVENTORY_STATUS_VALUES)[number];
 
 export const INVENTORY_STATUS_METADATA: Readonly<
   Record<InventoryStatus, WorkflowStatusMeta<InventoryStatus>>

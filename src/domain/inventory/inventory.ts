@@ -19,7 +19,7 @@ import {
   QuantitySchema,
   ActiveFlagSchema,
 } from "../common/primitives.js";
-import { InventoryStatusSchema } from "../workflow/statuses.js";
+import { InventoryStatusSchema } from "../workflow/schemas.js";
 
 export const INVENTORY_CATEGORY_VALUES = [
   "reagent",

@@ -1,7 +1,7 @@
 import {
   OPERATIONAL_EXCEPTION_METADATA,
   type OperationalException,
-} from "../../domain/index.js";
+} from "../../domain/definitions.js";
 import { StatusBadgeBase } from "./StatusBadgeBase.js";
 import { INDICATOR_ICON, type BadgeSize } from "./presentation.js";
 

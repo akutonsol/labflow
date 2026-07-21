@@ -1,7 +1,7 @@
 import {
   ORDER_PRIORITY_METADATA,
   type OrderPriority,
-} from "../../domain/index.js";
+} from "../../domain/definitions.js";
 import { StatusBadgeBase } from "./StatusBadgeBase.js";
 import { INDICATOR_ICON, type BadgeSize } from "./presentation.js";
 

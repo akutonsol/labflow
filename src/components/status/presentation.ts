@@ -31,7 +31,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { SEMANTIC_TONES, type SemanticTone } from "../../domain/index.js";
+import { SEMANTIC_TONES, type SemanticTone } from "../../domain/definitions.js";
 
 export interface TonePresentation {
   /** Badge surface + text classes (semantic utilities only). */

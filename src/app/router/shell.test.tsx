@@ -132,3 +132,13 @@ describe("mobile navigation drawer", () => {
     expect(h1()).toHaveTextContent("Orders");
   });
 });
+
+describe("lazy /foundation route", () => {
+  it("renders the code-split design foundation preview", async () => {
+    renderAt("/foundation");
+    // Lazy chunk resolves asynchronously behind Suspense.
+    expect(
+      await screen.findByText("Design foundation preview"),
+    ).toBeInTheDocument();
+  });
+});

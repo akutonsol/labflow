@@ -234,6 +234,47 @@ components/display/       EntityIdentifier, LaboratoryValue, DateTimeText,
 No theme tokens were added: the existing set covers all seven tones at WCAG AA in
 both modes (verified by a contrast test).
 
+## Domain layers: lightweight definitions vs. runtime schemas (Phase 1C.1)
+
+The domain is split so **presentation code never pulls Zod into the browser
+bundle**, while runtime validation stays mandatory at data boundaries:
+
+| Layer                       | Modules                                                                                                                       | Imports Zod? | Consumed by                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------ |
+| **Lightweight definitions** | `workflow/{metadata,statuses,classifications,transitions}.ts`, `results/resultValue.ts`, barrel **`domain/definitions.ts`**   | **No**       | UI components, `/foundation`               |
+| **Runtime schemas**         | `workflow/{schemas,classificationSchemas}.ts`, `common/*`, entity schemas, `results/results.ts`, barrel **`domain/index.ts`** | Yes          | fixtures, dataset validation, repositories |
+
+- **One source of truth.** Machine values live once as readonly arrays in the
+  lightweight modules; union types derive from them; Zod enums are built from the
+  same arrays (`z.enum(ORDER_STATUS_VALUES)`). The `ResultValue` TS shape lives in
+  `results/resultValue.ts` and `results.ts` asserts its Zod schema matches it.
+- **Import rule (enforced by ESLint `no-restricted-imports`):** files under
+  `src/components/status`, `src/components/display`, and `src/preview` may import
+  `domain/definitions.js` but **not** `zod`, the `domain/index` barrel, or any
+  schema module. A transitive import-boundary test
+  (`src/components/boundary.test.ts`) proves no presentation entry point can reach
+  Zod.
+
+  ```ts
+  // ✅ presentation code
+  import {
+    ORDER_STATUS_METADATA,
+    type OrderStatus,
+  } from "../../domain/definitions.js";
+  // ❌ would pull Zod into the bundle
+  import { OrderStatusSchema } from "../../domain/index.js";
+  ```
+
+- **`/foundation` is code-split** (`React.lazy` + `Suspense`): the design-preview
+  primitives load only when that route is visited; the primary shell routes never
+  download them. Result: the main application chunk carries **no Zod and no
+  foundation-preview weight**. Runtime validation still runs wherever a dataset is
+  loaded or validated (`src/data`).
+
+**Extending safely (buyers):** add a new value to the lightweight array + metadata
+**and** rely on the co-located Zod enum (built from that array) — the schema, union
+type, and metadata update together. Never move Zod into UI code.
+
 ## Out of scope (by design, for this phase)
 
 Data tables, charts, and laboratory workflow screens are intentionally not

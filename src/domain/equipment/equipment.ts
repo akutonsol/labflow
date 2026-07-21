@@ -19,7 +19,7 @@ import {
   DisplayNameSchema,
   ActiveFlagSchema,
 } from "../common/primitives.js";
-import { EquipmentStatusSchema } from "../workflow/statuses.js";
+import { EquipmentStatusSchema } from "../workflow/schemas.js";
 
 export const EquipmentSchema = z.object({
   id: EquipmentIdSchema,
