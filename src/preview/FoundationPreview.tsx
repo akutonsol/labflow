@@ -1,63 +1,69 @@
 import { FlaskConical } from "lucide-react";
-import { Button } from "../components/ui/index.js";
-import { Card } from "../components/ui/index.js";
-import { MetricReadout } from "../components/ui/index.js";
+import { Button, Card, MetricReadout } from "../components/ui/index.js";
 import { ModeToggle } from "../theme-mode/ModeToggle.js";
+import {
+  WorkflowStatusBadge,
+  PriorityBadge,
+  SpecimenIntegrityBadge,
+  ResultInterpretationBadge,
+  OperationalExceptionBadge,
+} from "../components/status/index.js";
+import {
+  EntityIdentifier,
+  LaboratoryValue,
+  DateTimeText,
+} from "../components/display/index.js";
+import {
+  ORDER_STATUS_VALUES,
+  SPECIMEN_STATUS_VALUES,
+  WORK_ITEM_STATUS_VALUES,
+  RESULT_STATUS_VALUES,
+  QUALITY_CONTROL_STATUS_VALUES,
+  EQUIPMENT_STATUS_VALUES,
+  INVENTORY_STATUS_VALUES,
+  ORDER_PRIORITY_VALUES,
+  SPECIMEN_INTEGRITY_VALUES,
+  RESULT_INTERPRETATION_VALUES,
+  OPERATIONAL_EXCEPTION_VALUES,
+  type ResultValue,
+} from "../domain/index.js";
 
-/** A status chip whose colors come only from semantic utilities (no raw color). */
-function StatusChip({
-  label,
-  className,
-}: {
-  label: string;
-  className: string;
-}) {
-  return (
-    <span
-      className={
-        "inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-medium " +
-        className
-      }
-    >
-      {label}
-    </span>
-  );
-}
+const DEMO_ISO = "2026-07-21T09:30:00-05:00";
 
-const GENERAL_STATUSES: ReadonlyArray<{ label: string; className: string }> = [
-  { label: "Success", className: "bg-success-subtle text-success" },
-  { label: "Warning", className: "bg-warning-subtle text-warning" },
-  { label: "Danger", className: "bg-danger-subtle text-danger" },
-  { label: "Info", className: "bg-info-subtle text-info" },
+const LAB_VALUES: ReadonlyArray<{
+  caption: string;
+  value: ResultValue;
+  interpretation?: Parameters<
+    typeof ResultInterpretationBadge
+  >[0]["interpretation"];
+}> = [
+  {
+    caption: "Numeric — normal",
+    value: { kind: "numeric", value: 13.9, unit: "g/dL" },
+    interpretation: "normal",
+  },
+  {
+    caption: "Numeric — high",
+    value: { kind: "numeric", value: 178, unit: "mg/dL" },
+    interpretation: "abnormal-high",
+  },
+  {
+    caption: "Numeric — critical high",
+    value: { kind: "numeric", value: 6.7, unit: "mmol/L" },
+    interpretation: "critical-high",
+  },
+  {
+    caption: "Qualitative",
+    value: { kind: "qualitative", value: "Not detected" },
+    interpretation: "normal",
+  },
 ];
 
-const LAB_STATUSES: ReadonlyArray<{ label: string; className: string }> = [
-  {
-    label: "Pending",
-    className: "bg-status-pending-subtle text-status-pending",
-  },
-  {
-    label: "In progress",
-    className: "bg-status-in-progress-subtle text-status-in-progress",
-  },
-  {
-    label: "Completed",
-    className: "bg-status-completed-subtle text-status-completed",
-  },
-  {
-    label: "Rejected",
-    className: "bg-status-rejected-subtle text-status-rejected",
-  },
-  { label: "Normal", className: "bg-result-normal-subtle text-result-normal" },
-  {
-    label: "Abnormal",
-    className: "bg-result-abnormal-subtle text-result-abnormal",
-  },
-  {
-    label: "Critical",
-    className: "bg-result-critical-subtle text-result-critical",
-  },
-];
+const TEXTUAL_VALUE: ResultValue = {
+  kind: "textual",
+  value:
+    "Specimen reviewed. No malignancy identified. Benign findings with reactive changes noted. (Fictional demonstration report — not a real result.)",
+};
 
 function Section({
   title,
@@ -164,19 +170,141 @@ export function FoundationPreview() {
         </Card>
       </Section>
 
-      <Section title="General statuses">
+      <Section title="Workflow statuses">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-28 text-xs text-fg-subtle">Order</span>
+            {ORDER_STATUS_VALUES.map((s) => (
+              <WorkflowStatusBadge key={s} workflow="order" status={s} />
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-28 text-xs text-fg-subtle">Specimen</span>
+            {SPECIMEN_STATUS_VALUES.map((s) => (
+              <WorkflowStatusBadge key={s} workflow="specimen" status={s} />
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-28 text-xs text-fg-subtle">Work item</span>
+            {WORK_ITEM_STATUS_VALUES.map((s) => (
+              <WorkflowStatusBadge key={s} workflow="workItem" status={s} />
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-28 text-xs text-fg-subtle">Result</span>
+            {RESULT_STATUS_VALUES.map((s) => (
+              <WorkflowStatusBadge key={s} workflow="result" status={s} />
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-28 text-xs text-fg-subtle">Quality control</span>
+            {QUALITY_CONTROL_STATUS_VALUES.map((s) => (
+              <WorkflowStatusBadge
+                key={s}
+                workflow="qualityControl"
+                status={s}
+              />
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-28 text-xs text-fg-subtle">Equipment</span>
+            {EQUIPMENT_STATUS_VALUES.map((s) => (
+              <WorkflowStatusBadge key={s} workflow="equipment" status={s} />
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-28 text-xs text-fg-subtle">Inventory</span>
+            {INVENTORY_STATUS_VALUES.map((s) => (
+              <WorkflowStatusBadge key={s} workflow="inventory" status={s} />
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Priorities">
         <div className="flex flex-wrap gap-2">
-          {GENERAL_STATUSES.map((s) => (
-            <StatusChip key={s.label} label={s.label} className={s.className} />
+          {ORDER_PRIORITY_VALUES.map((p) => (
+            <PriorityBadge key={p} priority={p} />
           ))}
         </div>
       </Section>
 
-      <Section title="Laboratory statuses">
+      <Section title="Specimen integrity">
         <div className="flex flex-wrap gap-2">
-          {LAB_STATUSES.map((s) => (
-            <StatusChip key={s.label} label={s.label} className={s.className} />
+          {SPECIMEN_INTEGRITY_VALUES.map((i) => (
+            <SpecimenIntegrityBadge key={i} integrity={i} />
           ))}
+        </div>
+      </Section>
+
+      <Section title="Result interpretations">
+        <div className="flex flex-wrap gap-2">
+          {RESULT_INTERPRETATION_VALUES.map((i) => (
+            <ResultInterpretationBadge key={i} interpretation={i} />
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Operational exceptions">
+        <div className="flex flex-wrap gap-2">
+          {OPERATIONAL_EXCEPTION_VALUES.map((e) => (
+            <OperationalExceptionBadge key={e} exception={e} />
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Entity identifiers">
+        <div className="flex flex-col gap-2">
+          <EntityIdentifier value="ORD-DEMO-00001" label="Order" />
+          <EntityIdentifier value="SPC-DEMO-000001" label="Specimen" />
+          <EntityIdentifier value="RES-DEMO-000001" label="Result" />
+          <div className="max-w-[12rem]">
+            <EntityIdentifier
+              value="ACC-DEMO-000000000000004120"
+              label="Accession"
+              truncate
+            />
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Laboratory values">
+        <Card variant="default" padding="lg">
+          <div className="grid gap-6 sm:grid-cols-2">
+            {LAB_VALUES.map((v) => (
+              <div key={v.caption} className="flex flex-col gap-1">
+                <span className="text-xs text-fg-subtle">{v.caption}</span>
+                <LaboratoryValue
+                  value={v.value}
+                  interpretation={v.interpretation}
+                />
+              </div>
+            ))}
+            <div className="flex flex-col gap-1 sm:col-span-2">
+              <span className="text-xs text-fg-subtle">Textual</span>
+              <LaboratoryValue
+                value={TEXTUAL_VALUE}
+                interpretation="not-applicable"
+              />
+            </div>
+          </div>
+        </Card>
+      </Section>
+
+      <Section title="Date &amp; time (America/Chicago)">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-fg">
+          <span className="flex items-center gap-2 text-sm text-fg-subtle">
+            Date
+            <DateTimeText value={DEMO_ISO} mode="date" />
+          </span>
+          <span className="flex items-center gap-2 text-sm text-fg-subtle">
+            Time
+            <DateTimeText value={DEMO_ISO} mode="time" />
+          </span>
+          <span className="flex items-center gap-2 text-sm text-fg-subtle">
+            Date &amp; time
+            <DateTimeText value={DEMO_ISO} mode="datetime" />
+          </span>
         </div>
       </Section>
 

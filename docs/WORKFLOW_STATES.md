@@ -28,10 +28,15 @@ resolved by the Phase 1C StatusBadge from the status value + tone. Transitions a
   `neutral` (surface-sunken + fg-muted), `brand`, and the lab set
   `status-pending`, `status-in-progress`, `status-completed`, `status-rejected`,
   `result-normal`, `result-abnormal`, `result-critical` (each with a `-subtle`).
-- **Badge gap (Phase 1):** the `Badge` primitive currently exposes only
-  `neutral | brand | success | warning | danger | info`. A **`StatusBadge`** (or
-  extended `Badge` tone set) will be added in Phase 1 to expose the lab tokens
-  above. This doc lists the intended tone per state.
+- **Status display primitives (Phase 1C — built):**
+  [`WorkflowStatusBadge`](../src/components/status/WorkflowStatusBadge.tsx) and the
+  classification badges (`PriorityBadge`, `SpecimenIntegrityBadge`,
+  `ResultInterpretationBadge`, `OperationalExceptionBadge`) render these states.
+  They read labels/descriptions/tone from the domain metadata and map the
+  `SemanticTone` (incl. `critical` → `result-critical`) to tokens via the single
+  presentation layer ([`presentation.ts`](../src/components/status/presentation.ts)).
+  **No new theme tokens were needed** — the existing token set covers all seven
+  tones at WCAG AA; per-status distinctions are carried by label + icon.
 - **Never color-only:** every status renders **label text + a shape/icon or dot**
   (per [../src/components/ui/Badge/Badge.tsx](../src/components/ui/Badge/Badge.tsx)
   `withDot`), so meaning survives without color perception. Directional/critical

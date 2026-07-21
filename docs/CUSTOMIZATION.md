@@ -73,6 +73,49 @@ Put UI primitives under `src/components/ui/<Name>/`, export them through the
 barrel `src/components/ui/index.ts`, use only semantic utilities, ensure a
 visible focus ring, and add an adjacent `<Name>.test.tsx`.
 
+## Status & value display primitives
+
+LabFlow renders every status/value through shared primitives so the visual
+language stays consistent (see `src/components/status/` and
+`src/components/display/`):
+
+```tsx
+<WorkflowStatusBadge workflow="specimen" status={specimen.status} />
+<PriorityBadge priority={order.priority} />
+<SpecimenIntegrityBadge integrity={specimen.integrity} />
+<ResultInterpretationBadge interpretation={result.interpretation} />
+<OperationalExceptionBadge exception={workItem.operationalException} /> {/* null-safe */}
+<EntityIdentifier value={order.id} label="Order" />
+<LaboratoryValue value={result.value} interpretation={result.interpretation} />
+<DateTimeText value={order.orderedAt} mode="datetime" /> {/* America/Chicago */}
+```
+
+- **Text comes from domain metadata; tokens/icons come from the UI.** Labels and
+  descriptions are read from the Phase 1A metadata — never hand-written in the UI.
+- **Non-color indicators.** Meaning never relies on color alone: every badge has
+  visible text, and rejected/failed/offline/quarantined/critical carry an icon.
+- **Stored interpretation.** Interpretation is displayed exactly as stored; the UI
+  never derives abnormality from a value or reference range, and `LaboratoryValue`
+  never silently rounds.
+- **Deterministic dates.** `DateTimeText` formats with an explicit timezone
+  (default `America/Chicago`) via `Intl.DateTimeFormat`; it never uses the
+  viewer's local zone or the wall clock.
+- **No workflow mutation.** These are presentational only — they render state,
+  they never change it.
+
+### Adding a new status safely
+
+1. Add the value to the frozen domain enum + metadata in
+   `src/domain/workflow/` (statuses or classifications), including its `tone`.
+2. If it needs a non-color icon, map its value in
+   [`src/components/status/presentation.ts`](../src/components/status/presentation.ts)
+   (`STATUS_ICON` or `INDICATOR_ICON`).
+3. If you add a brand-new `SemanticTone`, `TONE_PRESENTATION` (an exhaustive
+   `Record<SemanticTone, …>`) fails to compile until you add its token classes —
+   and only then would a theme token be needed (edit the theme →
+   `npm run theme:generate` → keep WCAG AA). The badge and its test pick up the
+   new value automatically.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

@@ -201,6 +201,39 @@ src/data/
 - **Not in the bundle yet:** no screen imports `src/data/` in this phase, so it is
   tree-shaken out of the production build.
 
+## Status & entity-display primitives (Phase 1C)
+
+Reusable, non-interactive primitives that turn domain metadata into one
+consistent visual language, under `src/components/`:
+
+```
+components/status/       WorkflowStatusBadge (typed by workflow), PriorityBadge,
+                         SpecimenIntegrityBadge, ResultInterpretationBadge,
+                         OperationalExceptionBadge, StatusBadgeBase, presentation.ts
+components/display/       EntityIdentifier, LaboratoryValue, DateTimeText,
+                         dateTimeFormat.ts
+```
+
+- **Metadata authoritative for text; UI authoritative for tokens/icons.** Badges
+  read labels/descriptions/tone from the Phase 1A domain metadata (no hand-written
+  label registry that could drift). `presentation.ts` is the **single** mapping
+  from the domain `SemanticTone` to semantic Tailwind utilities — an exhaustive
+  `Record<SemanticTone, …>`, so a new domain tone fails to compile until mapped.
+  Icons (lucide-react) live only in this UI layer.
+- **Never color-only.** Every badge shows visible text; rejected/failed/offline/
+  quarantined and critical results add a required icon; low/high add L/H flags and
+  arrows; critical uses the dedicated `critical` tone + explicit "Critical low/high".
+- **Stored, never derived.** `ResultInterpretationBadge`/`LaboratoryValue` display
+  the interpretation exactly as stored — no value/reference-range inference, no
+  rounding, no clinical logic. Badges are plain `<span>`s (not focusable).
+- **Deterministic time.** `DateTimeText`/`dateTimeFormat` use `Intl.DateTimeFormat`
+  with an explicit timezone (default `America/Chicago`) and locale — never the
+  viewer's machine settings, never `Date.now()`. Invalid input fails safe; valid
+  input renders a semantic `<time dateTime="…">`.
+
+No theme tokens were added: the existing set covers all seven tones at WCAG AA in
+both modes (verified by a contrast test).
+
 ## Out of scope (by design, for this phase)
 
 Data tables, charts, and laboratory workflow screens are intentionally not
