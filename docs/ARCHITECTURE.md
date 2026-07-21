@@ -65,8 +65,54 @@ Vitest + Testing Library (jsdom). Tests cover the token contract, CSS-generation
 determinism, light/dark generation, the three components (including disabled and
 loading accessibility), and the pure theme-mode preference logic.
 
+## Application shell & routing
+
+The shell is composed from small layout components under
+`src/components/layout/`:
+
+```
+AppShell        skip link + sidebar + mobile drawer + header + <main> outlet
+  Sidebar             desktop, collapsible (lg+); System group pinned bottom
+  MobileNavigation    modal drawer (< lg): focus trap, Escape/backdrop/route close
+  AppHeader           sticky; mobile nav trigger + breadcrumbs + header affordances
+  Breadcrumbs         route-aware, from navigation metadata
+  PageHeader          per-page title block (exactly one <h1>)
+  ContentFrame        max-width + responsive padding; min-w-0 for dense children
+```
+
+- **Navigation is one typed source of truth:** `src/app/navigation/navigation.ts`
+  (`NAV_GROUPS` → `NAV_ITEMS`). Sidebar, drawer, breadcrumbs, and the router all
+  derive from it — labels and paths are never duplicated.
+- **Router:** `src/app/router/` — `AppRoutes` (router-agnostic route tree) mounted
+  by `AppRouter` under `BrowserRouter` (declarative SPA mode). `AppRoutes` is
+  imported directly by tests under `MemoryRouter`.
+- **Module pages:** every operational route renders `src/pages/ModulePage.tsx`, a
+  metadata-driven placeholder (title, description, "Foundation ready" badge). No
+  per-module files, no fake data.
+- **Shell state:** `src/app/shell/` — a typed, testable sidebar-collapse
+  preference (`sidebarPreference.ts`, key `labflow-sidebar-collapsed`) plus a
+  narrow `SidebarProvider`/`useSidebar`. The mobile drawer's open state is local
+  to `AppShell` and independent of desktop collapse.
+
+### Adding a route
+
+1. Add a `NavItem` to the right group in `navigation.ts` (path, label,
+   description, icon, group).
+2. Nothing else is required: the sidebar, mobile drawer, breadcrumbs, and a
+   working placeholder route all appear automatically.
+3. To give a route a bespoke screen later, add a page component and point its
+   `<Route>` at it in `AppRoutes` instead of `ModulePage`.
+
+### Functional vs. presentation-only
+
+Navigation (sidebar/drawer/breadcrumbs) is fully functional. Some header
+affordances are **presentation-only and labeled honestly**: global search
+("Search interface — planned"), notifications (empty state), and the fictional
+profile menu (Dr. Maya Chen — disabled Profile/Preferences/Sign out; no auth).
+The theme control and mobile-nav trigger are functional.
+
 ## Out of scope (by design, for this phase)
 
-Application shell, sidebar, header, data tables, charts, and any laboratory
-workflow screens are intentionally not implemented in the foundation. The
-`preview/` screen exists only to validate the foundation visually.
+Data tables, charts, and laboratory workflow screens are intentionally not
+implemented. Operational routes render intentional placeholders; the
+`preview/` screen (now at `/foundation`) validates the design foundation.

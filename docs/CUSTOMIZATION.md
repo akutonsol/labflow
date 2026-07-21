@@ -72,3 +72,29 @@ shadows (`shadow-md`), and fonts (`font-sans`, `font-numeric`).
 Put UI primitives under `src/components/ui/<Name>/`, export them through the
 barrel `src/components/ui/index.ts`, use only semantic utilities, ensure a
 visible focus ring, and add an adjacent `<Name>.test.tsx`.
+
+## Navigation & routing
+
+The navigation information architecture lives in one typed file:
+`src/app/navigation/navigation.ts`.
+
+**Add a navigation entry / route:** add a `NavItem` to the appropriate group in
+`NAV_GROUPS` (`path`, `label`, `description`, `icon`, `group`). The sidebar,
+mobile drawer, breadcrumbs, and a working placeholder route are generated from
+it — no other edits needed. See `docs/ARCHITECTURE.md` for the details.
+
+## Sidebar preference
+
+The desktop sidebar's expanded/collapsed choice persists to `localStorage` under
+`labflow-sidebar-collapsed` via `src/app/shell/sidebarPreference.ts`. Invalid or
+unavailable storage falls back to expanded without breaking layout. This state is
+desktop-only and does not affect the mobile drawer.
+
+## Responsive navigation behavior
+
+The permanent sidebar appears at the **`lg` breakpoint (1024px) and up**. Below
+that — including tablet widths (768–1023px) — navigation is delivered through the
+modal drawer opened from the header's menu button. This single, stable breakpoint
+avoids an awkward in-between state and keeps tablet layouts predictable. The
+content frame uses `min-w-0` so future dense tables manage their own horizontal
+scroll without forcing the whole viewport to overflow.

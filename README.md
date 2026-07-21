@@ -47,7 +47,10 @@ npm install
 npm run dev      # start the dev server
 ```
 
-Open the printed local URL to see the **design foundation preview**.
+Open the printed local URL. The app opens on the **dashboard** inside the
+responsive application shell (sidebar, header, breadcrumbs). Operational routes
+currently render intentional module placeholders — no dashboards or workflows
+yet. The standalone **design foundation preview** lives at `/foundation`.
 
 ## Scripts
 
