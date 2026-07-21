@@ -1,0 +1,129 @@
+/*
+ * LabFlow — Tailwind CSS 4 entry (CSS-first).
+ *
+ * Layering:
+ *   1. Tailwind itself.
+ *   2. The generated theme: `--lf-*` custom properties for light + dark, scoped
+ *      to [data-theme="labflow"]. This establishes the flagship light theme with
+ *      NO runtime JavaScript.
+ *   3. `@theme inline`: maps Tailwind's utility namespaces onto the `--lf-*`
+ *      variables. `inline` means utilities reference the variables directly, so
+ *      switching data-mode re-skins every utility with zero rebuild.
+ *
+ * Components consume ONLY these semantic utilities (bg-surface, text-fg,
+ * border-border, ring-ring, rounded-card, shadow-md, …) — never a raw color.
+ */
+@import "tailwindcss";
+@import "./theme.generated.css";
+
+@theme inline {
+  /* surfaces */
+  --color-canvas: var(--lf-canvas);
+  --color-surface: var(--lf-surface);
+  --color-surface-raised: var(--lf-surface-raised);
+  --color-surface-sunken: var(--lf-surface-sunken);
+  --color-surface-overlay: var(--lf-surface-overlay);
+
+  /* text (utility prefix: fg) */
+  --color-fg: var(--lf-text);
+  --color-fg-muted: var(--lf-text-muted);
+  --color-fg-subtle: var(--lf-text-subtle);
+  --color-fg-inverse: var(--lf-text-inverse);
+  --color-fg-on-brand: var(--lf-text-on-brand);
+
+  /* borders */
+  --color-border: var(--lf-border);
+  --color-border-strong: var(--lf-border-strong);
+  --color-divider: var(--lf-divider);
+  --color-ring: var(--lf-ring);
+
+  /* brand */
+  --color-brand: var(--lf-brand);
+  --color-brand-hover: var(--lf-brand-hover);
+  --color-brand-active: var(--lf-brand-active);
+  --color-brand-subtle: var(--lf-brand-subtle);
+  --color-brand-text: var(--lf-brand-text);
+
+  /* interaction */
+  --color-hover: var(--lf-hover);
+  --color-selected: var(--lf-selected);
+  --color-disabled: var(--lf-disabled);
+  --color-focus: var(--lf-focus);
+
+  /* general statuses */
+  --color-success: var(--lf-success);
+  --color-success-subtle: var(--lf-success-subtle);
+  --color-warning: var(--lf-warning);
+  --color-warning-subtle: var(--lf-warning-subtle);
+  --color-danger: var(--lf-danger);
+  --color-danger-subtle: var(--lf-danger-subtle);
+  --color-info: var(--lf-info);
+  --color-info-subtle: var(--lf-info-subtle);
+
+  /* laboratory statuses (demonstration UI states only) */
+  --color-status-pending: var(--lf-status-pending);
+  --color-status-pending-subtle: var(--lf-status-pending-subtle);
+  --color-status-in-progress: var(--lf-status-in-progress);
+  --color-status-in-progress-subtle: var(--lf-status-in-progress-subtle);
+  --color-status-completed: var(--lf-status-completed);
+  --color-status-completed-subtle: var(--lf-status-completed-subtle);
+  --color-status-rejected: var(--lf-status-rejected);
+  --color-status-rejected-subtle: var(--lf-status-rejected-subtle);
+  --color-result-normal: var(--lf-result-normal);
+  --color-result-normal-subtle: var(--lf-result-normal-subtle);
+  --color-result-abnormal: var(--lf-result-abnormal);
+  --color-result-abnormal-subtle: var(--lf-result-abnormal-subtle);
+  --color-result-critical: var(--lf-result-critical);
+  --color-result-critical-subtle: var(--lf-result-critical-subtle);
+
+  /* radii */
+  --radius-control: var(--lf-radius-control);
+  --radius-card: var(--lf-radius-card);
+  --radius-panel: var(--lf-radius-panel);
+  --radius-pill: var(--lf-radius-pill);
+
+  /* fonts */
+  --font-sans: var(--lf-font-sans);
+  --font-numeric: var(--lf-font-numeric);
+
+  /* elevation */
+  --shadow-sm: var(--lf-shadow-sm);
+  --shadow-md: var(--lf-shadow-md);
+  --shadow-lg: var(--lf-shadow-lg);
+
+  /* easing */
+  --ease-standard: var(--lf-ease-standard);
+  --ease-emphasized: var(--lf-ease-emphasized);
+}
+
+/* Tokenized transition durations (Tailwind has no duration-name namespace). */
+@utility duration-fast {
+  transition-duration: var(--lf-duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--lf-duration-base);
+}
+@utility duration-slow {
+  transition-duration: var(--lf-duration-slow);
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Consistent, always-visible keyboard focus across the foundation. */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}

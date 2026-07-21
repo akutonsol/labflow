@@ -1,0 +1,6 @@
+dist
+node_modules
+coverage
+package-lock.json
+# Deterministically emitted by scripts/generate-theme.ts — not Prettier-owned.
+src/styles/theme.generated.css

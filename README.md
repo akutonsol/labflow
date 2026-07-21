@@ -1,0 +1,79 @@
+# LabFlow
+
+**Laboratory & Diagnostic Center admin dashboard — frontend template.**
+
+LabFlow is a polished, self-contained frontend template for developers and
+agencies building laboratory, pathology, diagnostic-center, and
+specimen-management **user interfaces**. It is built with Vite, React, TypeScript,
+and Tailwind CSS 4, on top of an original clinical teal / blue-green design
+system with full light and dark modes.
+
+## What this is (and is not)
+
+- ✅ A **frontend demonstration template**. All people, organizations, specimens,
+  results, and operational figures shown are **fictional** and for demonstration
+  only.
+- ❌ **Not a production LIMS** (Laboratory Information Management System).
+- ❌ **No backend, database, or external medical integrations** are included.
+- ❌ Makes **no HIPAA, regulatory, clinical-validation, or production-readiness
+  claims**. Status labels such as "critical" or "abnormal" are **visual UI states
+  in a template**, not medical assertions or diagnostic guidance.
+
+You are responsible for any backend, data handling, security, compliance, and
+validation work required for a real application.
+
+## Tech stack
+
+| Area    | Choice                                              |
+| ------- | --------------------------------------------------- |
+| Build   | Vite 8                                              |
+| UI      | React 19 + TypeScript                               |
+| Styling | Tailwind CSS 4 (CSS-first) + semantic design tokens |
+| Routing | React Router                                        |
+| Charts  | Recharts                                            |
+| Forms   | React Hook Form + Zod                               |
+| Icons   | lucide-react                                        |
+| Font    | Inter Variable (self-hosted, OFL)                   |
+| Testing | Vitest + Testing Library                            |
+| Quality | ESLint + Prettier + strict TypeScript               |
+
+No design-system dependency, private package, or backend service is required —
+the template is completely self-contained.
+
+## Getting started
+
+```bash
+npm install
+npm run dev      # start the dev server
+```
+
+Open the printed local URL to see the **design foundation preview**.
+
+## Scripts
+
+| Script                   | Purpose                                                    |
+| ------------------------ | ---------------------------------------------------------- |
+| `npm run dev`            | Start the Vite dev server                                  |
+| `npm run build`          | Type-check and build for production                        |
+| `npm run preview`        | Preview the production build locally                       |
+| `npm run typecheck`      | TypeScript, no emit                                        |
+| `npm run lint`           | ESLint                                                     |
+| `npm run format`         | Format with Prettier                                       |
+| `npm run format:check`   | Check formatting (no writes)                               |
+| `npm run test`           | Vitest (watch)                                             |
+| `npm run test:run`       | Vitest (run once)                                          |
+| `npm run theme:generate` | Regenerate `src/styles/theme.generated.css` from the theme |
+| `npm run theme:check`    | Fail if the generated theme CSS is stale                   |
+| `npm run verify`         | Run all non-mutating quality gates + production build      |
+
+## Documentation
+
+- [docs/INSTALLATION.md](docs/INSTALLATION.md) — requirements and setup
+- [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) — theming, tokens, and modes
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the foundation is organized
+
+## Licensing
+
+The LabFlow application source is a commercial product. See
+[LICENSE.md](LICENSE.md). Third-party dependencies retain their own licenses,
+recorded in [THIRD_PARTY.md](THIRD_PARTY.md).

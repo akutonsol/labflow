@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="LabFlow">
+  <rect width="32" height="32" rx="7" fill="#0E7490" />
+  <path
+    d="M13 7h6v2h-1v5.2l4.4 7.3A2 2 0 0 1 20.7 25h-9.4a2 2 0 0 1-1.7-3.5L14 14.2V9h-1V7z"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="1.8"
+    stroke-linejoin="round"
+  />
+  <path d="M12.5 18.5h7" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+</svg>
