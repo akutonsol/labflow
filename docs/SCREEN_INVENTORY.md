@@ -1,0 +1,202 @@
+# LabFlow — Screen Inventory & Route Plan
+
+Canonical Version 1 screen list. **34 required + 4 optional = 38 planned
+screens**, plus **2 deferred**. Timeline/maintenance/analytics sub-views are
+tabs of their parent screen (not separate screens); empty/loading/error are
+embedded states demonstrated across screens and collected in `/foundation`.
+
+**Legend** — Personas: Dir (Director), Sup (Supervisor), MLS, Acc (Accessioning),
+QM (Quality Mgr), Inv (Inventory), Admin. V1: **R** required · **O** optional ·
+**D** deferred. Patterns are defined in
+[IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md#reusable-ui-pattern-inventory).
+
+## 1. Dashboard — Phase 2
+
+| Screen              | Route        | Persona  | V1  | Purpose & main info                                    | Interactions                   | Patterns                                                                      | Data                                      |
+| ------------------- | ------------ | -------- | --- | ------------------------------------------------------ | ------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------------- |
+| Operations Overview | `/dashboard` | Dir, Sup | R   | KPIs, dept volume, TAT trend, priority/critical panels | filter range, drill to modules | KPI card, chart panel, data table, status/priority badge, empty/loading/error | specimens, work items, results, equipment |
+
+## 2. Orders — Phase 3
+
+| Screen               | Route              | Persona    | V1  | Purpose & main info                             | Interactions                                              | Patterns                                                  | Data                     |
+| -------------------- | ------------------ | ---------- | --- | ----------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- | ------------------------ |
+| Order List           | `/orders`          | Acc, Sup   | R   | All orders: id, client, priority, status, dates | filter/sort/search, paginate, row → detail                | data table, filter bar, status/priority badge, pagination | orders, clients          |
+| Order Details        | `/orders/:orderId` | Acc, Sup   | R   | Order + specimens + ordered tests + status      | tabs, open specimen, presentation-only cancel             | entity header, metadata grid, tabs, side panel, timeline  | orders, specimens, tests |
+| Create Order         | `/orders/new`      | Acc        | R   | Form to compose a demo order                    | select client/tests, add specimens, submit (presentation) | form field, date control, confirmation dialog             | clients, tests, sites    |
+| Test Catalog Browser | `/orders/catalog`  | Admin, Acc | O   | Browse tests/panels, codes, specimen reqs       | search/filter, open test                                  | data table, filter bar, side panel                        | tests, panels            |
+
+## 3. Specimens & accessioning — Phase 4
+
+| Screen                            | Route                     | Persona  | V1    | Purpose & main info                                  | Interactions                                       | Patterns                                          | Data                        |
+| --------------------------------- | ------------------------- | -------- | ----- | ---------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------- | --------------------------- |
+| Specimen List                     | `/specimens`              | Acc      | R     | Specimens: accession, type, status, integrity        | filter/sort/search, paginate                       | data table, filter bar, status badge, pagination  | specimens                   |
+| Accessioning Workspace            | `/specimens/accessioning` | Acc      | R     | Receive & accession queue; scan-style entry          | presentation-only accession, integrity flag, route | side panel, form field, status badge, empty state | specimens, orders           |
+| Specimen Details (+ Timeline tab) | `/specimens/:specimenId`  | Acc, MLS | R     | Specimen record, aliquots, chain-of-custody timeline | tabs, presentation-only status change              | entity header, metadata grid, tabs, timeline      | specimens, aliquots, events |
+| Collection & Routing Overview     | `/specimens/routing`      | Acc      | **D** | Site-to-lab routing view                             | —                                                  | (deferred)                                        | specimens, sites            |
+
+## 4. Work queues — Phase 5
+
+| Screen                | Route                            | Persona  | V1  | Purpose & main info                  | Interactions                           | Patterns                                      | Data                         |
+| --------------------- | -------------------------------- | -------- | --- | ------------------------------------ | -------------------------------------- | --------------------------------------------- | ---------------------------- |
+| Unified Work Queue    | `/work-queues`                   | Sup, MLS | R   | All work items across departments    | filter by dept/status/priority, sort   | data table, filter bar, status/priority badge | work items, specimens        |
+| Department Work Queue | `/work-queues/:departmentId`     | Sup, MLS | R   | One department's queue               | assign (presentation), sort, open item | data table, tabs, badges                      | work items                   |
+| Work-Item Details     | `/work-queues/items/:workItemId` | MLS      | R   | Item context: specimen, test, status | presentation-only assign/start/block   | entity header, metadata grid, side panel      | work items, specimens, tests |
+
+## 5. Results — Phase 6
+
+| Screen                       | Route                        | Persona  | V1  | Purpose & main info                                                 | Interactions                   | Patterns                                                     | Data                |
+| ---------------------------- | ---------------------------- | -------- | --- | ------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------ | ------------------- |
+| Results Workspace            | `/results`                   | Sup, MLS | R   | Results across items: value, interp, status                         | filter/sort, open result       | data table, filter bar, status/interpretation badge          | results, work items |
+| Result Detail (entry/review) | `/results/items/:workItemId` | MLS, Sup | R   | Value entry + reference range + **presentation-only** verify/review | presentation-only enter/verify | form field, metadata grid, status badge, confirmation dialog | results, ranges     |
+| Critical-Results Queue       | `/results/critical`          | Sup, Dir | R   | Critical interpretations needing attention                          | presentation-only acknowledge  | data table, status badge, empty state                        | results             |
+| Released-Report Preview      | `/results/reports/:orderId`  | Sup      | R   | Print-style released report (presentation)                          | print treatment, back          | report preview, print treatment, entity header               | orders, results     |
+
+## 6. Quality control — Phase 7
+
+| Screen               | Route                             | Persona | V1    | Purpose & main info                         | Interactions             | Patterns                                 | Data               |
+| -------------------- | --------------------------------- | ------- | ----- | ------------------------------------------- | ------------------------ | ---------------------------------------- | ------------------ |
+| QC Overview          | `/quality-control`                | QM, Sup | R     | QC status by instrument/department          | filter, drill            | KPI card, chart panel, status badge      | qc runs, equipment |
+| QC Runs              | `/quality-control/runs`           | QM, MLS | R     | List of QC runs, pass/warn/fail             | filter/sort, open run    | data table, filter bar, status badge     | qc runs            |
+| QC Run Details       | `/quality-control/runs/:qcRunId`  | QM      | R     | Run values vs. limits, Levey-Jennings chart | presentation-only review | chart panel, metadata grid, status badge | qc runs, controls  |
+| Control-Lot Overview | `/quality-control/controls`       | QM, Inv | O     | Control lots in use, expiry                 | filter, open lot         | data table, status badge                 | reagent lots       |
+| Nonconformance Log   | `/quality-control/nonconformance` | QM      | **D** | NC records                                  | —                        | (deferred)                               | qc, exceptions     |
+
+## 7. Equipment — Phase 7
+
+| Screen                                | Route                     | Persona | V1  | Purpose & main info                          | Interactions                         | Patterns                                     | Data                   |
+| ------------------------------------- | ------------------------- | ------- | --- | -------------------------------------------- | ------------------------------------ | -------------------------------------------- | ---------------------- |
+| Equipment List                        | `/equipment`              | Sup, QM | R   | Instruments: status, dept, next service      | filter/sort, open                    | data table, filter bar, status badge         | equipment              |
+| Equipment Details (+ Maintenance tab) | `/equipment/:equipmentId` | Sup, QM | R   | Instrument detail + maintenance schedule tab | presentation-only maintenance action | entity header, metadata grid, tabs, timeline | equipment, maintenance |
+
+## 8. Inventory — Phase 8
+
+| Screen              | Route                    | Persona | V1  | Purpose & main info                       | Interactions                     | Patterns                                         | Data            |
+| ------------------- | ------------------------ | ------- | --- | ----------------------------------------- | -------------------------------- | ------------------------------------------------ | --------------- |
+| Inventory Overview  | `/inventory`             | Inv     | R   | Stock health, low/expiring attention      | drill, filter                    | KPI card, data table, status badge               | inventory, lots |
+| Reagents & Supplies | `/inventory/items`       | Inv     | R   | Item list; expiration & low-stock filters | filter (expiring/low), open item | data table, filter bar, status badge, pagination | inventory items |
+| Lot Details         | `/inventory/lots/:lotId` | Inv     | R   | Lot: quantity, expiry, usage              | presentation-only adjust         | entity header, metadata grid, status badge       | reagent lots    |
+
+## 9. Clients & providers — Phase 9
+
+| Screen                  | Route                | Persona    | V1  | Purpose & main info                      | Interactions              | Patterns                                       | Data                       |
+| ----------------------- | -------------------- | ---------- | --- | ---------------------------------------- | ------------------------- | ---------------------------------------------- | -------------------------- |
+| Client List             | `/clients`           | Dir, Admin | R   | Referring organizations                  | filter/search, open       | data table, filter bar, pagination             | clients                    |
+| Client Details          | `/clients/:clientId` | Dir, Admin | R   | Client profile, providers, recent orders | tabs, open provider/order | entity header, metadata grid, tabs, data table | clients, providers, orders |
+| Referring-Provider List | `/clients/providers` | Admin      | R   | Providers across clients                 | filter/search             | data table, filter bar                         | providers, clients         |
+| Collection-Site List    | `/clients/sites`     | Dir, Admin | R   | The three collection centers             | open site                 | data table, entity header, metadata grid       | sites                      |
+
+## 10. Analytics — Phase 10
+
+| Screen                                  | Route        | Persona | V1  | Purpose & main info                         | Interactions             | Patterns                                        | Data                           |
+| --------------------------------------- | ------------ | ------- | --- | ------------------------------------------- | ------------------------ | ----------------------------------------------- | ------------------------------ |
+| Analytics (TAT · Volume · Quality tabs) | `/analytics` | Dir, QM | R   | Turnaround, volume, quality trends (tabbed) | tabs, date-range, filter | tabs, chart panel, date-range control, KPI card | orders, results, specimens, qc |
+
+## 11. Settings & administration — Phase 11
+
+| Screen                     | Route                        | Persona | V1  | Purpose & main info                             | Interactions                    | Patterns                                                  | Data              |
+| -------------------------- | ---------------------------- | ------- | --- | ----------------------------------------------- | ------------------------------- | --------------------------------------------------------- | ----------------- |
+| Settings Home              | `/settings`                  | Admin   | R   | Settings hub / cards                            | navigate                        | entity header, metadata grid                              | —                 |
+| Users & Roles              | `/settings/users`            | Admin   | R   | Fictional users & roles (**presentation-only**) | presentation-only add/edit role | data table, form field, status badge, confirmation dialog | staff, roles      |
+| Facility Settings          | `/settings/facilities`       | Admin   | R   | Facility & site configuration                   | presentation-only edit          | form field, metadata grid                                 | facilities, sites |
+| Notification Preferences   | `/settings/notifications`    | Admin   | R   | Toggle demo notification preferences            | toggle (local only)             | form field, tabs                                          | preferences       |
+| Test Catalog Configuration | `/settings/catalog`          | Admin   | O   | Configure catalog/panels (presentation)         | presentation-only edit          | data table, form field                                    | tests, panels     |
+| Reference Ranges           | `/settings/reference-ranges` | Admin   | O   | Reference ranges by test (presentation)         | presentation-only edit          | data table, form field                                    | ranges            |
+
+## 12. Utility / auth presentation — Phase 11 (outside the app shell)
+
+| Screen          | Route              | Persona | V1        | Purpose & main info                     | Interactions               | Patterns                | Data |
+| --------------- | ------------------ | ------- | --------- | --------------------------------------- | -------------------------- | ----------------------- | ---- |
+| Sign-In         | `/sign-in`         | —       | R         | **Presentation-only** sign-in (no auth) | fake submit → dashboard    | form field, error state | —    |
+| Forgot Password | `/forgot-password` | —       | R         | **Presentation-only** recovery          | fake submit → confirmation | form field, empty state | —    |
+| Not-Found       | `/*`               | —       | R (built) | 404 inside shell                        | back to dashboard          | error state             | —    |
+
+**Embedded states (not screens):** empty state, loading skeleton, error state —
+demonstrated within every screen and collected as a reference section on
+`/foundation` (added in Phase 1).
+
+---
+
+## Route plan
+
+### Application-shell routes (nested under `AppShell`)
+
+```
+/                             → redirect to /dashboard         (built)
+/dashboard                    Operations Overview
+/orders                       Order List
+/orders/new                   Create Order
+/orders/catalog               Test Catalog Browser            (optional)
+/orders/:orderId              Order Details
+/specimens                    Specimen List
+/specimens/accessioning       Accessioning Workspace
+/specimens/:specimenId        Specimen Details  (tabs: overview | timeline)
+/specimens/routing            Collection & Routing            (deferred)
+/work-queues                  Unified Work Queue
+/work-queues/:departmentId    Department Work Queue
+/work-queues/items/:workItemId Work-Item Details
+/results                      Results Workspace
+/results/items/:workItemId    Result Detail (entry/review)
+/results/critical             Critical-Results Queue
+/results/reports/:orderId     Released-Report Preview
+/quality-control              QC Overview
+/quality-control/runs         QC Runs
+/quality-control/runs/:qcRunId QC Run Details
+/quality-control/controls     Control-Lot Overview            (optional)
+/quality-control/nonconformance Nonconformance Log            (deferred)
+/equipment                    Equipment List
+/equipment/:equipmentId       Equipment Details (tabs: overview | maintenance)
+/inventory                    Inventory Overview
+/inventory/items              Reagents & Supplies
+/inventory/lots/:lotId        Lot Details
+/clients                      Client List
+/clients/:clientId            Client Details
+/clients/providers            Referring-Provider List
+/clients/sites                Collection-Site List
+/analytics                    Analytics (tabs: turnaround | volume | quality)
+/settings                     Settings Home
+/settings/users               Users & Roles
+/settings/facilities          Facility Settings
+/settings/notifications       Notification Preferences
+/settings/catalog             Test Catalog Configuration      (optional)
+/settings/reference-ranges    Reference Ranges                (optional)
+/*                            Not-Found                       (built)
+```
+
+### Routes outside the application shell (standalone)
+
+```
+/sign-in                      Sign-In (presentation-only)
+/forgot-password              Forgot Password (presentation-only)
+/foundation                   Design foundation preview       (built)
+```
+
+**Route count:** 36 required + 4 optional = **40 routes** (plus 2 deferred:
+`/specimens/routing`, `/quality-control/nonconformance`). Every route has a
+unique purpose. Detail routes use stable example identifiers (`:orderId`,
+`:specimenId`, …); **no real-looking protected data appears in any URL** — demo
+patient references use `PT-DEMO-####`.
+
+### Ordering note (relative child paths)
+
+Static child paths precede parameter paths under the same parent (e.g.
+`/orders/new` and `/orders/catalog` before `/orders/:orderId`) so specific routes
+match first — mirrors the existing `AppRoutes` pattern.
+
+## Breadcrumb expectations
+
+Breadcrumbs derive from navigation + route metadata
+([../src/app/navigation/navigation.ts](../src/app/navigation/navigation.ts)).
+
+| Route                            | Breadcrumb trail                                    |
+| -------------------------------- | --------------------------------------------------- |
+| `/dashboard`                     | Dashboard                                           |
+| `/orders`                        | Lab Operations › Orders                             |
+| `/orders/:orderId`               | Lab Operations › Orders › `ORD-2026-01042`          |
+| `/specimens/:specimenId`         | Lab Operations › Specimens › `SPC-2026-009331`      |
+| `/quality-control`               | Quality › Quality Control                           |
+| `/quality-control/runs/:qcRunId` | Quality › Quality Control › Runs › `QC-2026-002145` |
+| `/settings/users`                | System › Settings › Users & Roles                   |
+
+The current `breadcrumbsFor` handles top-level items; **Phase 1** extends it to
+append list/detail/entity crumbs from route params (entity id or resolved label).
+Current page is never a link and carries `aria-current="page"`.

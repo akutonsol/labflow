@@ -111,6 +111,24 @@ affordances are **presentation-only and labeled honestly**: global search
 profile menu (Dr. Maya Chen — disabled Profile/Preferences/Sign out; no auth).
 The theme control and mobile-nav trigger are functional.
 
+## Product blueprint (governs feature phases)
+
+The frozen Version 1 product and domain contract lives in `docs/` and governs all
+feature implementation (Phases 1–12):
+
+- [PRODUCT_SPEC.md](PRODUCT_SPEC.md) — definition, personas, dashboard IA
+- [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md) — screens + route plan
+- [DOMAIN_MODEL.md](DOMAIN_MODEL.md) — terminology & relationships
+- [WORKFLOW_STATES.md](WORKFLOW_STATES.md) — state / priority / exception contracts
+- [DEMO_DATA.md](DEMO_DATA.md) — fixtures & demo-date strategy
+- [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) — build order & reusable patterns
+- [THEMEFOREST_SCOPE.md](THEMEFOREST_SCOPE.md) — scope matrix
+
+Planned feature source will live under `src/data/` (fixtures + repositories),
+`src/components/` (shared patterns), and `src/pages/<module>/` (screens), all
+consuming semantic tokens and the existing shell. The blueprint is a
+documentation contract; no domain models, fixtures, or feature UI exist yet.
+
 ## Out of scope (by design, for this phase)
 
 Data tables, charts, and laboratory workflow screens are intentionally not

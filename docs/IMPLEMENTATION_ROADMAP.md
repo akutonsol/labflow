@@ -1,0 +1,126 @@
+# LabFlow — Implementation Roadmap & Pattern Inventory
+
+Governs how the frozen blueprint is built after Phase 0E. **No code is written in
+this phase.** Every phase ends with the standard quality gate: `npm run verify`
+green, scans clean (raw-color / forbidden-brand / private-ref / network), and no
+regression of prior tests.
+
+## Reusable UI pattern inventory
+
+Patterns shared across modules. "Central" = build once in `src/components/*` with
+tests; reuse everywhere. All patterns: semantic tokens only, light/dark, visible
+focus, keyboard operable, never color-only for meaning.
+
+| Pattern                      | Used by                             | Central?               | Accessibility                                             | Mobile                                   | Phase          |
+| ---------------------------- | ----------------------------------- | ---------------------- | --------------------------------------------------------- | ---------------------------------------- | -------------- |
+| KPI card                     | Dashboard, QC, Inventory, Analytics | Yes                    | labelled figure; text + trend glyph                       | 5-up→2-up→1-up                           | 1              |
+| Chart panel                  | Dashboard, QC, Analytics            | Yes (Recharts wrapper) | title/desc, table fallback summary, non-color series cues | stacks full-width, scroll if needed      | 1              |
+| Filter bar                   | all list screens                    | Yes                    | grouped controls, labels, clear-all                       | collapses to a filter button/sheet       | 1              |
+| Search field                 | lists, catalog                      | Yes                    | labelled input, results announced                         | full-width                               | 1              |
+| Data table                   | most list/detail screens            | Yes                    | `<table>` semantics, sortable `aria-sort`, caption        | horizontal scroll inside `min-w-0` frame | 1              |
+| Column visibility control    | data-dense tables                   | Yes                    | menu with checkboxes, persisted                           | hidden on small; sensible defaults       | 1              |
+| Sorting                      | data tables                         | Yes                    | `aria-sort`, keyboard toggle                              | same                                     | 1              |
+| Pagination                   | long lists                          | Yes                    | labelled nav, current page `aria-current`                 | compact controls                         | 1              |
+| Status badge (`StatusBadge`) | everywhere                          | Yes                    | label + dot/icon, not color-only                          | wraps                                    | 1              |
+| Priority badge               | orders, work queues                 | Yes                    | label + icon (STAT emphasis)                              | wraps                                    | 1              |
+| Entity header                | all detail screens                  | Yes                    | one `<h1>`, id, key meta, actions                         | stacks                                   | 1              |
+| Metadata grid                | detail screens                      | Yes                    | `<dl>` semantics                                          | 1-column                                 | 1              |
+| Timeline                     | specimen/order/equipment detail     | Yes                    | ordered list, time semantics                              | vertical                                 | 1              |
+| Tabs                         | detail & multi-view screens         | Yes                    | ARIA tabs, arrow-key roving                               | scrollable tablist                       | 1              |
+| Side panel                   | accessioning, work item, details    | Yes                    | focus mgmt, Escape, labelled                              | full-screen sheet                        | 1              |
+| Confirmation dialog          | presentation actions                | Yes                    | modal focus trap, Escape, labelled                        | centered sheet                           | 1              |
+| Form field                   | create order, settings, auth        | Yes                    | label/description/error assoc, RHF + Zod                  | full-width                               | 1              |
+| Date-range control           | dashboard, analytics                | Yes                    | labelled, keyboard, presets                               | sheet on mobile                          | 1 (basic) / 10 |
+| Empty state                  | all lists/panels                    | Yes                    | heading + guidance, no dead ends                          | centered                                 | 1              |
+| Loading skeleton             | async-styled areas                  | Yes                    | `aria-busy`, reduced-motion respect                       | matches layout                           | 1              |
+| Error state                  | all data areas                      | Yes                    | message + retry affordance                                | centered                                 | 1              |
+| Report preview               | released report                     | Yes                    | print semantics, one `<h1>`                               | scales down                              | 6              |
+| Print treatment              | report preview                      | Yes                    | `@media print`, hide chrome                               | n/a                                      | 6              |
+
+> These are **demonstration** patterns; all data comes from fixtures and any
+> "action" (verify, adjust, save) is presentation-only unless noted.
+
+## Phase sequencing
+
+Each phase is broken into commit-sized units. Dependencies flow downward; Phase 1
+primitives underpin everything.
+
+### Phase 1 — Shared domain & data-display foundation
+
+- Commits: (a) domain types + workflow-state maps + fixtures/repositories;
+  (b) `StatusBadge`/priority badge + interpretation/exception indicators;
+  (c) DataTable (sort/paginate/column-visibility) + FilterBar/SearchField;
+  (d) EntityHeader/MetadataGrid/Tabs/SidePanel/Timeline; (e) ChartPanel wrapper +
+  KPI card; (f) EmptyState/Skeleton/ErrorState + `/foundation` states section;
+  (g) breadcrumb extension for detail routes.
+- **Shared primitives required first:** all of the above (blocks Phases 2–11).
+- **High-risk:** DataTable a11y + responsive scroll; Tabs/SidePanel focus mgmt.
+- Quality gate: primitives tested in isolation before any screen uses them.
+
+### Phase 2 — Operations dashboard (`/dashboard`)
+
+- Depends on: Phase 1 (KPI card, chart panel, tables, badges, fixtures).
+- Commits: KPI row; three charts; four attention panels; responsive assembly.
+- High-risk: aggregation correctness (must match module lists).
+
+### Phase 3 — Orders & test catalog
+
+- Depends on: Phase 1. Commits: Order List; Order Details; Create Order (RHF+Zod);
+  Test Catalog Browser (optional).
+
+### Phase 4 — Specimens & accessioning
+
+- Commits: Specimen List; Accessioning Workspace; Specimen Details + Timeline tab.
+
+### Phase 5 — Work queues
+
+- Commits: Unified Queue; Department Queue; Work-Item Details.
+
+### Phase 6 — Results & report preview
+
+- Commits: Results Workspace; Result Detail (presentation verify/review);
+  Critical-Results Queue; Released-Report Preview + print treatment.
+- High-risk: presentation-only verify/release must read honestly (never implies real release).
+
+### Phase 7 — Quality control & equipment
+
+- Commits: QC Overview; QC Runs; QC Run Details (Levey-Jennings); Control-Lot
+  (optional); Equipment List; Equipment Details + Maintenance tab.
+
+### Phase 8 — Inventory
+
+- Commits: Inventory Overview; Reagents & Supplies (expiry/low-stock filters); Lot Details.
+
+### Phase 9 — Clients / providers / sites
+
+- Commits: Client List; Client Details; Referring-Provider List; Collection-Site List.
+
+### Phase 10 — Analytics
+
+- Commits: Analytics shell + tabs; Turnaround; Volume; Quality; date-range control.
+
+### Phase 11 — Settings & utility/auth
+
+- Commits: Settings Home; Users & Roles; Facility Settings; Notification Prefs;
+  Catalog/Reference-range config (optional); Sign-In; Forgot Password (standalone,
+  presentation-only).
+
+### Phase 12 — Marketplace polish, docs & packaging
+
+- Commits: cross-screen QA; documentation completion; performance/bundle review;
+  ThemeForest packaging per [THEMEFOREST_SCOPE.md](THEMEFOREST_SCOPE.md).
+
+## Cross-cutting
+
+- **Dependencies:** Phase 1 blocks all; Phase 2 wants representative fixtures from
+  Phase 1; report preview (6) needs the entity/print patterns.
+- **High-risk interactions:** table responsiveness, focus management (tabs, side
+  panels, dialogs, drawer already done), chart accessibility, print CSS.
+- **Optional features:** Test Catalog Browser, Control-Lot Overview, Test Catalog
+  Configuration, Reference Ranges. Built only if schedule permits; their absence
+  never breaks navigation.
+- **Explicitly deferred (post-V1):** Collection & Routing Overview, Nonconformance
+  Log, and any real backend/auth/integrations (see THEMEFOREST_SCOPE).
+- **Quality gate before each next phase:** `npm run verify` green; scans clean;
+  exactly one `<h1>` per route; no raw colors in components; presentation-only
+  actions labeled; no new dependencies without explicit approval.

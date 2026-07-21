@@ -71,9 +71,25 @@ yet. The standalone **design foundation preview** lives at `/foundation`.
 
 ## Documentation
 
+**Setup & foundation**
+
 - [docs/INSTALLATION.md](docs/INSTALLATION.md) — requirements and setup
 - [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) — theming, tokens, and modes
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the foundation is organized
+
+**Product blueprint** (governs feature implementation)
+
+- [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) — product definition, personas, dashboard IA
+- [docs/SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md) — 38 planned screens + full route plan
+- [docs/DOMAIN_MODEL.md](docs/DOMAIN_MODEL.md) — canonical terminology & relationships
+- [docs/WORKFLOW_STATES.md](docs/WORKFLOW_STATES.md) — state, priority & exception contracts
+- [docs/DEMO_DATA.md](docs/DEMO_DATA.md) — fictional demonstration-data strategy
+- [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) — build order & UI patterns
+- [docs/THEMEFOREST_SCOPE.md](docs/THEMEFOREST_SCOPE.md) — honest included / not-included / presentation-only matrix
+
+The blueprint models a fictional laboratory (**Northstar Diagnostics**) for
+demonstration only. LabFlow remains a frontend template — no backend, no real
+clinical logic, and no compliance claims.
 
 ## Licensing
 

@@ -1,0 +1,68 @@
+# LabFlow — ThemeForest Scope & Feature Matrix
+
+An honest statement of what a buyer receives. LabFlow is a **frontend
+demonstration template**. It must never be described as a working LIMS, a medical
+device, or a compliant/certified product, and it makes **no HIPAA, regulatory,
+clinical-validation, or production-readiness claims**.
+
+## Categories
+
+- **INCLUDED** — real, shipped frontend: interactive demonstrations,
+  presentation-only examples, and reusable components/patterns.
+- **NOT INCLUDED** — not in the product at all; the buyer must build it.
+- **PRESENTATION-ONLY** — the control/screen is included and looks real, but
+  performs **no** real action (no persistence, no network, no authorization).
+
+## INCLUDED (shipped frontend)
+
+| Item                                                             | Notes            |
+| ---------------------------------------------------------------- | ---------------- |
+| Design system (tokens, light/dark, Tailwind 4)                   | Built (Phase 0C) |
+| Responsive app shell (sidebar, drawer, header, breadcrumbs)      | Built (Phase 0D) |
+| ~34 required screens across 11 modules                           | Phases 2–11      |
+| Reusable UI patterns (tables, charts, badges, forms, dialogs, …) | Phase 1          |
+| Coherent fictional dataset (fixtures + repositories)             | Phase 1          |
+| Dashboards & analytics computed from fixtures                    | Phases 2, 10     |
+| Accessibility (landmarks, focus, keyboard, non-color status)     | Throughout       |
+| Documentation (install, customize, architecture, this blueprint) | Throughout       |
+
+## NOT INCLUDED (buyer must provide)
+
+| Item                                                           |
+| -------------------------------------------------------------- |
+| Backend / server                                               |
+| Database / persistence                                         |
+| Real authentication & authorization                            |
+| External medical integrations (EHR/EMR, HL7/FHIR, instruments) |
+| Production clinical logic / decision support                   |
+| Real report delivery (print/fax/email/portal)                  |
+| Real notifications (email/SMS/push)                            |
+| Real instrument/analyzer connections                           |
+| Regulatory compliance (HIPAA, CLIA, CAP, IVDR, etc.)           |
+
+## PRESENTATION-ONLY (included, but not functional)
+
+These render, animate, and read realistically, but take **no** real action and
+are labeled honestly in the UI:
+
+| Item                                   | Behavior in template                                |
+| -------------------------------------- | --------------------------------------------------- |
+| Result verification / release controls | UI only; no clinical release occurs                 |
+| Critical-result acknowledgement        | UI only; no alerting occurs                         |
+| User / role management                 | edits local demo state only; no real accounts       |
+| Equipment maintenance actions          | UI only; no scheduling/servicing                    |
+| Inventory adjustments                  | edits local demo state only                         |
+| Sign-in & password recovery            | navigates; **no authentication**                    |
+| Report generation                      | renders a print-style preview only                  |
+| Search & notifications (header)        | search is "planned"; notifications show empty state |
+
+## Honesty rules for the product page & docs
+
+- State plainly: frontend template, fictional data, no backend, not a LIMS, no
+  compliance/production-readiness claims.
+- Clearly mark presentation-only features wherever shown.
+- Never imply the template authorizes clinical decisions or releases results.
+- All demo people/organizations/identifiers are fictional (Northstar Diagnostics,
+  Dr. Maya Chen, `PT-DEMO-####`).
+
+Marketing copy and store screenshots are produced in **Phase 12**, not now.
