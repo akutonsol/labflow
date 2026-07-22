@@ -1011,20 +1011,107 @@ src/features/work-queues/detail/
   carries no Zod/RHF/Recharts and no duplicated TanStack (verified against the built
   bundle). Enforced by ESLint (Zod-free UI) and a source-scan test.
 
+## Results Registry (Phase 6A)
+
+A **read-only** Results Registry at `/results` — the **first** LabFlow surface
+authorized to display the fictional `ResultValue` payloads deliberately withheld
+from Orders, Specimens, and Work Queues. It is a structured-presentation
+demonstration, **not** a diagnostic, clinically-validated, or result-processing
+tool.
+
+```
+src/features/results/list/
+  model/
+    types.ts               view-model + filters + summary + source contract (Zod-free)
+    buildResultsListModel.ts  resolves relations; review order; range withholding
+    filters.ts             apply / parse+validate URL / serialize / summarize
+    demoAdapter.ts         the ONLY results file that reaches DEMO_DATASET
+    index.ts
+  components/
+    ResultsPage.tsx        builds the model, owns URL filter state
+    ResultDemoNotice.tsx   visible non-alarmist demonstration-data notice
+    ResultsSummary.tsx     restrained stored-status counts (not a dashboard)
+    ResultsFilterBar.tsx   composes FilterBar/SearchField/SelectFilter/…
+    ResultsTable.tsx       composes DataTable + both empty states
+  columns/ resultColumns.tsx
+  resultsListModel.test.ts · resultsList.test.tsx
+```
+
+- **Authorized result payloads, truthfully framed.** This route renders the stored
+  fictional `ResultValue` union (numeric value + optional stored unit; bounded
+  textual; qualitative label) via the shared `LaboratoryValue`. A visible
+  (non-tooltip, non-footer) notice states the values are "not diagnostic results,
+  medical advice, or clinically validated reference data".
+- **Interpretation is copied, never derived.** The stored `ResultInterpretation`
+  renders through `ResultInterpretationBadge` with a **non-color** glyph (L/H
+  arrows, ⚠ for critical, ? indeterminate, — N/A). The model never infers an
+  interpretation from a value or a reference range; a model test proves a numeric
+  "normal" stays normal regardless of magnitude.
+- **Reference range: display stored + neutral, else withhold.** A range is shown
+  only when the result stores a `referenceRangeId` **and** that range is
+  demographically neutral (`applicabilitySex: "any"`, no age bounds). A sex- or
+  age-specific range would require unstored patient demographics to select, so it
+  is withheld ("Reference range not displayed"). Ranges are never invented and
+  their bounds are never used to derive interpretation or in/out-of-range.
+- **Row projection (stored, not derived).** Each row resolves its result, ordered
+  test → definition (code/name/department), work item (status), specimen
+  (accession/type/status), order (number/**priority**), fictional patient (display
+  name + demo id), department, destination facility, and **optional** stored
+  entered-by/verified-by staff (display name + role only). A broken required
+  relationship throws `ResultsListModelError`.
+- **Privacy + staff restraint.** No DOB/sex/MRN/contact/insurance/diagnosis, and no
+  staff contact/biography/schedule/productivity. Staff attribution is a stored
+  operational relationship, never an authorization/performance claim.
+- **Summary buckets.** Six lifecycle counts map 1:1 to canonical `ResultStatus`
+  (pending/preliminary/awaiting-review/verified/released/amended) and **sum to the
+  total**; `flagged` (stored interpretation ∈ abnormal-low/high, critical-low/high,
+  indeterminate) and `critical` (critical-low/high ⊂ flagged) are **overlapping**
+  interpretation subsets, documented in `filters.ts`. No positivity rate,
+  abnormality trend, turnaround, verification-compliance, or clinical-risk metric.
+- **Demonstration review order** (a visual presentation choice, **not** patient
+  triage or clinical prioritization; every tier reads stored fields only): stored
+  critical → other stored abnormal/indeterminate → workflow attention → priority
+  (STAT→urgent→routine) → most recent applicable stored timestamp → stable id.
+- **URL is the single source of truth.** `?q&status&interpretation&department&
+priority&kind`. Invalid → safe fallback; defaults omitted; search replaces /
+  selects push; Clear-all removes only Results params, preserving unrelated ones;
+  filtering resets pagination; no localStorage. **Search matches identifiers +
+  relationship context only** — the result payload (numeric/textual/qualitative
+  value) is deliberately excluded from `searchText`.
+- **Columns.** Result / Value / Interpretation / Workflow status are **pinned**
+  (non-hideable); Specimen, Order (+priority), Reference context, Timing, and Work
+  item are visible; Patient and Department start hidden (available via column
+  visibility). The Specimen → `/specimens/:id`, Order → `/orders/:id`, and Work item
+  → `/work-queues/items/:id` are the per-row links; rows stay non-clickable. The
+  **result id is not yet a link** — its detail route does not exist (see below).
+  Numeric values sort numerically, textual/qualitative lexically, cross-kind by an
+  explicit `ValueKind` order (text is never coerced to a number).
+- **Code-split; no Recharts/RHF/Zod.** `/results` lazy-loads its own chunk
+  (~5.5 kB gzip), reuses the shared TanStack `data` chunk, and carries no Recharts,
+  no RHF, and no Zod (verified against the built bundle). Enforced by ESLint
+  (Zod-free UI/columns) and a source-scan test.
+- **Route order (future).** SCREEN_INVENTORY plans three more Results routes:
+  `/results/items/:workItemId` (Result Detail), `/results/critical`, and
+  `/results/reports/:orderId`. When any dynamic `/results/:param` route is added,
+  the static children (`critical`, `reports`) MUST be registered **before** it; the
+  result-id detail link will be wired only once its detail route exists.
+
 ## Out of scope (by design, for this phase)
 
-The remaining workflow screens (results, QC, inventory, equipment, analytics) and
-any real persistence are not implemented — those routes still render the
-metadata-driven placeholder. `/dashboard`, `/orders`, `/orders/:orderId`,
+The remaining Results screens (Result Detail/entry, Critical-Results Queue,
+Released-Report Preview), the other workflow modules (QC, inventory, equipment,
+analytics), and any real persistence are not implemented — those routes still
+render the metadata-driven placeholder. `/dashboard`, `/orders`, `/orders/:orderId`,
 `/orders/new`, `/orders/test-catalog`, `/specimens`, `/specimens/accessioning`,
-`/specimens/:specimenId`, `/work-queues`, `/work-queues/:departmentId`, and
-`/work-queues/items/:workItemId` are the live feature routes; the `preview/` screen
-(`/foundation`) validates the design foundation and the data/chart primitives.
-Create Order and the Accessioning workspace are interactive presentations only
-(they create, persist, and transmit nothing); the Test Catalog, Specimen list,
-Specimen detail, unified Work queue, Department work queue, and Work-item detail
-are read-only browsers (they mutate, configure, and persist nothing). The Work
-Queues module is complete (5A unified · 5B department · 5C work-item detail); real
-workflow actions (assignment, start/complete, result entry, verification/release,
-QC, instrument control) belong behind separate, authorized, secured services and
-their own action surfaces — never wired into these read-only screens.
+`/specimens/:specimenId`, `/work-queues`, `/work-queues/:departmentId`,
+`/work-queues/items/:workItemId`, and `/results` are the live feature routes; the
+`preview/` screen (`/foundation`) validates the design foundation and the
+data/chart primitives. Create Order and the Accessioning workspace are interactive
+presentations only (they create, persist, and transmit nothing); the Test Catalog,
+Specimen list, Specimen detail, unified Work queue, Department work queue, Work-item
+detail, and Results Registry are read-only browsers (they mutate, configure, and
+persist nothing). The Work Queues module is complete (5A unified · 5B department ·
+5C work-item detail). Real result actions (entry, verification, release, amendment,
+critical acknowledgement, report generation/delivery) belong behind separate,
+clinically-governed, authorized, secured services and their own action surfaces —
+never wired into these read-only screens.

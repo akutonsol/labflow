@@ -183,6 +183,23 @@ primitives underpin everything.
 - Commits: Results Workspace; Result Detail (presentation verify/review);
   Critical-Results Queue; Released-Report Preview + print treatment.
 - High-risk: presentation-only verify/release must read honestly (never implies real release).
+- **6A — Results Registry (done):** a **read-only** registry at a lazy `/results`
+  — the **first** surface authorized to display fictional `ResultValue` payloads.
+  Renders numeric/textual/qualitative stored values via `LaboratoryValue`, the
+  **stored** interpretation via `ResultInterpretationBadge` (non-color glyph; never
+  derived), result workflow status, and related test/specimen/order/patient
+  context, with optional stored entered-by/verified-by staff (name + role only). A
+  reference range is shown only when stored AND demographically neutral, else
+  "Reference range not displayed" (never invented, never a source of
+  interpretation). URL-synced filters (`?q&status&interpretation&department&
+priority&kind`; search excludes the result payload), a stored-status summary (six
+  canonical-status buckets sum to total; flagged/critical overlapping subsets), a
+  documented **Demonstration review order** (stored fields only), and
+  specimen/order/work-item links. A visible non-alarmist demonstration-data notice.
+  No entry/verify/release/amend/acknowledge/report actions; no derived
+  interpretation, no range calculation; no Zod/RHF/Recharts in its chunk (reuses the
+  shared `data` chunk). Result Detail, Critical-Results Queue, and Report Preview not
+  yet built. See CUSTOMIZATION.md "Results Registry".
 
 ### Phase 7 — Quality control & equipment
 

@@ -27,6 +27,7 @@ clinical-validation, or production-readiness claims**.
 | Unified work queue (functional read-only: search/filter/sort/paginate)   | Built (Phase 5A) |
 | Department work queue (functional read-only: scoped queue + context)     | Built (Phase 5B) |
 | Work-item detail (functional read-only: tabs + relationships + activity) | Built (Phase 5C) |
+| Results registry (functional read-only: values, interpretation, filters) | Built (Phase 6A) |
 | Reusable UI patterns (tables, charts, badges, forms, dialogs, …)         | Phase 1          |
 | Coherent fictional dataset (fixtures + repositories)                     | Phase 1          |
 | Dashboards & analytics computed from fixtures                            | Phases 2, 10     |

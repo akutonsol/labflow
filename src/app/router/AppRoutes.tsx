@@ -145,6 +145,21 @@ const WorkItemDetailsPage = lazy(() =>
   ),
 );
 
+/**
+ * The Results Registry is a read-only feature at `/results` — the first surface
+ * authorized to display fictional result payloads. It is **code-split** so its
+ * weight loads only when `/results` is visited; it reuses the shared `data` chunk
+ * and carries no Recharts, no RHF, and no Zod. A future `/results/:resultId`
+ * detail (and the static `/results/critical`, `/results/reports/:orderId`) are not
+ * added in this phase — when added, static children MUST be registered before any
+ * dynamic `/results/:resultId`.
+ */
+const ResultsPage = lazy(() =>
+  import("../../features/results/list/components/ResultsPage.js").then((m) => ({
+    default: m.ResultsPage,
+  })),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -178,6 +193,11 @@ const FEATURE_ROUTES: Record<string, ReactNode> = {
   "/work-queues": (
     <Suspense fallback={<ShellRouteFallback label="Loading work queues…" />}>
       <WorkQueuesPage />
+    </Suspense>
+  ),
+  "/results": (
+    <Suspense fallback={<ShellRouteFallback label="Loading results…" />}>
+      <ResultsPage />
     </Suspense>
   ),
 };

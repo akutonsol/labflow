@@ -85,6 +85,10 @@ export default tseslint.config(
       "src/features/work-queues/list/components/**/*.{ts,tsx}",
       "src/features/work-queues/department/components/**/*.{ts,tsx}",
       "src/features/work-queues/detail/components/**/*.{ts,tsx}",
+      // Results Registry UI + columns: read-only, presentational, Zod-free. The
+      // adapter (the sole data boundary) lives under model/ and is not here.
+      "src/features/results/list/components/**/*.{ts,tsx}",
+      "src/features/results/list/columns/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

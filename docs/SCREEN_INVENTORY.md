@@ -44,12 +44,12 @@ QM (Quality Mgr), Inv (Inventory), Admin. V1: **R** required · **O** optional �
 
 ## 5. Results — Phase 6
 
-| Screen                       | Route                        | Persona  | V1  | Purpose & main info                                                 | Interactions                   | Patterns                                                     | Data                |
-| ---------------------------- | ---------------------------- | -------- | --- | ------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------ | ------------------- |
-| Results Workspace            | `/results`                   | Sup, MLS | R   | Results across items: value, interp, status                         | filter/sort, open result       | data table, filter bar, status/interpretation badge          | results, work items |
-| Result Detail (entry/review) | `/results/items/:workItemId` | MLS, Sup | R   | Value entry + reference range + **presentation-only** verify/review | presentation-only enter/verify | form field, metadata grid, status badge, confirmation dialog | results, ranges     |
-| Critical-Results Queue       | `/results/critical`          | Sup, Dir | R   | Critical interpretations needing attention                          | presentation-only acknowledge  | data table, status badge, empty state                        | results             |
-| Released-Report Preview      | `/results/reports/:orderId`  | Sup      | R   | Print-style released report (presentation)                          | print treatment, back          | report preview, print treatment, entity header               | orders, results     |
+| Screen                       | Route                        | Persona  | V1  | Purpose & main info                                                 | Interactions                                                                                                                                                      | Patterns                                                                          | Data                                                       |
+| ---------------------------- | ---------------------------- | -------- | --- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Results Registry             | `/results`                   | Sup, MLS | R   | Results across items: value, interp, status (**read-only, built**)  | search/filter (status/interpretation/dept/priority/kind), sort, paginate, link to specimen/order/work-item; result values shown, ranges withheld when demographic | data table, filter bar, LaboratoryValue, status/interpretation badge, demo notice | results, tests, specimens, orders, patients, staff, ranges |
+| Result Detail (entry/review) | `/results/items/:workItemId` | MLS, Sup | R   | Value entry + reference range + **presentation-only** verify/review | presentation-only enter/verify                                                                                                                                    | form field, metadata grid, status badge, confirmation dialog                      | results, ranges                                            |
+| Critical-Results Queue       | `/results/critical`          | Sup, Dir | R   | Critical interpretations needing attention                          | presentation-only acknowledge                                                                                                                                     | data table, status badge, empty state                                             | results                                                    |
+| Released-Report Preview      | `/results/reports/:orderId`  | Sup      | R   | Print-style released report (presentation)                          | print treatment, back                                                                                                                                             | report preview, print treatment, entity header                                    | orders, results                                            |
 
 ## 6. Quality control — Phase 7
 
@@ -134,7 +134,7 @@ demonstrated within every screen and collected as a reference section on
 /work-queues                  Unified Work Queue (read-only)   (built)
 /work-queues/:departmentId    Department Work Queue (read-only)  (built)
 /work-queues/items/:workItemId Work-Item Details (read-only)   (built)
-/results                      Results Workspace
+/results                      Results Registry (read-only)     (built)
 /results/items/:workItemId    Result Detail (entry/review)
 /results/critical             Critical-Results Queue
 /results/reports/:orderId     Released-Report Preview

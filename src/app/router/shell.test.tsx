@@ -41,6 +41,7 @@ describe("routing", () => {
       "/orders": "Orders",
       "/specimens": "Specimens",
       "/work-queues": "Work queues",
+      "/results": "Results",
     };
     for (const item of NAV_ITEMS) {
       const { unmount } = renderAt(item.path);

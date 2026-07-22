@@ -57,8 +57,9 @@ list** (`/specimens`), the presentation-only **accessioning workspace**
 (`/specimens/accessioning`), the read-only **specimen detail** record
 (`/specimens/:specimenId`), the read-only **unified work queue**
 (`/work-queues`), the read-only, department-scoped **department work queue**
-(`/work-queues/:departmentId`), and the read-only **work-item detail**
-(`/work-queues/items/:workItemId`). The remaining operational routes render intentional
+(`/work-queues/:departmentId`), the read-only **work-item detail**
+(`/work-queues/items/:workItemId`), and the read-only **results registry**
+(`/results`). The remaining operational routes render intentional
 module placeholders. The standalone **design foundation preview** lives at
 `/foundation`.
 

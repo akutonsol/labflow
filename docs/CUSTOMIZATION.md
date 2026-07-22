@@ -829,6 +829,93 @@ URL-driven tabs. It shows no result values and offers no workflow actions.
 > `work-queues/detail/model/demoAdapter.ts`; leave the builder, activity derivation,
 > tabs, and projection untouched.
 
+## Results Registry (`/results`)
+
+The **first** LabFlow surface authorized to display fictional result payloads. A
+**read-only** registry: it shows stored values and interpretations but performs no
+result entry, verification, release, amendment, or report generation.
+
+| Concern                   | File                                                        |
+| ------------------------- | ----------------------------------------------------------- |
+| Row model + review order  | `src/features/results/list/model/buildResultsListModel.ts`  |
+| Filters + URL + summary   | `src/features/results/list/model/filters.ts`                |
+| Demo adapter              | `src/features/results/list/model/demoAdapter.ts`            |
+| Page + URL filter state   | `src/features/results/list/components/ResultsPage.tsx`      |
+| Table columns             | `src/features/results/list/columns/resultColumns.tsx`       |
+| Demonstration-data notice | `src/features/results/list/components/ResultDemoNotice.tsx` |
+
+- **First authorized result-payload surface.** Orders, Specimens, and Work Queues
+  withhold result values; `/results` renders the stored `ResultValue` union
+  (numeric + optional stored unit; bounded textual; qualitative label) via the
+  shared `LaboratoryValue`. A visible (not tooltip/footer) notice states the values
+  are not diagnostic/validated data.
+- **ResultValue union handling.** Numeric shows the stored number + stored unit
+  (never recalculated/normalized); textual wraps safely (no HTML/markdown
+  execution); qualitative shows the stored label verbatim. A `formatResultValue`
+  helper produces sort/display strings; numeric sorts numerically, text/qualitative
+  lexically, cross-kind by an explicit `VALUE_KIND_ORDER`.
+- **Stored interpretation rule.** The `ResultInterpretation` is displayed exactly as
+  stored via `ResultInterpretationBadge` (non-color L/H/⚠/?/— glyphs). It is **never
+  derived** from a value or reference range. Tests prove copy-not-derive.
+- **Reference-range withholding.** A range is shown only when the result stores a
+  `referenceRangeId` **and** the range is demographically neutral
+  (`applicabilitySex: "any"`, no `ageMin/MaxYears`). Sex- or age-specific ranges
+  require unstored patient demographics to select, so they show "Reference range not
+  displayed". Ranges are never invented, and their bounds never drive
+  interpretation or in/out-of-range.
+- **Summary definitions.** Six lifecycle counts map 1:1 to canonical `ResultStatus`
+  and sum to the total; `flagged` = stored interpretation ∈ {abnormal-low/high,
+  critical-low/high, indeterminate} and `critical` = {critical-low/high} are
+  **overlapping** subsets (`FLAGGED_INTERPRETATIONS` / `CRITICAL_INTERPRETATIONS` in
+  `filters.ts`). No positivity/abnormality/turnaround/compliance metric.
+- **Demonstration review order.** A visual presentation choice, NOT patient triage:
+  stored critical → other stored abnormal/indeterminate → workflow attention →
+  priority (STAT→urgent→routine) → most recent applicable stored timestamp → stable
+  id. Every tier reads stored fields only (`buildResultsListModel.ts`).
+- **Filters / URL parameters.** `?q&status&interpretation&department&priority&kind`.
+  Invalid → safe fallback; defaults omitted; search replaces / selects push;
+  Clear-all removes only these keys (unrelated params preserved); filtering resets
+  pagination; no localStorage. **Search matches identifiers + relationship context
+  only — never the result payload** (a deliberate privacy/safety choice; extend
+  `searchText` in the builder only after a review).
+- **Privacy projection.** A fictional patient display name + demo id only (no
+  DOB/sex/MRN/contact/insurance/diagnosis). Staff entered-by/verified-by are display
+  name + role only (no contact/bio/schedule/productivity/authorization claim).
+- **Table columns.** Result / Value / Interpretation / Workflow status are pinned
+  (non-hideable); Specimen/Order/Reference/Timing/Work item are visible;
+  Patient/Department start hidden (column visibility). Add a column by extending
+  `ResultRow`, populating it in the builder, and adding a `ColumnDef` with a
+  `meta.visibilityLabel`. **Do not add a workflow/mutation control.**
+- **Future detail link.** The result id is intentionally NOT a link yet — the Result
+  Detail route (`/results/items/:workItemId` per SCREEN_INVENTORY) does not exist. It
+  will be wired once that route ships. When adding dynamic `/results/:param` routes,
+  register static children (`/results/critical`, `/results/reports/:orderId`) first.
+- **Replace the demo data with an API:** reimplement `resultsListSource()` in
+  `results/list/model/demoAdapter.ts` to assemble a `ResultsListSource` from
+  `GET /results` (plus related collections and the applicable reference ranges); keep
+  calling `buildResultsListModel`. No child/column changes.
+- **Why workflow actions do not belong here:** this is a read-only registry. Result
+  entry, verification, release, amendment, critical acknowledgement, and report
+  generation/delivery belong behind a separate, clinically-governed, authorized,
+  secured service and its own action surface — never wired into these components.
+- **Production URL + clinical-safety note:** the URL carries filter facets and a
+  free-text search — never a patient name or result value. Against real data, keep
+  patient identifiers and result payloads out of the query string (history,
+  referrers, and logs can leak them), and never present these fictional values, the
+  ordering, or the ranges as clinically validated.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow Results Registry to
+> a real results API. Preserve the ResultValue union, stored interpretation
+> vocabulary, privacy-conscious projection, accessible URL-driven filters, stable
+> review ordering, reference-range withholding rules, explicit loading/error states,
+> and reusable DataTable behavior. Replace only the demo adapter. Do not derive
+> interpretations, select ranges from unstored demographic assumptions, add
+> verification/release/amendment actions, expose sensitive patient data, or make
+> diagnostic/real-time claims unless separately specified, clinically governed,
+> authorized, secured, tested, and documented."_ → reimplement `resultsListSource()`
+> in `results/list/model/demoAdapter.ts`; leave the builder, review ordering,
+> filters, columns, and projection untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:
