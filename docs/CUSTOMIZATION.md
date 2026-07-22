@@ -643,6 +643,70 @@ and offers no specimen actions.
 > `detail/model/demoAdapter.ts`; leave the builder, activity derivation, tabs, and
 > the privacy-conscious projection untouched.
 
+## Unified work queue (`/work-queues`)
+
+A **read-only** projection of work items across departments. It shows no result
+values and offers no workflow actions.
+
+| Concern                 | File                                                          |
+| ----------------------- | ------------------------------------------------------------- |
+| Row model + ordering    | `src/features/work-queues/list/model/buildWorkQueueModel.ts`  |
+| Filters + URL + summary | `src/features/work-queues/list/model/filters.ts`              |
+| Demo adapter            | `src/features/work-queues/list/model/demoAdapter.ts`          |
+| Page + URL filter state | `src/features/work-queues/list/components/WorkQueuesPage.tsx` |
+| Table columns           | `src/features/work-queues/list/columns/workQueueColumns.tsx`  |
+
+- **URL parameters:** `q`, `status`, `department`, `priority`, `exception`
+  (canonical values + `any-exception`/`no-exception`), `equipment`
+  (`assigned`/`unassigned`), `result` (`recorded`/`not-recorded`). Invalid values
+  fall back safely; defaults omitted; search replaces / selects push; Clear-all
+  removes the queue params but keeps unrelated ones. The URL is the single source
+  of truth — no localStorage.
+- **Stored vs derived:** every status/priority/exception/equipment/result value is
+  read straight from stored records. The **only** derived thing is the
+  presentation _ordering_ and the summary _bucketing_ (documented in `types.ts`);
+  no urgency/SLA/turnaround/overdue is ever calculated.
+- **Default ordering:** exception present → priority (STAT→urgent→routine) →
+  active-status attention → oldest timestamp → id. Column sorts use business
+  priority, documented lifecycle status order, canonical exception order, and
+  `toEpochMinutes` for dates — never format-string sorting.
+- **Why result values are excluded:** the model reads only result **workflow
+  status** (and presence). Values, units, reference ranges, and interpretation
+  belong to the dedicated Results module.
+- **Add a column:** extend `WorkQueueRow` (`model/types.ts`), populate it in
+  `buildWorkQueueModel`, and add a `ColumnDef` to `workQueueColumns.tsx` (with a
+  `meta.visibilityLabel`; keep Work item + Work status pinned via
+  `enableHiding:false`). Do **not** add a workflow/mutation control.
+- **Add a filter:** add the field to `WorkQueueFilters`, apply it in
+  `applyWorkQueueFilters` (AND), parse/validate in `parseWorkQueueFilters`,
+  serialize in `serializeWorkQueueFilters`, add its key to `FILTER_PARAM_KEYS` in
+  `WorkQueuesPage`, and add a `SelectFilter` to `WorkQueueFilterBar`.
+- **Replace the demo data with an API:** reimplement `workQueueSource()` in
+  `list/model/demoAdapter.ts` to assemble a `WorkQueueSource` from `GET
+/work-items` (and the related collections); keep calling `buildWorkQueueModel`.
+  No child/column changes.
+- **Why workflow actions do not belong here:** this is a read-only queue. Any
+  real assign/start/complete/rerun/cancel/result-entry capability belongs behind a
+  separate, authorized service and its own action surface — never wired into these
+  list components.
+- **Production URL-privacy note:** the URL carries filter facets and a free-text
+  search — never a patient name or personal value. Against real data, avoid
+  putting patient identifiers or accession numbers in the query string (history,
+  referrers, and server logs can leak them); keep the search client-only or scrub
+  it before persisting analytics.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow unified Work Queue
+> to a real work-items API. Preserve the queue model, canonical status and
+> priority vocabularies, accessible URL-driven filters, stable operational
+> ordering, privacy-conscious patient projection, result-value exclusion,
+> relationship error handling, and reusable DataTable behavior. Replace only the
+> demo adapter. Do not add status transitions, assignment, instrument controls,
+> result entry, clinical prioritization, SLA calculations, or real-time claims
+> unless those capabilities are separately specified, authorized, secured, tested,
+> and documented."_ → reimplement `workQueueSource()` in
+> `work-queues/list/model/demoAdapter.ts`; leave the builder, filters, ordering,
+> columns, and privacy-conscious projection untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

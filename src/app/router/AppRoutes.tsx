@@ -110,6 +110,17 @@ const SpecimenDetailsPage = lazy(() =>
   ),
 );
 
+/**
+ * The unified Work Queue is a read-only feature (its model + the shared TanStack
+ * table). It is **code-split** so its weight loads only when `/work-queues` is
+ * visited; it loads no Recharts and no Zod, and reuses the shared `data` chunk.
+ */
+const WorkQueuesPage = lazy(() =>
+  import("../../features/work-queues/list/components/WorkQueuesPage.js").then(
+    (m) => ({ default: m.WorkQueuesPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -138,6 +149,11 @@ const FEATURE_ROUTES: Record<string, ReactNode> = {
   "/specimens": (
     <Suspense fallback={<ShellRouteFallback label="Loading specimens…" />}>
       <SpecimensPage />
+    </Suspense>
+  ),
+  "/work-queues": (
+    <Suspense fallback={<ShellRouteFallback label="Loading work queues…" />}>
+      <WorkQueuesPage />
     </Suspense>
   ),
 };

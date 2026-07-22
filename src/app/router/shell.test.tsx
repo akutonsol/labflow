@@ -40,6 +40,7 @@ describe("routing", () => {
       "/dashboard": "Operations overview",
       "/orders": "Orders",
       "/specimens": "Specimens",
+      "/work-queues": "Work queues",
     };
     for (const item of NAV_ITEMS) {
       const { unmount } = renderAt(item.path);

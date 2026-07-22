@@ -816,15 +816,87 @@ src/features/specimens/detail/
   custom semantic lists, not the DataTable. Enforced by ESLint (Zod-free UI) and a
   source-scan test.
 
+## Unified work queue (Phase 5A)
+
+A **read-only** unified work queue at `/work-queues` — the first Work Queues
+screen and a central operational view. Same `model → adapter → UI` boundary as
+the orders/specimen lists.
+
+```
+src/features/work-queues/list/
+  model/
+    types.ts               view-model + filter/summary + source contracts (Zod-free)
+    buildWorkQueueModel.ts  resolves relations; default operational ordering
+    filters.ts             apply / parse+validate URL / serialize / summarize
+    demoAdapter.ts         the ONLY work-queue file that reaches DEMO_DATASET
+    index.ts
+  components/
+    WorkQueuesPage.tsx     builds the model, owns URL filter state
+    WorkQueueSummary.tsx   restrained stored-status counts (not a dashboard)
+    WorkQueueFilterBar.tsx composes FilterBar/SearchField/SelectFilter/…
+    WorkQueueTable.tsx     composes DataTable + both empty states
+  columns/ workQueueColumns.tsx
+  workQueueModel.test.ts · workQueue.test.tsx
+```
+
+- **Read-only, truthful.** No status transitions, assignment, start/pause/
+  complete/rerun/cancel, result entry/verify/release, QC/equipment controls,
+  specimen mutations, batch actions, persistence, or network. No row menus,
+  checkboxes, or workflow buttons; the page header carries no primary action.
+  The table is never described as an audit log, live queue, or clinical
+  prioritization system.
+- **Row projection (stored, not derived).** Each `WorkQueueRow` resolves its
+  work item (status, timestamps, stored operational exception), ordered test →
+  definition (code/name), specimen (accession, type, status, integrity), order
+  (number, **priority**), fictional patient (display name + demo id), department,
+  destination facility, **optional** equipment (name/status), and **optional**
+  result **workflow status** (presence only). A broken required relationship
+  throws `WorkQueueModelError`. Every status/priority/exception is read straight
+  from stored records — nothing is calculated.
+- **Privacy + result withholding.** No DOB, sex, MRN, contact, insurance,
+  diagnosis, history, **no `assignedUserId`/user attribution**, and **no result
+  values, units, reference ranges, or interpretation** (only result workflow
+  status).
+- **Summary buckets** (stored `WorkItemStatus` → display; documented in
+  `types.ts`): `queued` = queued + assigned; `inProgress` = in-progress +
+  awaiting-review + blocked; `completed` = completed; `exception` = a stored
+  `operationalException` is present. Buckets sum to the total. **No** overdue/
+  SLA/turnaround/capacity/urgency is calculated.
+- **Default operational order** (a demonstration presentation order, **not**
+  clinical prioritization; urgency derives only from stored priority + stored
+  exception flag): stored exception present → priority (STAT → urgent → routine)
+  → active-status **attention** rank (blocked → awaiting-review → queued →
+  assigned → in-progress → completed) → oldest operational timestamp (epoch-
+  parsed) → stable work-item id. Column sorts use business priority, the
+  **documented lifecycle** status order (`WORK_ITEM_STATUS_VALUES`), the canonical
+  exception order, and epoch timestamps.
+- **URL is the single source of truth.** `?q&status&department&priority&exception
+&equipment&result` (exception adds `any-exception`/`no-exception`; equipment
+  `assigned`/`unassigned`; result `recorded`/`not-recorded`). Invalid → safe
+  fallback; defaults omitted; search replaces / selects push; Clear-all removes
+  the queue params while preserving unrelated ones; filtering resets pagination.
+  No localStorage.
+- **Reuses the shared primitives.** DataTable (10/25/50 pagination, column
+  visibility with **Work item + Work status pinned**, caption, internal scroll,
+  source/filtered-empty states), the FilterBar family, and the status/display
+  badges. The Specimen (accession) → `/specimens/:id` and Order → `/orders/:id`
+  are the only per-row links; rows stay non-clickable.
+- **Code-split; no Zod/RHF/Recharts.** `/work-queues` lazy-loads its own chunk,
+  **reuses the shared TanStack `data` chunk** (its own chunk carries no TanStack),
+  and no Zod/RHF/Recharts (verified against the built bundle). Enforced by ESLint
+  (Zod-free UI/columns) and a source-scan test. This phase ships only the unified
+  queue — the Department queue and Work-item details routes are not added.
+
 ## Out of scope (by design, for this phase)
 
-The remaining workflow screens (work queues, results, QC, inventory, equipment,
-analytics) and any real specimen persistence are not implemented — those routes
-still render the metadata-driven placeholder. `/dashboard`, `/orders`,
-`/orders/:orderId`, `/orders/new`, `/orders/test-catalog`, `/specimens`,
-`/specimens/accessioning`, and `/specimens/:specimenId` are the live feature
-routes; the `preview/` screen (`/foundation`) validates the design foundation and
-the data/chart primitives. Create Order and the Accessioning workspace are
+The remaining workflow screens (results, QC, inventory, equipment, analytics),
+the department-specific/work-item-detail Work Queue routes, and any real
+persistence are not implemented — those routes still render the metadata-driven
+placeholder. `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`,
+`/orders/test-catalog`, `/specimens`, `/specimens/accessioning`,
+`/specimens/:specimenId`, and `/work-queues` are the live feature routes; the
+`preview/` screen (`/foundation`) validates the design foundation and the
+data/chart primitives. Create Order and the Accessioning workspace are
 interactive presentations only (they create, persist, and transmit nothing); the
-Test Catalog, Specimen list, and Specimen detail are read-only browsers (they
-mutate, configure, and persist nothing).
+Test Catalog, Specimen list, Specimen detail, and Work queue are read-only
+browsers (they mutate, configure, and persist nothing).

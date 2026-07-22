@@ -139,6 +139,17 @@ primitives underpin everything.
 ### Phase 5 — Work queues
 
 - Commits: Unified Queue; Department Queue; Work-Item Details.
+- **5A — Unified work queue (done):** a **read-only** queue at a lazy
+  `/work-queues` projecting all 62 fictional work items across departments, on the
+  shared DataTable/filter primitives, with a URL-synced filter contract
+  (`?q&status&department&priority&exception&equipment&result`), a stored-status
+  summary (queued/in-progress/completed/exception; documented status→bucket
+  mapping), a demonstration default order (exception → priority → attention →
+  time → id), privacy-conscious rows (no user attribution), result-value
+  exclusion (workflow status only), and specimen/order detail links. No status
+  transitions, assignment, or mutation; no Zod/RHF/Recharts in its chunk (reuses
+  the shared TanStack `data` chunk). Department queue + work-item details not yet
+  built. See CUSTOMIZATION.md "Unified work queue".
 
 ### Phase 6 — Results & report preview
 

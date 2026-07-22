@@ -36,11 +36,11 @@ QM (Quality Mgr), Inv (Inventory), Admin. V1: **R** required · **O** optional �
 
 ## 4. Work queues — Phase 5
 
-| Screen                | Route                            | Persona  | V1  | Purpose & main info                  | Interactions                           | Patterns                                      | Data                         |
-| --------------------- | -------------------------------- | -------- | --- | ------------------------------------ | -------------------------------------- | --------------------------------------------- | ---------------------------- |
-| Unified Work Queue    | `/work-queues`                   | Sup, MLS | R   | All work items across departments    | filter by dept/status/priority, sort   | data table, filter bar, status/priority badge | work items, specimens        |
-| Department Work Queue | `/work-queues/:departmentId`     | Sup, MLS | R   | One department's queue               | assign (presentation), sort, open item | data table, tabs, badges                      | work items                   |
-| Work-Item Details     | `/work-queues/items/:workItemId` | MLS      | R   | Item context: specimen, test, status | presentation-only assign/start/block   | entity header, metadata grid, side panel      | work items, specimens, tests |
+| Screen                | Route                            | Persona  | V1  | Purpose & main info                               | Interactions                                                                                            | Patterns                                                | Data                                                                       |
+| --------------------- | -------------------------------- | -------- | --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Unified Work Queue    | `/work-queues`                   | Sup, MLS | R   | All work items across departments (**read-only**) | search/filter (status/dept/priority/exception/equipment/result), sort, paginate, link to specimen/order | data table, filter bar, status/priority/exception badge | work items, ordered tests, specimens, orders, patients, equipment, results |
+| Department Work Queue | `/work-queues/:departmentId`     | Sup, MLS | R   | One department's queue                            | assign (presentation), sort, open item                                                                  | data table, tabs, badges                                | work items                                                                 |
+| Work-Item Details     | `/work-queues/items/:workItemId` | MLS      | R   | Item context: specimen, test, status              | presentation-only assign/start/block                                                                    | entity header, metadata grid, side panel                | work items, specimens, tests                                               |
 
 ## 5. Results — Phase 6
 
@@ -131,7 +131,7 @@ demonstrated within every screen and collected as a reference section on
 /specimens/accessioning       Accessioning Workspace (presentation) (built)
 /specimens/:specimenId        Specimen Details (read-only; tabs) (built)
 /specimens/routing            Collection & Routing            (deferred)
-/work-queues                  Unified Work Queue
+/work-queues                  Unified Work Queue (read-only)   (built)
 /work-queues/:departmentId    Department Work Queue
 /work-queues/items/:workItemId Work-Item Details
 /results                      Results Workspace

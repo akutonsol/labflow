@@ -79,6 +79,10 @@ export default tseslint.config(
       // Specimen detail UI: read-only, presentational, Zod-free. The adapter
       // (the sole data boundary) lives under model/ and is not here.
       "src/features/specimens/detail/components/**/*.{ts,tsx}",
+      // Unified work queue UI + columns: read-only, presentational, Zod-free.
+      // The adapter (the sole data boundary) lives under model/ and is not here.
+      "src/features/work-queues/list/components/**/*.{ts,tsx}",
+      "src/features/work-queues/list/columns/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [
