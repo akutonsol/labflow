@@ -75,6 +75,17 @@ const TestCatalogPage = lazy(() =>
   ),
 );
 
+/**
+ * The Specimen list is a read-only feature (its model + the shared TanStack
+ * table). It is **code-split** so its weight loads only when `/specimens` is
+ * visited; it loads no Recharts and no Zod, and reuses the shared `data` chunk.
+ */
+const SpecimensPage = lazy(() =>
+  import("../../features/specimens/list/components/SpecimensPage.js").then(
+    (m) => ({ default: m.SpecimensPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -98,6 +109,11 @@ const FEATURE_ROUTES: Record<string, ReactNode> = {
   "/orders": (
     <Suspense fallback={<ShellRouteFallback label="Loading orders…" />}>
       <OrdersPage />
+    </Suspense>
+  ),
+  "/specimens": (
+    <Suspense fallback={<ShellRouteFallback label="Loading specimens…" />}>
+      <SpecimensPage />
     </Suspense>
   ),
 };

@@ -22,6 +22,7 @@ clinical-validation, or production-readiness claims**.
 | ~34 required screens across 11 modules                             | Phases 2–11      |
 | Operations dashboard, orders list & details (functional read-only) | Phases 2–3       |
 | Test catalog browser (functional read-only: search/filter/detail)  | Built (Phase 3D) |
+| Specimen list (functional read-only: search/filter/sort/paginate)  | Built (Phase 4A) |
 | Reusable UI patterns (tables, charts, badges, forms, dialogs, …)   | Phase 1          |
 | Coherent fictional dataset (fixtures + repositories)               | Phase 1          |
 | Dashboards & analytics computed from fixtures                      | Phases 2, 10     |

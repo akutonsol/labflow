@@ -39,6 +39,7 @@ describe("routing", () => {
     const LAZY_TITLES: Record<string, string> = {
       "/dashboard": "Operations overview",
       "/orders": "Orders",
+      "/specimens": "Specimens",
     };
     for (const item of NAV_ITEMS) {
       const { unmount } = renderAt(item.path);
@@ -63,8 +64,10 @@ describe("routing", () => {
     ).toBeInTheDocument();
   });
 
-  it("exposes exactly one h1 per route", () => {
+  it("exposes exactly one h1 per route", async () => {
     renderAt("/specimens");
+    // /specimens is a lazy feature route; its <h1> resolves behind Suspense.
+    await screen.findByRole("heading", { level: 1 });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 });

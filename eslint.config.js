@@ -68,6 +68,10 @@ export default tseslint.config(
       // adapter (the sole data boundary) lives under model/ and is not here.
       "src/features/orders/catalog/components/**/*.{ts,tsx}",
       "src/features/orders/catalog/columns/**/*.{ts,tsx}",
+      // Specimen list UI + columns: read-only, presentational, Zod-free. The
+      // adapter (the sole data boundary) lives under model/ and is not here.
+      "src/features/specimens/list/components/**/*.{ts,tsx}",
+      "src/features/specimens/list/columns/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

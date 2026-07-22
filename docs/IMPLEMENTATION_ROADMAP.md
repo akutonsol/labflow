@@ -111,6 +111,14 @@ primitives underpin everything.
 ### Phase 4 — Specimens & accessioning
 
 - Commits: Specimen List; Accessioning Workspace; Specimen Details + Timeline tab.
+- **4A — Specimen list (done):** a **read-only** filterable list at a lazy
+  `/specimens` on the shared DataTable/filter primitives, with a URL-synced
+  filter contract (`?q&status&department&integrity&priority`), a stored-status
+  operational summary, a demonstration default order (priority → status attention
+  → oldest operational time → id), privacy-conscious rows, order-detail links, and
+  a model → adapter → UI boundary. No accessioning, transitions, or mutation; no
+  `/specimens/:specimenId` yet. No Zod/RHF/Recharts in its chunk (reuses the
+  shared TanStack `data` chunk). See CUSTOMIZATION.md "Specimen list".
 
 ### Phase 5 — Work queues
 

@@ -27,12 +27,12 @@ QM (Quality Mgr), Inv (Inventory), Admin. V1: **R** required · **O** optional �
 
 ## 3. Specimens & accessioning — Phase 4
 
-| Screen                            | Route                     | Persona  | V1    | Purpose & main info                                  | Interactions                                       | Patterns                                          | Data                        |
-| --------------------------------- | ------------------------- | -------- | ----- | ---------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------- | --------------------------- |
-| Specimen List                     | `/specimens`              | Acc      | R     | Specimens: accession, type, status, integrity        | filter/sort/search, paginate                       | data table, filter bar, status badge, pagination  | specimens                   |
-| Accessioning Workspace            | `/specimens/accessioning` | Acc      | R     | Receive & accession queue; scan-style entry          | presentation-only accession, integrity flag, route | side panel, form field, status badge, empty state | specimens, orders           |
-| Specimen Details (+ Timeline tab) | `/specimens/:specimenId`  | Acc, MLS | R     | Specimen record, aliquots, chain-of-custody timeline | tabs, presentation-only status change              | entity header, metadata grid, tabs, timeline      | specimens, aliquots, events |
-| Collection & Routing Overview     | `/specimens/routing`      | Acc      | **D** | Site-to-lab routing view                             | —                                                  | (deferred)                                        | specimens, sites            |
+| Screen                            | Route                     | Persona  | V1    | Purpose & main info                                           | Interactions                                       | Patterns                                                            | Data                               |
+| --------------------------------- | ------------------------- | -------- | ----- | ------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------- |
+| Specimen List                     | `/specimens`              | Acc      | R     | Specimens: accession, type, status, integrity (**read-only**) | filter/sort/search, paginate, link to order        | data table, filter bar, status/integrity/priority badge, pagination | specimens, orders, patients, tests |
+| Accessioning Workspace            | `/specimens/accessioning` | Acc      | R     | Receive & accession queue; scan-style entry                   | presentation-only accession, integrity flag, route | side panel, form field, status badge, empty state                   | specimens, orders                  |
+| Specimen Details (+ Timeline tab) | `/specimens/:specimenId`  | Acc, MLS | R     | Specimen record, aliquots, chain-of-custody timeline          | tabs, presentation-only status change              | entity header, metadata grid, tabs, timeline                        | specimens, aliquots, events        |
+| Collection & Routing Overview     | `/specimens/routing`      | Acc      | **D** | Site-to-lab routing view                                      | —                                                  | (deferred)                                                          | specimens, sites                   |
 
 ## 4. Work queues — Phase 5
 
@@ -127,7 +127,7 @@ demonstrated within every screen and collected as a reference section on
 /orders/new                   Create Order (presentation)     (built)
 /orders/test-catalog          Test Catalog Browser (read-only)(built)
 /orders/:orderId              Order Details                   (built)
-/specimens                    Specimen List
+/specimens                    Specimen List (read-only)       (built)
 /specimens/accessioning       Accessioning Workspace
 /specimens/:specimenId        Specimen Details  (tabs: overview | timeline)
 /specimens/routing            Collection & Routing            (deferred)

@@ -476,6 +476,58 @@ the UI.
 > builder, filters, columns, detail panel, panel browser, and the disclaimer
 > untouched.
 
+## Specimen list (`/specimens`)
+
+A **read-only** list of fictional specimens from collection through completion.
+It follows the same boundary as the orders list; no specimen mutation belongs in
+its components.
+
+| Concern                 | File                                                          |
+| ----------------------- | ------------------------------------------------------------- |
+| Row model + resolution  | `src/features/specimens/list/model/buildSpecimenListModel.ts` |
+| Filters + URL state     | `src/features/specimens/list/model/filters.ts`                |
+| Demo adapter            | `src/features/specimens/list/model/demoAdapter.ts`            |
+| Page + URL filter state | `src/features/specimens/list/components/SpecimensPage.tsx`    |
+| Table columns           | `src/features/specimens/list/columns/specimenColumns.tsx`     |
+
+- **URL parameters:** `q`, `status`, `department`, `integrity`, `priority`
+  (invalid → safe fallback; defaults omitted; search replaces, selects push;
+  Clear-all removes these while preserving unrelated params). The URL is the
+  single source of truth — no localStorage.
+- **Add a column:** extend `SpecimenListRow` (`model/types.ts`), populate it in
+  `buildSpecimenListModel`, and add a `ColumnDef` to `specimenColumns.tsx` (with
+  a `meta.visibilityLabel`; sort dates via `toEpochMinutes`, business/status/
+  integrity order via the exported ranks — never format-string sorting).
+- **Add a filter:** add the field to `SpecimenListFilters`, apply it in
+  `applySpecimenFilters` (AND semantics), parse/validate in
+  `parseSpecimenFilters`, serialize in `serializeSpecimenFilters`, add its param
+  key to `FILTER_PARAM_KEYS` in `SpecimensPage`, and add a `SelectFilter` to
+  `SpecimenFilterBar`.
+- **Replace the demo data with an API:** reimplement `specimenListSource()` in
+  `list/model/demoAdapter.ts` to assemble a `SpecimenListSource` from
+  `GET /specimens` (and the related collections it needs); keep calling
+  `buildSpecimenListModel`. No child/column changes.
+- **Where specimen-detail links belong (later):** when `/specimens/:specimenId`
+  exists, make the **Accession** cell a `<Link>` there (like the Order cell links
+  to `/orders/:orderId`). Until then it stays a plain `EntityIdentifier`.
+- **Leave untouched / never add:** the generic `DataTable`, FilterBar family, and
+  status/display badges — compose them, don't fork them. **No specimen mutation**
+  (accession, reject, recollect, transition, aliquot, barcode) belongs in these
+  list components; status/integrity are stored presentation data and the UI never
+  derives specimen acceptability.
+- **Production URL-privacy note:** the URL carries only non-sensitive filter
+  facets (status/department/integrity/priority) and a free-text search the user
+  typed. Against real data, avoid putting patient identifiers or accession numbers
+  in the query string (they can leak via history, referrers, and server logs);
+  keep the free-text search client-only or scrub it before persisting analytics.
+
+> **Example prompt for an AI assistant:** _"Connect LabFlow's Specimen List
+> adapter to `GET /specimens` while preserving the existing filters, URL state,
+> table columns, stored status/integrity badges and privacy-conscious field
+> projection."_ → reimplement `specimenListSource()` in
+> `specimens/list/model/demoAdapter.ts`; leave the pure builder, filters,
+> columns, and the privacy-conscious row projection untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

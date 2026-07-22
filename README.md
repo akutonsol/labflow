@@ -51,10 +51,10 @@ Open the printed local URL. The app opens on the **dashboard** inside the
 responsive application shell (sidebar, header, breadcrumbs). Live feature routes
 so far: the **operations dashboard** (`/dashboard`), the **orders list**
 (`/orders`), **order details** (`/orders/:orderId`), the interactive
-presentation-only **create-order** workflow (`/orders/new`), and the read-only
-**test catalog browser** (`/orders/test-catalog`). The remaining operational
-routes render intentional module placeholders. The standalone **design
-foundation preview** lives at `/foundation`.
+presentation-only **create-order** workflow (`/orders/new`), the read-only
+**test catalog browser** (`/orders/test-catalog`), and the read-only **specimen
+list** (`/specimens`). The remaining operational routes render intentional module
+placeholders. The standalone **design foundation preview** lives at `/foundation`.
 
 ## Scripts
 

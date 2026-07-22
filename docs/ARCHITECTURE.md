@@ -626,13 +626,74 @@ src/features/orders/catalog/
   Form, or Recharts (verified against the built bundle). Enforced by ESLint
   (Zod-free UI/columns) and a source-scan test.
 
+## Specimen list (Phase 4A)
+
+A **read-only** specimen list at `/specimens` — the first screen of the
+Specimens module. Same `model → adapter → UI` boundary as the orders features.
+
+```
+src/features/specimens/list/
+  model/
+    types.ts               view-model + filter + source contracts (Zod-free)
+    buildSpecimenListModel.ts  resolves order/patient/site/facility/dept/tests/aliquots
+    filters.ts             apply / parse+validate URL / serialize / summarize
+    demoAdapter.ts         the ONLY specimen file that reaches DEMO_DATASET
+    index.ts
+  components/
+    SpecimensPage.tsx      builds the model, owns URL filter state
+    SpecimenSummary.tsx    restrained stored-status counts (not a dashboard)
+    SpecimenFilterBar.tsx  composes FilterBar/SearchField/SelectFilter/…
+    SpecimenTable.tsx      composes DataTable + both empty states
+  columns/ specimenColumns.tsx
+  specimenListModel.test.ts · specimenList.test.tsx
+```
+
+- **Read-only, truthful.** No accessioning, rejection, recollection, aliquot
+  creation, barcode/scan, transitions, or mutation exist. The header carries no
+  such actions; the accession is **not** a link (no `/specimens/:id` route yet).
+  Status and integrity are **stored presentation data** — no acceptability
+  decision is derived, no real-time/scanner/barcode integration is implied.
+- **Privacy-conscious rows.** A `SpecimenListRow` carries a fictional patient
+  display name and demo id only — never date of birth, administrative sex, MRN,
+  contact details, diagnosis, insurance, narrative history, or result values.
+- **Resolved, deterministic model.** `buildSpecimenListModel` resolves each
+  specimen's order, patient, collection site, destination facility, department,
+  ordered tests → test definitions, and aliquots, plus any **stored** operational
+  exception from a linked work item (read straight from `WorkItem`, never
+  derived). A broken required relationship throws `SpecimenListModelError`; empty
+  source yields a valid empty model.
+- **Default ordering** (a demonstration presentation order, **not** a clinical
+  rule): priority (STAT → urgent → routine) → a status **attention** order
+  (received → rejected → collected → expected → accessioned → in-processing →
+  completed) → oldest operational timestamp (received/collected/accessioned,
+  epoch-parsed) → stable specimen id. Column sorts use business priority order,
+  the documented specimen lifecycle order, the documented integrity order, and
+  epoch-parsed timestamps — never display strings.
+- **URL is the single source of truth for filters.** `?q&status&department&
+integrity&priority` parse with validation (invalid → default), serialize
+  omitting defaults, and restore on direct navigation / back-forward. Search
+  replaces (no history spam); selects push; Clear-all removes the specimen
+  filter params while preserving unrelated params. No localStorage. A
+  `resetPageSignal` returns the table to page one when filters change.
+- **Reuses the shared primitives.** DataTable (10/25/50 pagination, column
+  visibility with Accession + Status pinned, caption, internal horizontal
+  scroll, source- and filtered-empty states), the FilterBar family, and the
+  status/display badges (`PriorityBadge`, `SpecimenIntegrityBadge`,
+  `WorkflowStatusBadge`, `EntityIdentifier`, `DateTimeText`'s `<time>`). The
+  Order number links to `/orders/:orderId`; rows stay non-clickable.
+- **Code-split; no Zod/RHF/Recharts.** `/specimens` lazy-loads its own chunk,
+  reuses the shared TanStack `data` chunk, and carries no Zod, React Hook Form,
+  or Recharts (verified against the built bundle). Enforced by ESLint (Zod-free
+  UI/columns) and a source-scan test.
+
 ## Out of scope (by design, for this phase)
 
-The remaining workflow screens (specimens, results, QC, inventory, equipment,
-analytics) are not implemented — those routes still render the metadata-driven
-placeholder. `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`, and
-`/orders/test-catalog` are the live feature routes; the `preview/` screen
-(`/foundation`) validates the design foundation and the data/chart primitives.
-Create Order is an interactive presentation only (it does not create, persist, or
-transmit an order); the Test Catalog is a read-only browser (it configures and
-persists nothing).
+The remaining workflow screens (results, QC, inventory, equipment, analytics),
+plus specimen accessioning and `/specimens/:specimenId`, are not implemented —
+those routes still render the metadata-driven placeholder. `/dashboard`,
+`/orders`, `/orders/:orderId`, `/orders/new`, `/orders/test-catalog`, and
+`/specimens` are the live feature routes; the `preview/` screen (`/foundation`)
+validates the design foundation and the data/chart primitives. Create Order is an
+interactive presentation only (it does not create, persist, or transmit an
+order); the Test Catalog and Specimen list are read-only browsers (they mutate,
+configure, and persist nothing).
