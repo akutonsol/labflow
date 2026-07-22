@@ -34,17 +34,26 @@ class MemoryStorage implements Storage {
     this.#map.set(key, String(value));
   }
 }
-const storage = new MemoryStorage();
-Object.defineProperty(globalThis, "localStorage", {
-  value: storage,
-  configurable: true,
-});
-if (typeof globalThis.window !== "undefined") {
-  Object.defineProperty(globalThis.window, "localStorage", {
+// Install deterministic in-memory `localStorage` AND `sessionStorage`. jsdom's
+// native `sessionStorage` is a Proxy whose `setItem` a spy cannot reliably wrap
+// (unlike this plain instance), so providing a spyable instance lets tests attach
+// a real behavioral assertion that no code writes to session storage — without
+// weakening the check. (Production uses the browser's own storage.)
+function installStorage(name: "localStorage" | "sessionStorage") {
+  const storage = new MemoryStorage();
+  Object.defineProperty(globalThis, name, {
     value: storage,
     configurable: true,
   });
+  if (typeof globalThis.window !== "undefined") {
+    Object.defineProperty(globalThis.window, name, {
+      value: storage,
+      configurable: true,
+    });
+  }
 }
+installStorage("localStorage");
+installStorage("sessionStorage");
 
 // jsdom has no ResizeObserver, which Recharts' ResponsiveContainer constructs.
 // Provide a no-op stub so charts mount in tests (they render at 0×0 and we assert

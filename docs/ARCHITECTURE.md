@@ -1156,8 +1156,11 @@ src/features/results/workbench/
   no success toast, no created id. "Return to workbench" resets only local state.
 - **No persistence — enforced behaviorally.** A test drives the full completion path
   and asserts `DEMO_DATASET` is byte-identical, results stay 56, work items stay 62,
-  the stored result is deeply equal, no result is added for a no-result work item,
-  and `fetch`/`localStorage.setItem` are never called.
+  the stored result is deeply equal, no result is added and no status changes for a
+  no-result work item, and — via reversible, instance-level spies — that none of
+  `fetch`, `localStorage.setItem`, `sessionStorage.setItem`, the `Notification`
+  constructor, `Notification.requestPermission`, or `navigator.sendBeacon` is invoked
+  (the last three installed as test-local stubs since jsdom omits them).
 - **Entry points.** The Registry's Result id links here ("Open result workbench
   for…"); the Work-item Detail Result Context tab adds a **navigation-only** link
   ("Open result workbench" / "Open result-entry demonstration") — that tab exposes no

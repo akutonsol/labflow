@@ -341,7 +341,7 @@ describe("workbench — entry points from Registry & Work-item Detail", () => {
 });
 
 describe("workbench — data integrity (drives the full completion path)", () => {
-  it("leaves DEMO_DATASET byte-identical after a complete interaction; no I/O", async () => {
+  it("leaves DEMO_DATASET byte-identical and invokes no side effect after a complete interaction", async () => {
     const user = userEvent.setup();
     const before = JSON.stringify(DEMO_DATASET);
     const rawResultBefore = JSON.stringify(
@@ -349,51 +349,133 @@ describe("workbench — data integrity (drives the full completion path)", () =>
     );
     const resultsCountBefore = DEMO_DATASET.results.length;
     const workItemsCountBefore = DEMO_DATASET.workItems.length;
+    const noResultStatusBefore = DEMO_DATASET.workItems.find(
+      (w) => w.id === NO_RESULT,
+    )!.status;
+    const numericStatusBefore = DEMO_DATASET.results.find(
+      (r) => r.workItemId === NUMERIC,
+    )!.status;
 
+    // Safe, reversible spies for every prohibited egress channel. jsdom exposes
+    // localStorage/sessionStorage (via the shared setup + its own impl) but not
+    // Notification or navigator.sendBeacon, so those are installed as test-local
+    // spyable stubs and torn down again — nothing leaks past this test.
+    const restores: Array<() => void> = [];
+
+    const priorFetch = (globalThis as { fetch?: unknown }).fetch;
     const fetchSpy = vi.fn();
     (globalThis as { fetch?: unknown }).fetch = fetchSpy;
-    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    restores.push(() => {
+      (globalThis as { fetch?: unknown }).fetch = priorFetch;
+    });
 
-    renderWB(`/results/items/${NO_RESULT}`); // no-result path (would "create")
-    await user.click(screen.getByRole("radio", { name: "Numeric" }));
-    await user.type(screen.getByLabelText("Numeric value"), "7.2");
-    await user.selectOptions(screen.getByLabelText("Interpretation"), "normal");
-    await user.click(
-      screen.getByLabelText(
-        /I understand this draft is a frontend demonstration/,
-      ),
-    );
-    await user.click(
-      screen.getByRole("button", { name: "Review demonstration" }),
-    );
-    await user.click(
-      screen.getByRole("button", { name: "Complete demonstration" }),
-    );
-    expect(
-      screen.getByRole("heading", { name: "Demonstration complete" }),
-    ).toBeInTheDocument();
+    // Instance-level storage spies (the shared MemoryStorage is not
+    // `instanceof Storage`, so a Storage.prototype-only spy would miss its
+    // writes — spy the actual instances, and keep the prototype spy too).
+    const localSet = vi.spyOn(globalThis.localStorage, "setItem");
+    restores.push(() => localSet.mockRestore());
+    const sessionSet = vi.spyOn(globalThis.sessionStorage, "setItem");
+    restores.push(() => sessionSet.mockRestore());
+    const protoSet = vi.spyOn(Storage.prototype, "setItem");
+    restores.push(() => protoSet.mockRestore());
 
-    // Dataset untouched.
-    expect(JSON.stringify(DEMO_DATASET)).toBe(before);
-    expect(DEMO_DATASET.results.length).toBe(resultsCountBefore);
-    expect(DEMO_DATASET.results.length).toBe(56);
-    expect(DEMO_DATASET.workItems.length).toBe(workItemsCountBefore);
-    expect(DEMO_DATASET.workItems.length).toBe(62);
-    // No result was added for the no-result work item.
-    expect(DEMO_DATASET.results.some((r) => r.workItemId === NO_RESULT)).toBe(
-      false,
-    );
-    // No I/O.
-    expect(fetchSpy).not.toHaveBeenCalled();
-    expect(setItem).not.toHaveBeenCalled();
-    setItem.mockRestore();
+    // Notification (absent in jsdom): install a spyable stub with a constructor
+    // spy + a requestPermission spy, then remove it again.
+    const notificationCtor = vi.fn();
+    const requestPermission = vi.fn(() => Promise.resolve("default"));
+    const g = globalThis as Record<string, unknown>;
+    const hadNotification = "Notification" in globalThis;
+    const priorNotification = g.Notification;
+    class NotificationStub {
+      static requestPermission = requestPermission;
+      constructor(...args: unknown[]) {
+        notificationCtor(...args);
+      }
+    }
+    g.Notification = NotificationStub;
+    restores.push(() => {
+      if (hadNotification) g.Notification = priorNotification;
+      else delete g.Notification;
+    });
 
-    // An existing result remains deeply equal after editing a draft against it.
-    renderWB(`/results/items/${NUMERIC}`);
-    expect(
-      JSON.stringify(
-        DEMO_DATASET.results.find((r) => r.workItemId === NUMERIC),
-      ),
-    ).toBe(rawResultBefore);
+    // navigator.sendBeacon (absent in jsdom): install a spyable stub, then remove.
+    const sendBeacon = vi.fn(() => true);
+    const hadSendBeacon = "sendBeacon" in navigator;
+    const priorSendBeacon = (navigator as { sendBeacon?: unknown }).sendBeacon;
+    Object.defineProperty(navigator, "sendBeacon", {
+      value: sendBeacon,
+      configurable: true,
+      writable: true,
+    });
+    restores.push(() => {
+      if (hadSendBeacon)
+        Object.defineProperty(navigator, "sendBeacon", {
+          value: priorSendBeacon,
+          configurable: true,
+          writable: true,
+        });
+      else delete (navigator as { sendBeacon?: unknown }).sendBeacon;
+    });
+
+    try {
+      // Drive the full no-result completion path (the one that would "create").
+      renderWB(`/results/items/${NO_RESULT}`);
+      await user.click(screen.getByRole("radio", { name: "Numeric" }));
+      await user.type(screen.getByLabelText("Numeric value"), "7.2");
+      await user.selectOptions(
+        screen.getByLabelText("Interpretation"),
+        "normal",
+      );
+      await user.click(
+        screen.getByLabelText(
+          /I understand this draft is a frontend demonstration/,
+        ),
+      );
+      await user.click(
+        screen.getByRole("button", { name: "Review demonstration" }),
+      );
+      await user.click(
+        screen.getByRole("button", { name: "Complete demonstration" }),
+      );
+      expect(
+        screen.getByRole("heading", { name: "Demonstration complete" }),
+      ).toBeInTheDocument();
+
+      // No egress on any channel — attached to the real completed interaction.
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(localSet).not.toHaveBeenCalled();
+      expect(sessionSet).not.toHaveBeenCalled();
+      expect(protoSet).not.toHaveBeenCalled();
+      expect(notificationCtor).not.toHaveBeenCalled();
+      expect(requestPermission).not.toHaveBeenCalled();
+      expect(sendBeacon).not.toHaveBeenCalled();
+
+      // Dataset + counts untouched.
+      expect(JSON.stringify(DEMO_DATASET)).toBe(before);
+      expect(DEMO_DATASET.results.length).toBe(resultsCountBefore);
+      expect(DEMO_DATASET.results.length).toBe(56);
+      expect(DEMO_DATASET.workItems.length).toBe(workItemsCountBefore);
+      expect(DEMO_DATASET.workItems.length).toBe(62);
+      // No result added for the no-result work item; no status changed.
+      expect(DEMO_DATASET.results.some((r) => r.workItemId === NO_RESULT)).toBe(
+        false,
+      );
+      expect(
+        DEMO_DATASET.workItems.find((w) => w.id === NO_RESULT)!.status,
+      ).toBe(noResultStatusBefore);
+      expect(
+        DEMO_DATASET.results.find((r) => r.workItemId === NUMERIC)!.status,
+      ).toBe(numericStatusBefore);
+
+      // An existing result remains deeply equal after editing a draft against it.
+      renderWB(`/results/items/${NUMERIC}`);
+      expect(
+        JSON.stringify(
+          DEMO_DATASET.results.find((r) => r.workItemId === NUMERIC),
+        ),
+      ).toBe(rawResultBefore);
+    } finally {
+      for (const restore of restores.reverse()) restore();
+    }
   });
 });
