@@ -369,6 +369,24 @@ The read-only detail screen follows the same boundary as the list.
 > `detail/model/demoAdapter.ts` (and add fetch plumbing); leave the pure builder,
 > components, columns, and states untouched.
 
+### Activity tab: categories & progressive disclosure
+
+The Activity tab keeps the **complete, unchanged** derived timeline but presents
+it usably (`detail/model/activityCategories.ts`):
+
+- **Categories** — All / Order / Specimens / Work items / Results, derived from
+  each event's `relatedEntityType` through an **exhaustive**
+  `Record<ActivityEntityType, …>`. To support a new event entity type, add its
+  mapping there — TypeScript (and a test) fail until you do. Never string-match
+  the visible label.
+- **Default limit** — the newest `ACTIVITY_DEFAULT_LIMIT` (20) matching events; a
+  "Show all N events" ⇄ "Show latest 20" button appears only when more match.
+  Changing the limit is a one-line edit to that constant. Changing category
+  resets to the collapsed view; neither filtering nor expansion touches the URL
+  or the model.
+- The filter is a labelled `role="group"` of `aria-pressed` toggle buttons — not
+  a tablist (it filters one list; it does not navigate independent panels).
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

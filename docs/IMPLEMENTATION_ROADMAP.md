@@ -92,6 +92,9 @@ primitives underpin everything.
   activity timeline, a privacy-conscious patient summary, dynamic breadcrumbs,
   and list → detail links. Added generic `Tabs`/`DescriptionList` primitives. No
   create/edit/cancel/transition behavior.
+- **3B.1 — Activity usability (done):** presentation-only category filtering +
+  progressive disclosure (latest 20, "show all N") on the Activity tab; the
+  derived timeline model is unchanged and complete.
 
 ### Phase 4 — Specimens & accessioning
 

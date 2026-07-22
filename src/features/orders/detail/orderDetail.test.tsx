@@ -226,6 +226,112 @@ describe("order details page", () => {
   });
 });
 
+describe("activity timeline usability", () => {
+  const BIG = "ORD-DEMO-00018"; // completed, 65 activity events
+
+  function activityPanel(): HTMLElement {
+    return screen.getByRole("tabpanel");
+  }
+  const listItems = () => within(activityPanel()).queryAllByRole("listitem");
+
+  it("3/4. defaults to the latest 20 with a '20 of 65' count", () => {
+    renderDetail(`/orders/${BIG}?tab=activity`);
+    expect(listItems()).toHaveLength(20);
+    expect(
+      within(activityPanel()).getByText("Showing 20 of 65 events"),
+    ).toBeInTheDocument();
+  });
+
+  it("5/6. show-all renders all 65, then show-latest returns to 20", async () => {
+    const user = userEvent.setup();
+    renderDetail(`/orders/${BIG}?tab=activity`);
+    const showAll = screen.getByRole("button", { name: "Show all 65 events" });
+    await user.click(showAll);
+    expect(listItems()).toHaveLength(65);
+    // Focus stays on the (relabelled) disclosure button.
+    const showLatest = screen.getByRole("button", { name: "Show latest 20" });
+    expect(showLatest).toHaveFocus();
+    await user.click(showLatest);
+    expect(listItems()).toHaveLength(20);
+  });
+
+  it("7. no disclosure button when 20 or fewer match (active order has 10)", () => {
+    renderDetail(`/orders/${ORDER}?tab=activity`);
+    expect(
+      screen.queryByRole("button", { name: /Show all|Show latest/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(activityPanel()).getByText("Showing all 10 events"),
+    ).toBeInTheDocument();
+  });
+
+  it("8/16. the filter is a labelled group of toggle buttons (not a tablist)", () => {
+    renderDetail(`/orders/${BIG}?tab=activity`);
+    const group = screen.getByRole("group", { name: "Filter activity" });
+    for (const label of ["All", "Order", "Specimens", "Work items", "Results"])
+      expect(
+        within(group).getByRole("button", { name: new RegExp(label) }),
+      ).toBeInTheDocument();
+    expect(within(group).getByRole("button", { name: /^All/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    // The filter is not a second tablist inside the tab.
+    expect(within(activityPanel()).queryAllByRole("tablist")).toHaveLength(0);
+  });
+
+  it("11/17. a category filter shows only its events and its own count", async () => {
+    const user = userEvent.setup();
+    renderDetail(`/orders/${BIG}?tab=activity`);
+    await user.click(
+      within(screen.getByRole("group", { name: "Filter activity" })).getByRole(
+        "button",
+        { name: /Specimens/ },
+      ),
+    );
+    expect(
+      within(activityPanel()).getByText("Showing all 8 specimen events"),
+    ).toBeInTheDocument();
+    expect(listItems()).toHaveLength(8);
+    expect(screen.getByRole("button", { name: /Specimens/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("15. changing category resets the expanded state", async () => {
+    const user = userEvent.setup();
+    renderDetail(`/orders/${BIG}?tab=activity`);
+    await user.click(
+      screen.getByRole("button", { name: "Show all 65 events" }),
+    );
+    expect(listItems()).toHaveLength(65);
+    // Switch to Results (32 > 20) → collapses back to 20.
+    await user.click(
+      within(screen.getByRole("group", { name: "Filter activity" })).getByRole(
+        "button",
+        { name: /Results/ },
+      ),
+    );
+    expect(listItems()).toHaveLength(20);
+    expect(
+      within(activityPanel()).getByText("Showing 20 of 32 result events"),
+    ).toBeInTheDocument();
+  });
+
+  it("20. no acknowledge/resolve/retry/edit controls in the timeline", () => {
+    renderDetail(`/orders/${BIG}?tab=activity`);
+    for (const name of [
+      /acknowledge/i,
+      /resolve/i,
+      /retry/i,
+      /edit/i,
+      /delete/i,
+    ])
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+  });
+});
+
 describe("order detail boundaries (source scan)", () => {
   const DETAIL_DIR = dirname(fileURLToPath(import.meta.url));
   function walk(dir: string): string[] {

@@ -5,6 +5,10 @@ import {
   buildDemoOrderDetailModel,
   orderDetailSource,
   OrderDetailModelError,
+  categoryOf,
+  filterActivityByCategory,
+  activityCategoryCounts,
+  ACTIVITY_CATEGORIES,
 } from "./model/index.js";
 import type { OrderDetailModel } from "./model/types.js";
 
@@ -143,5 +147,63 @@ describe("order detail model", () => {
         expect(t.resultInterpretation).toBe(stored.interpretation);
       }
     }
+  });
+});
+
+describe("activity categories (presentation only)", () => {
+  const events = found("ORD-DEMO-00018").activity;
+
+  it("1. the completed order still derives exactly 65 events", () => {
+    expect(events).toHaveLength(65);
+  });
+
+  it("5/19. every event maps to exactly one non-'all' category", () => {
+    const valid = new Set(["order", "specimens", "work-items", "results"]);
+    for (const e of events) expect(valid.has(categoryOf(e))).toBe(true);
+  });
+
+  it("9. category counts sum coherently (all = total = sum of parts)", () => {
+    const c = activityCategoryCounts(events);
+    expect(c.all).toBe(events.length);
+    expect(c.order + c.specimens + c["work-items"] + c.results).toBe(c.all);
+    expect(ACTIVITY_CATEGORIES.map((x) => x.value)).toEqual([
+      "all",
+      "order",
+      "specimens",
+      "work-items",
+      "results",
+    ]);
+  });
+
+  it("10/11/12/13. each category filter returns only its events", () => {
+    expect(
+      filterActivityByCategory(events, "order").every(
+        (e) => e.relatedEntityType === "order",
+      ),
+    ).toBe(true);
+    expect(
+      filterActivityByCategory(events, "specimens").every(
+        (e) => e.relatedEntityType === "specimen",
+      ),
+    ).toBe(true);
+    expect(
+      filterActivityByCategory(events, "work-items").every(
+        (e) => e.relatedEntityType === "workItem",
+      ),
+    ).toBe(true);
+    expect(
+      filterActivityByCategory(events, "results").every(
+        (e) => e.relatedEntityType === "result",
+      ),
+    ).toBe(true);
+    expect(filterActivityByCategory(events, "all")).toEqual(events);
+  });
+
+  it("14/18. filtering preserves latest-first order and mutates nothing", () => {
+    const before = JSON.stringify(events);
+    const results = filterActivityByCategory(events, "results");
+    for (let i = 1; i < results.length; i++)
+      expect(results[i - 1]!.timestamp >= results[i]!.timestamp).toBe(true);
+    expect(JSON.stringify(events)).toBe(before); // unchanged
   });
 });

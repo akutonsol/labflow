@@ -479,7 +479,16 @@ src/features/orders/detail/
   stored timestamp exists (order/specimen/work-item/result milestones), latest
   first, deduped, with a "presentation view, not a persisted event log" caveat.
   A status with no timestamp is shown via a status badge, never invented as an
-  event.
+  event. The derivation is **complete and unchanged**; the Activity tab layers
+  presentation-only usability on top (`activityCategories.ts`, Phase 3B.1): an
+  accessible category filter (All / Order / Specimens / Work items / Results,
+  derived from the event's `relatedEntityType` via an **exhaustive**
+  `Record<ActivityEntityType, …>` — a new entity type fails to compile until
+  mapped) plus progressive disclosure (latest 20 by default, a real "Show all N
+  events" ⇄ "Show latest 20" button, changing category resets to collapsed).
+  Filtering/limiting never mutate the model. Date grouping is intentionally
+  omitted — every demo order's events fall on a single calendar date, so it
+  would add no scannability.
 - **Generic primitives added.** `Tabs`/`TabPanel` (roving-tabindex, automatic
   activation, Arrow/Home/End, `aria-selected`/`aria-controls`) and
   `DescriptionList` (semantic `<dl>` metadata grid) live in `components/ui/` and
