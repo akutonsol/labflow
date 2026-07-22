@@ -1,5 +1,6 @@
 import * as React from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { ClipboardCheck } from "lucide-react";
 import { PageHeader } from "../../../../components/layout/index.js";
 import { Badge } from "../../../../components/ui/index.js";
 import { ErrorState } from "../../../../components/data/index.js";
@@ -89,6 +90,15 @@ function SpecimensContent({ model }: { model: SpecimenListModel }) {
           <Badge tone="brand" withDot>
             {model.meta.dataContextLabel}
           </Badge>
+        }
+        primaryAction={
+          <Link
+            to="/specimens/accessioning"
+            className="inline-flex h-10 items-center gap-1.5 rounded-control bg-brand px-4 text-sm font-medium text-fg-on-brand transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            <ClipboardCheck className="size-4" aria-hidden="true" />
+            Open accessioning workspace
+          </Link>
         }
       />
 

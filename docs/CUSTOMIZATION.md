@@ -528,6 +528,68 @@ its components.
 > `specimens/list/model/demoAdapter.ts`; leave the pure builder, filters,
 > columns, and the privacy-conscious row projection untouched.
 
+## Accessioning workspace (`/specimens/accessioning`)
+
+A **frontend-only demonstration** master-detail workspace. It **saves nothing** —
+no dataset mutation, status transition, accession-number generation, aliquot/
+work-item creation, order update, storage write, network request, barcode scan,
+or label print.
+
+| Concern                        | File                                                                              |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| Queue model + resolution/order | `src/features/specimens/accessioning/model/buildAccessioningModel.ts`             |
+| Filters, URL, form validator   | `src/features/specimens/accessioning/model/filters.ts`                            |
+| Demo adapter                   | `src/features/specimens/accessioning/model/demoAdapter.ts`                        |
+| Page + URL/selection state     | `src/features/specimens/accessioning/components/AccessioningPage.tsx`             |
+| Queue / selected panel         | `.../components/{AccessioningQueue,SelectedSpecimenPanel}.tsx`                    |
+| Local form / review / done     | `.../components/{AccessioningForm,AccessioningReview,AccessioningCompletion}.tsx` |
+
+- **URL parameters:** `q`, `queue` (`ready`/`incoming`/`other`), `priority`,
+  `department`, and `specimen` (selection). Invalid values fall back safely;
+  defaults omitted; search replaces / selects push; Clear-all removes the filter
+  params but keeps the selection and unrelated params. The selection is validated
+  against the full queue, so it survives filter changes.
+- **Queue grouping/order:** Ready (`received`) → Incoming (`collected`) → Other
+  active (`expected`/`accessioned`/`in-processing`); rejected + completed are
+  excluded. Ordered queue-group → priority → oldest operational time → id (a
+  demonstration order, not clinical logic). Only `received` specimens are eligible
+  to complete the demonstration.
+- **Local form state:** all inputs live in `SelectedSpecimenPanel` React state,
+  seeded from the stored specimen via `accessioningFormDefaults`. Nothing is
+  written anywhere. Validation is the pure `validateAccessioningForm`; the panel
+  renders inline errors + a focusable error summary and moves focus to the first
+  invalid field.
+- **Why completion does not persist:** `onComplete` only advances a local stage to
+  the honest completion panel — there is no adapter write method. This is where a
+  buyer would add a real accessioning service.
+- **Customize form fields safely:** extend `AccessioningFormValues`
+  (`model/types.ts`), seed it in `accessioningFormDefaults`, add a rule to
+  `validateAccessioningForm`, an id to `ACCESSIONING_FIELD_IDS`, and a control to
+  `AccessioningForm`. Keep it presentation-only — do **not** add signatures,
+  attestations, chain-of-custody certifications, real barcodes, label-printer
+  selection, or any clinical acceptability decision.
+- **Preserve the no-clinical-decision boundary:** the workspace never decides
+  accept/reject, never derives specimen acceptability, and never transitions a
+  status. Scanner and printer integrations are intentionally **not** included —
+  they need real hardware/driver access, are out of scope for a frontend template,
+  and would imply capabilities the template does not have.
+- **Production URL-privacy warning:** the URL carries filter facets, a free-text
+  search, and a specimen id — never a patient name or personal value. Against real
+  data, avoid putting patient identifiers in the query string (history, referrers,
+  and server logs can leak them); keep the search client-only or scrub it before
+  persisting analytics.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow accessioning
+> workspace to a real accessioning API. Preserve the queue model, accessible
+> selection, local validation, privacy-conscious projection, workflow status
+> vocabulary, and explicit loading/error states. Replace only the demo adapter and
+> completion boundary. Do not add barcode-scanner, label-printer, clinical
+> acceptability, or status-transition behavior unless those capabilities are
+> separately specified, authorized, tested, and documented."_ → reimplement
+> `accessioningSource()` in `accessioning/model/demoAdapter.ts` and the completion
+> handler in `AccessioningPage`/`SelectedSpecimenPanel`; leave the builder,
+> filters, validator, queue, and privacy-conscious projection untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

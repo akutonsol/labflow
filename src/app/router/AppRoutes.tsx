@@ -86,6 +86,18 @@ const SpecimensPage = lazy(() =>
   ),
 );
 
+/**
+ * The Accessioning workspace is an interactive, frontend-only demonstration
+ * (queue + selected-specimen workspace with a local, non-persistent form). It is
+ * **code-split** so its weight loads only when `/specimens/accessioning` is
+ * visited; it carries no Recharts and no Zod, and reuses the shared `data` chunk.
+ */
+const AccessioningPage = lazy(() =>
+  import("../../features/specimens/accessioning/components/AccessioningPage.js").then(
+    (m) => ({ default: m.AccessioningPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -169,6 +181,18 @@ export function AppRoutes() {
               fallback={<ShellRouteFallback label="Loading catalog…" />}
             >
               <TestCatalogPage />
+            </Suspense>
+          }
+        />
+        {/* Static child of /specimens — MUST rank above a future
+            `specimens/:specimenId` (Phase 4C) so it is never captured by it. */}
+        <Route
+          path="specimens/accessioning"
+          element={
+            <Suspense
+              fallback={<ShellRouteFallback label="Loading accessioning…" />}
+            >
+              <AccessioningPage />
             </Suspense>
           }
         />

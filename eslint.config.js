@@ -72,6 +72,10 @@ export default tseslint.config(
       // adapter (the sole data boundary) lives under model/ and is not here.
       "src/features/specimens/list/components/**/*.{ts,tsx}",
       "src/features/specimens/list/columns/**/*.{ts,tsx}",
+      // Accessioning workspace UI: presentational, Zod-free. Its local form uses
+      // the generic form primitives + a pure validator (no RHF/Zod). The adapter
+      // (the sole data boundary) lives under model/ and is not here.
+      "src/features/specimens/accessioning/components/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

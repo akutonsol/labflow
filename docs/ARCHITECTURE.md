@@ -686,14 +686,81 @@ integrity&priority` parse with validation (invalid → default), serialize
   or Recharts (verified against the built bundle). Enforced by ESLint (Zod-free
   UI/columns) and a source-scan test.
 
+## Accessioning workspace (Phase 4B)
+
+An interactive, **frontend-only demonstration** at `/specimens/accessioning` —
+a responsive master-detail workspace (queue on the left, selected-specimen
+workspace on the right) that shows how accessioning _could_ be designed while
+saving nothing. Same `model → adapter → UI` boundary.
+
+```
+src/features/specimens/accessioning/
+  model/
+    types.ts               queue/row/filter/form contracts (Zod-free)
+    buildAccessioningModel.ts  resolves relationships, groups + orders the queue
+    filters.ts             apply / parse+validate URL + selection + pure form validator
+    demoAdapter.ts         the ONLY accessioning file that reaches DEMO_DATASET
+    index.ts
+  components/
+    AccessioningPage.tsx   builds the model; owns filter + selection URL state
+    AccessioningFilters.tsx · AccessioningQueue.tsx · SelectedSpecimenPanel.tsx
+    AccessioningForm.tsx · AccessioningReview.tsx · AccessioningCompletion.tsx
+  accessioningModel.test.ts · accessioning.test.tsx
+```
+
+- **Demonstration boundary (the whole point).** Nothing persists: no
+  `DEMO_DATASET` mutation, no status transition, no accession-number generation,
+  no aliquot/work-item creation, no order update, no `localStorage`/
+  `sessionStorage`, no network request, no barcode scan, no label print. A
+  prominent (non-tooltip) notice states this, the review/completion restate it,
+  and a **behavioral** test drives the full flow then asserts the dataset is
+  byte-identical, the specimen stays `received` with its accession number, counts
+  stay 36/28, and `fetch`/`Storage.setItem` are never called.
+- **Queue model.** `buildAccessioningModel` resolves each specimen's order,
+  patient, site, destination facility, department, ordered tests → definitions,
+  aliquots, and any stored operational exception (read straight from a work item),
+  throwing a controlled `AccessioningModelError` on a broken relationship. Rows
+  are grouped **Ready** (`received`) → **Incoming** (`collected`) → **Other
+  active** (`expected`/`accessioned`/`in-processing`); **rejected and completed
+  are excluded** (never available to accession). Only `received` rows are
+  `eligible`. No status is reinterpreted.
+- **Default order** (a demonstration presentation order, **not** clinical
+  priority): queue group → priority (STAT → urgent → routine) → oldest operational
+  timestamp (epoch-parsed) → stable specimen id.
+- **URL is the single source of truth.** `?q&queue&priority&department` filters +
+  `?specimen=<id>` selection. Invalid values fall back safely; defaults omitted;
+  search replaces / selects push; Clear-all removes filter params while preserving
+  the selection and unrelated params. **Selection is validated against the full
+  queue** (not the filtered view), so it survives filter changes; an unknown id
+  clears to the empty panel. No localStorage.
+- **Eligibility & the local form.** For a `received` specimen the workspace enables
+  a compact, **non-persistent** form (destination department, integrity
+  classification — both seeded from the stored values — an optional bounded
+  handling note, and a routing-review acknowledgment). Collected specimens show an
+  "incoming — not yet received" explanation and no form; other active specimens
+  show their stored state and why the demonstration is unavailable. A two-stage
+  **Review demonstration → Complete demonstration** flow ends in an honest
+  completion panel; "Return to workspace" resets only local state.
+- **No RHF/Zod here — by design.** The form is small and its validation is a pure
+  function (`validateAccessioningForm`) over the existing generic form primitives,
+  with accessible inline errors, a focusable `FormErrorSummary`, and first-invalid
+  focus. This keeps the accessioning chunk lean (**no Zod/RHF/Recharts/TanStack**);
+  it reuses only the shared design primitives. Enforced by ESLint (Zod-free UI) and
+  a source-scan test.
+- **Route precedence.** `specimens/accessioning` is a **static** child registered
+  above the dynamic routes; a future `specimens/:specimenId` (Phase 4C) MUST rank
+  after it so it is never captured. The specimen list header links here as its
+  primary action.
+
 ## Out of scope (by design, for this phase)
 
 The remaining workflow screens (results, QC, inventory, equipment, analytics),
-plus specimen accessioning and `/specimens/:specimenId`, are not implemented —
-those routes still render the metadata-driven placeholder. `/dashboard`,
-`/orders`, `/orders/:orderId`, `/orders/new`, `/orders/test-catalog`, and
-`/specimens` are the live feature routes; the `preview/` screen (`/foundation`)
-validates the design foundation and the data/chart primitives. Create Order is an
-interactive presentation only (it does not create, persist, or transmit an
-order); the Test Catalog and Specimen list are read-only browsers (they mutate,
-configure, and persist nothing).
+plus `/specimens/:specimenId` (specimen detail/timeline) and any real
+accessioning persistence, are not implemented — those routes still render the
+metadata-driven placeholder. `/dashboard`, `/orders`, `/orders/:orderId`,
+`/orders/new`, `/orders/test-catalog`, `/specimens`, and
+`/specimens/accessioning` are the live feature routes; the `preview/` screen
+(`/foundation`) validates the design foundation and the data/chart primitives.
+Create Order and the Accessioning workspace are interactive presentations only
+(they create, persist, and transmit nothing); the Test Catalog and Specimen list
+are read-only browsers (they mutate, configure, and persist nothing).

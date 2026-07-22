@@ -119,6 +119,14 @@ primitives underpin everything.
   a model → adapter → UI boundary. No accessioning, transitions, or mutation; no
   `/specimens/:specimenId` yet. No Zod/RHF/Recharts in its chunk (reuses the
   shared TanStack `data` chunk). See CUSTOMIZATION.md "Specimen list".
+- **4B — Accessioning workspace (done):** an interactive, **presentation-only**
+  master-detail demonstration at a lazy `/specimens/accessioning` — a grouped
+  queue (Ready/Incoming/Other; rejected + completed excluded) + a selected-specimen
+  workspace with a local, non-persistent form (pure validator, no RHF/Zod) and a
+  two-stage review → completion. URL-synced `?q&queue&priority&department&specimen`.
+  Completing it saves nothing (dataset byte-identical; no status/accession/aliquot/
+  network/storage change, proven by a behavioral test). No Zod/RHF/Recharts/TanStack
+  in its chunk. See CUSTOMIZATION.md "Accessioning workspace".
 
 ### Phase 5 — Work queues
 

@@ -52,9 +52,11 @@ responsive application shell (sidebar, header, breadcrumbs). Live feature routes
 so far: the **operations dashboard** (`/dashboard`), the **orders list**
 (`/orders`), **order details** (`/orders/:orderId`), the interactive
 presentation-only **create-order** workflow (`/orders/new`), the read-only
-**test catalog browser** (`/orders/test-catalog`), and the read-only **specimen
-list** (`/specimens`). The remaining operational routes render intentional module
-placeholders. The standalone **design foundation preview** lives at `/foundation`.
+**test catalog browser** (`/orders/test-catalog`), the read-only **specimen
+list** (`/specimens`), and the presentation-only **accessioning workspace**
+(`/specimens/accessioning`). The remaining operational routes render intentional
+module placeholders. The standalone **design foundation preview** lives at
+`/foundation`.
 
 ## Scripts
 
