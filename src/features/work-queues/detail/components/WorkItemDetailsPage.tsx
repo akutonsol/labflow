@@ -139,7 +139,10 @@ function WorkItemDetailFound({ model }: { model: WorkItemDetailModel }) {
         value="result"
         active={activeTab === "result"}
       >
-        <WorkItemResultContext result={model.result} />
+        <WorkItemResultContext
+          result={model.result}
+          workItemId={identity.workItemId}
+        />
       </TabPanel>
       <TabPanel
         idBase="work-item-detail"

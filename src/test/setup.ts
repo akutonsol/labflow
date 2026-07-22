@@ -1,6 +1,13 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
+
+// Lazy feature routes resolve their chunk via dynamic import(); under the full
+// parallel suite that first paint can exceed Testing Library's 1000ms `findBy*`
+// default, causing rare, environment-only flakes on the "renders one h1 via
+// AppRoutes" tests. Raise the async-util timeout — this changes no test's intent,
+// only how long a `findBy*`/`waitFor` will keep polling for the expected element.
+configure({ asyncUtilTimeout: 5000 });
 
 // jsdom under Node 26 does not expose a Storage implementation, and Node's own
 // experimental global localStorage is disabled (and warns when read). Install a

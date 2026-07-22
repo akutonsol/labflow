@@ -916,6 +916,84 @@ result entry, verification, release, amendment, or report generation.
 > in `results/list/model/demoAdapter.ts`; leave the builder, review ordering,
 > filters, columns, and projection untouched.
 
+## Result Entry Workbench (`/results/items/:workItemId`)
+
+A **frontend-only** result-entry demonstration, centered on a **work item** (which
+may or may not already have a result). It steps through a local draft → review →
+completion flow and **saves nothing** — no result is created, edited, verified,
+released, amended, acknowledged, or persisted; the dataset stays byte-identical.
+
+| Concern                              | File                                                                |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| Model + existing result              | `src/features/results/workbench/model/buildResultWorkbenchModel.ts` |
+| Local draft + initializers           | `src/features/results/workbench/model/draft.ts`                     |
+| Pure validation                      | `src/features/results/workbench/model/validation.ts`                |
+| Demo adapter                         | `src/features/results/workbench/model/demoAdapter.ts`               |
+| Page + staged state machine          | `src/features/results/workbench/components/ResultWorkbenchPage.tsx` |
+| Context / form / review / completion | `src/features/results/workbench/components/Result*.tsx`             |
+| Route ordering                       | `src/app/router/AppRoutes.tsx`                                      |
+
+- **Work-item-centered identity + route ordering.** The route is
+  `/results/items/:workItemId`, registered **before** any future dynamic
+  `/results/:param`. The static `/results/critical` and `/results/reports/:orderId`
+  (when added) must also precede such a route; keep this ordering.
+- **Existing-result vs no-result.** `buildResultWorkbenchLookup` resolves the work
+  item's stored context and, when present, an existing-result baseline. With a stored
+  result, the read-only **"Stored fictional result"** card is shown and the draft is
+  cloned via `draftFromExistingResult` (an explicit value copy — never a reference).
+  With no result, an empty draft is used (`emptyResultDraft`); no id/status/timestamp
+  is fabricated. The unit may seed from the test definition's `defaultUnit`.
+- **Model / adapter / form boundary.** The model + draft + validator are pure
+  (Zod-free, React-free); only `demoAdapter.ts` reaches the dataset. The form uses the
+  generic form primitives (`FormField`, `TextInput`, `Textarea`, `Select`,
+  `Checkbox`, `FormErrorSummary`) + local `useState` — **no React Hook Form, no Zod**.
+- **ResultValue discriminated-union form.** `ResultDraft.valueKind` selects the value
+  control: numeric → a text input (parsed with `parseNumericDraftValue`; **blank is
+  never zero**, NaN/±Infinity rejected); textual → a bounded textarea; qualitative → a
+  bounded plain-text input (no invented option set — the domain stores free qualitative
+  strings). `draftWithValueKind` clears the incompatible value on kind change.
+- **Explicit interpretation.** Interpretation is a required `Select` over the canonical
+  `ResultInterpretation` vocabulary. It is **never** derived from the value, a range,
+  the text, the test, or a prior result — `validation.ts` only checks that one was
+  chosen.
+- **Reference-range withholding** matches the Registry (stored + `applicabilitySex:
+"any"` + no age bounds, else an explicit reason).
+- **Validation / focus.** `validateResultDraft` returns ordered `{field, message}`; a
+  failed "Review demonstration" reveals a focusable `FormErrorSummary` and moves focus
+  to the first invalid field (`document.getElementById(RESULT_DRAFT_FIELD_IDS[...])`).
+  The completion heading is focused on completion. Errors are associated via
+  `aria-describedby` and never color-only.
+- **Review / completion / no-persistence.** The review is local ("Nothing will be
+  saved or submitted"); a critical draft shows a restrained fictional reminder (no
+  alarm/acknowledgement). Completion states plainly that nothing was created, changed,
+  or sent — no toast, no id. "Return to workbench" resets only local state. A
+  behavioral test drives the whole path and asserts the dataset is byte-identical and
+  `fetch`/`localStorage.setItem` are never called.
+- **Where a buyer adds a real result service.** Replace the demo data by
+  reimplementing `resultWorkbenchSource()` in `workbench/model/demoAdapter.ts` from
+  `GET /work-items/:id` (+ related collections, the applicable range, and any existing
+  result). The **completion boundary** (`ResultDraftCompletion` / the page's
+  `setStage("complete")`) is where a real result-draft `POST`/`PUT` would be wired —
+  behind auth, governance, and its own tests.
+- **Why verification/release/critical acknowledgement stay separate.** Those are
+  distinct, governed capabilities with their own authorization, audit, and safety
+  requirements. The workbench is a **presentation of entry UI only**; it must never
+  imply operational eligibility, and it displays the work item's stored status
+  prominently for any status.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow Result Entry Workbench
+> to a real result-draft API. Preserve the work-item relationship model, ResultValue
+> discriminated union, explicit stored/canonical interpretation selection,
+> privacy-conscious context, reference-range withholding, accessible validation and
+> focus management, review stage, and loading/error states. Replace only the demo
+> adapter and final completion boundary. Do not derive interpretations, generate
+> identifiers client-side, verify or release results, acknowledge critical values,
+> expose sensitive patient data, or imply clinical authorization unless each
+> capability is separately specified, governed, authorized, secured, tested, and
+> documented."_ → reimplement `resultWorkbenchSource()` in
+> `workbench/model/demoAdapter.ts` and wire the completion boundary; leave the model,
+> draft cloning, validator, and form untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

@@ -200,6 +200,23 @@ priority&kind`; search excludes the result payload), a stored-status summary (si
   interpretation, no range calculation; no Zod/RHF/Recharts in its chunk (reuses the
   shared `data` chunk). Result Detail, Critical-Results Queue, and Report Preview not
   yet built. See CUSTOMIZATION.md "Results Registry".
+- **6B — Result Entry Workbench (done):** a **frontend-only** result-entry
+  demonstration at the lazy, work-item-centered `/results/items/:workItemId`. It
+  resolves one work item's stored context + existing result and steps through a local
+  **draft → review → completion** flow that creates, edits, verifies, releases,
+  amends, acknowledges, and persists **nothing** (the dataset stays byte-identical —
+  proven by a full-interaction test). Accessioning-style: a pure model + pure
+  validator + local React state, **no RHF, no Zod**. The value kind (numeric/textual/
+  qualitative) is a keyboard-accessible radio group (switching clears the value;
+  numeric blank ≠ zero; NaN/∞ rejected; qualitative is bounded plain text);
+  interpretation is **always chosen explicitly** (never derived). An existing result
+  shows a read-only "Stored fictional result" baseline and the draft is explicitly
+  cloned from it; a no-result item starts an empty draft (no fabricated id). Accessible
+  validation with a focusable error summary; an honest, non-persistent completion
+  message. Registry Result id + Work-item Detail Result Context link here (nav-only).
+  Code-split (~6.2 kB gzip), reuses the shared `data` + `forms` chunks, no
+  RHF/Zod/Recharts. Critical-Results Queue and Report Preview not yet built. See
+  CUSTOMIZATION.md "Result Entry Workbench".
 
 ### Phase 7 — Quality control & equipment
 

@@ -86,7 +86,13 @@ export const resultColumns: ColumnDef<ResultRow>[] = [
           <EntityIdentifier value={row.original.testCode} size="sm" />
           <span className="truncate text-fg">{row.original.testName}</span>
         </span>
-        <EntityIdentifier value={row.original.resultId} size="sm" />
+        <Link
+          to={`/results/items/${row.original.workItemId}`}
+          className={`${LINK} w-fit`}
+          aria-label={`Open result workbench for ${row.original.testCode} ${row.original.testName}`}
+        >
+          <EntityIdentifier value={row.original.resultId} size="sm" />
+        </Link>
       </span>
     ),
     meta: { visibilityLabel: "Result", minWidth: "14rem" },

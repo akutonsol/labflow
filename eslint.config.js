@@ -89,6 +89,10 @@ export default tseslint.config(
       // adapter (the sole data boundary) lives under model/ and is not here.
       "src/features/results/list/components/**/*.{ts,tsx}",
       "src/features/results/list/columns/**/*.{ts,tsx}",
+      // Result Entry Workbench UI: presentation-only, Zod-free. Its local draft
+      // uses the generic form primitives + a pure validator (no RHF/Zod). The
+      // adapter (the sole data boundary) lives under model/ and is not here.
+      "src/features/results/workbench/components/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

@@ -160,6 +160,21 @@ const ResultsPage = lazy(() =>
   })),
 );
 
+/**
+ * The Result Entry Workbench is a frontend-only presentation workflow at the
+ * work-item-centered `/results/items/:workItemId`. It is **code-split** so its
+ * weight loads only when visited; it reuses the shared `data` chunk and carries no
+ * Recharts, no RHF, and no Zod (its draft form uses a pure validator). It is
+ * registered BEFORE any future dynamic `/results/:param`; the static
+ * `/results/critical` and `/results/reports/:orderId` (when added) must also
+ * precede such a route.
+ */
+const ResultWorkbenchPage = lazy(() =>
+  import("../../features/results/workbench/components/ResultWorkbenchPage.js").then(
+    (m) => ({ default: m.ResultWorkbenchPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -298,6 +313,22 @@ export function AppRoutes() {
               fallback={<ShellRouteFallback label="Loading work item…" />}
             >
               <WorkItemDetailsPage />
+            </Suspense>
+          }
+        />
+        {/* Result Entry Workbench — the work-item-centered 3-segment route. It is
+            registered BEFORE any future dynamic `/results/:param`; the static
+            `/results/critical` and `/results/reports/:orderId` (when added) must
+            also precede such a route so `items` is never captured dynamically. */}
+        <Route
+          path="results/items/:workItemId"
+          element={
+            <Suspense
+              fallback={
+                <ShellRouteFallback label="Loading result workbench…" />
+              }
+            >
+              <ResultWorkbenchPage />
             </Suspense>
           }
         />

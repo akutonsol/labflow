@@ -1090,28 +1090,100 @@ priority&kind`. Invalid → safe fallback; defaults omitted; search replaces /
   (~5.5 kB gzip), reuses the shared TanStack `data` chunk, and carries no Recharts,
   no RHF, and no Zod (verified against the built bundle). Enforced by ESLint
   (Zod-free UI/columns) and a source-scan test.
-- **Route order (future).** SCREEN_INVENTORY plans three more Results routes:
-  `/results/items/:workItemId` (Result Detail), `/results/critical`, and
-  `/results/reports/:orderId`. When any dynamic `/results/:param` route is added,
-  the static children (`critical`, `reports`) MUST be registered **before** it; the
-  result-id detail link will be wired only once its detail route exists.
+- **Route order (future).** SCREEN_INVENTORY plans two more Results routes after
+  the workbench (below): `/results/critical` and `/results/reports/:orderId`. When
+  any dynamic `/results/:param` route is added, the static children (`critical`,
+  `reports`) MUST be registered **before** it. The Result id in the Registry now
+  links to the workbench (`/results/items/:workItemId`).
+
+## Result Entry Workbench (Phase 6B)
+
+A **frontend-only**, work-item-centered result-entry demonstration at
+`/results/items/:workItemId`. It shows how a buyer could structure result-entry UI
+and steps through a local **draft → review → completion** flow that **creates,
+edits, verifies, releases, amends, acknowledges, and persists NOTHING** — the
+dataset is left byte-identical. It follows the Accessioning pattern: a pure model +
+a pure validator + local React state, with **no React Hook Form and no Zod**.
+
+```
+src/features/results/workbench/
+  model/
+    types.ts               view model + existing-result baseline + source contract
+    buildResultWorkbenchModel.ts  resolves relations + stored result + neutral range
+    draft.ts               local draft type, field ids, bounds, explicit initializers
+    validation.ts          pure validator (blank ≠ zero; NaN/Infinity rejected)
+    demoAdapter.ts         the ONLY workbench file that reaches DEMO_DATASET
+    index.ts
+  components/
+    ResultWorkbenchPage.tsx    header + notice + staged state machine + states
+    ResultContextPanel.tsx     read-only context + stored-result baseline
+    ResultDraftForm.tsx        value-kind radiogroup + per-kind value + interpretation
+    ResultDraftReview.tsx      local review + critical fictional reminder
+    ResultDraftCompletion.tsx  honest, non-persistent completion
+  resultWorkbenchModel.test.ts · resultWorkbench.test.tsx
+```
+
+- **Work-item-centered + collision-safe.** The 3-segment `results/items/:workItemId`
+  is registered **before** any future dynamic `/results/:param`; tests assert
+  `/results/critical` and `/results/reports/:orderId` are NOT captured as a
+  workbench (they resolve to the not-found page), and `/results` stays the Registry.
+  An unknown work-item id shows a "Work item not found" state (never fabricated).
+- **Existing-result vs no-result.** When a result is stored, a clearly-separated,
+  read-only **"Stored fictional result"** baseline (value + interpretation + status
+  - timestamps) is shown and the draft is **explicitly cloned** from it
+    (`draftFromExistingResult`); editing the draft never mutates the stored object.
+    With no result, a plain "No result is currently included…" note is shown and the
+    draft starts empty (no fabricated id/status/timestamp; unit may seed from the test
+    definition).
+- **Local draft (discriminated by value kind).** A keyboard-accessible radio group
+  chooses numeric / textual / qualitative; switching the kind clears the incompatible
+  value. Numeric is a text input — **blank is never coerced to zero**, and
+  NaN/±Infinity are rejected. Qualitative is a **bounded plain-text field** (no
+  invented option set, since the domain stores free qualitative strings).
+  **Interpretation is always chosen explicitly** from the canonical vocabulary — it
+  is never derived from the value, a range, the text, the test, or a prior result.
+- **Reference-range withholding** matches the Registry: a range is shown only when
+  stored AND demographically neutral, otherwise an explicit reason is displayed.
+- **Accessible validation + focus** (mirrors Accessioning): a pure
+  `validateResultDraft` returns ordered `{field, message}`; a failed "Review" reveals
+  a focusable `FormErrorSummary` and moves focus to the first invalid field; the
+  completion heading is focused (announced) on completion. Errors are never
+  color-only.
+- **Review + completion (honest).** The review restates "Nothing will be saved or
+  submitted"; a critical draft shows a restrained fictional-data reminder (no alarm,
+  no acknowledgement, no notification). Completion states plainly that no result was
+  created/changed, no status updated, and no network request or notification sent —
+  no success toast, no created id. "Return to workbench" resets only local state.
+- **No persistence — enforced behaviorally.** A test drives the full completion path
+  and asserts `DEMO_DATASET` is byte-identical, results stay 56, work items stay 62,
+  the stored result is deeply equal, no result is added for a no-result work item,
+  and `fetch`/`localStorage.setItem` are never called.
+- **Entry points.** The Registry's Result id links here ("Open result workbench
+  for…"); the Work-item Detail Result Context tab adds a **navigation-only** link
+  ("Open result workbench" / "Open result-entry demonstration") — that tab exposes no
+  mutation action and still withholds result values.
+- **Code-split; no RHF/Zod/Recharts.** `/results/items/:workItemId` lazy-loads its
+  own chunk (~6.2 kB gzip), reuses the shared `data` + `forms` chunks, and carries no
+  React Hook Form, no Zod, and no Recharts (verified against the built bundle).
+  Enforced by ESLint (Zod-free UI) and a source-scan test.
 
 ## Out of scope (by design, for this phase)
 
-The remaining Results screens (Result Detail/entry, Critical-Results Queue,
-Released-Report Preview), the other workflow modules (QC, inventory, equipment,
-analytics), and any real persistence are not implemented — those routes still
-render the metadata-driven placeholder. `/dashboard`, `/orders`, `/orders/:orderId`,
-`/orders/new`, `/orders/test-catalog`, `/specimens`, `/specimens/accessioning`,
+The remaining Results screens (Critical-Results Queue, Released-Report Preview), the
+other workflow modules (QC, inventory, equipment, analytics), and any real
+persistence are not implemented — those routes still render the metadata-driven
+placeholder. `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`,
+`/orders/test-catalog`, `/specimens`, `/specimens/accessioning`,
 `/specimens/:specimenId`, `/work-queues`, `/work-queues/:departmentId`,
-`/work-queues/items/:workItemId`, and `/results` are the live feature routes; the
-`preview/` screen (`/foundation`) validates the design foundation and the
-data/chart primitives. Create Order and the Accessioning workspace are interactive
-presentations only (they create, persist, and transmit nothing); the Test Catalog,
-Specimen list, Specimen detail, unified Work queue, Department work queue, Work-item
-detail, and Results Registry are read-only browsers (they mutate, configure, and
-persist nothing). The Work Queues module is complete (5A unified · 5B department ·
-5C work-item detail). Real result actions (entry, verification, release, amendment,
-critical acknowledgement, report generation/delivery) belong behind separate,
-clinically-governed, authorized, secured services and their own action surfaces —
-never wired into these read-only screens.
+`/work-queues/items/:workItemId`, `/results`, and `/results/items/:workItemId` are
+the live feature routes; the `preview/` screen (`/foundation`) validates the design
+foundation and the data/chart primitives. Create Order, the Accessioning workspace,
+and the Result Entry Workbench are interactive presentations only (they create,
+persist, and transmit nothing); the Test Catalog, Specimen list, Specimen detail,
+unified Work queue, Department work queue, Work-item detail, and Results Registry are
+read-only browsers (they mutate, configure, and persist nothing). The Work Queues
+module is complete (5A unified · 5B department · 5C work-item detail). Real result
+actions (verification, release, amendment, critical acknowledgement, report
+generation/delivery) belong behind separate, clinically-governed, authorized,
+secured services and their own action surfaces — never wired into these screens; the
+workbench is a **presentation of entry UI only** and completes with no write.
