@@ -403,10 +403,54 @@ src/features/operations-dashboard/
   unchanged (+~0.9 kB for the route wiring). `/` still redirects to `/dashboard`
   and the dashboard renders inside the AppShell with correct breadcrumbs.
 
+## Orders list (Phase 3A)
+
+The Orders list at `/orders` — the first list-and-filter feature. It reuses the
+shared `DataTable`/filter primitives and follows the same model → adapter → UI
+boundary as the dashboard.
+
+```
+src/features/orders/list/
+  model/
+    types.ts              view-model + source + filter contracts (Zod-free)
+    buildOrderListModel.ts pure builder + default ordering (compareOrders)
+    filters.ts            apply / parse+validate URL / serialize / summarize
+    demoAdapter.ts        the ONLY file that reaches DEMO_DATASET
+    index.ts
+  components/
+    OrdersPage.tsx        builds the model, owns URL filter state
+    OrdersSummary.tsx     restrained one-line counts (not a dashboard)
+    OrdersFilterBar.tsx   composes FilterBar/SearchField/SelectFilter/…
+    OrdersTable.tsx       composes DataTable + both empty states
+  columns/orderColumns.tsx
+  orderListModel.test.ts · orderList.test.tsx
+```
+
+- **Boundary.** `OrdersPage` (and only it) calls the demo adapter; children and
+  columns receive narrow view-model props. Enforced by ESLint (Zod-free UI +
+  columns) and a source-scan test. Swap the data source by reimplementing
+  `orderListSource()` in `demoAdapter.ts` — no child/column changes.
+- **Privacy-conscious rows.** An `OrderListRow` carries fictional display names
+  and IDs only — never patient address, contact, diagnosis, insurance,
+  government identifiers, or clinical narrative.
+- **Default ordering** (`compareOrders`): priority (STAT → urgent → routine) →
+  active (non-terminal) before terminal → newest `orderedAt` (epoch-parsed) →
+  stable order id. Column sorts use business order for priority/status and
+  epoch-parsed time for dates — never display strings.
+- **URL is the single source of truth for filters.** `?q&status&priority&site`
+  parse with validation (invalid → default), serialize omitting defaults, and
+  restore on direct navigation / back-forward. No second filter state, no
+  localStorage. A generic `DataTable` `resetPageSignal` returns the table to page
+  one when filters change (domain-agnostic; the table only watches the value).
+- **Code-split.** `/orders` lazy-loads its page; it does **not** load Recharts
+  and reuses the shared `data` (TanStack) chunk; Zod stays absent. No detail,
+  create, edit, cancel, or transition behavior exists in Phase 3A (rows are not
+  clickable and there are no detail links).
+
 ## Out of scope (by design, for this phase)
 
-Laboratory workflow feature screens (orders, specimens, results, QC, inventory,
-equipment, analytics) are intentionally not implemented — those routes still
-render the metadata-driven placeholder. `/dashboard` is the one live feature
-route; the `preview/` screen (`/foundation`) validates the design foundation and
-the data/chart primitives.
+The remaining workflow screens (specimens, results, QC, inventory, equipment,
+analytics) are not implemented — those routes still render the metadata-driven
+placeholder. `/dashboard` and `/orders` are the live feature routes; the
+`preview/` screen (`/foundation`) validates the design foundation and the
+data/chart primitives.

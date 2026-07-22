@@ -52,6 +52,10 @@ export default tseslint.config(
       "src/components/data/**/*.{ts,tsx}",
       "src/components/charts/**/*.{ts,tsx}",
       "src/preview/**/*.{ts,tsx}",
+      // Feature UI + columns: presentational, Zod-free. The adapter (the sole
+      // data boundary) lives under model/ and is not covered here.
+      "src/features/orders/list/components/**/*.{ts,tsx}",
+      "src/features/orders/list/columns/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

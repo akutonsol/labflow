@@ -272,6 +272,65 @@ acknowledge/resolve/verify/release controls, no refresh, and no export — and i
 displays no patient names. Critical items reflect **stored** interpretation only;
 the UI performs no clinical calculation.
 
+## Orders list (a customization example)
+
+The Orders list at `/orders` is the reference pattern for a filterable list
+screen. It is deliberately organized so a person — or an AI coding assistant —
+can extend it by touching **feature files only**, never the generic components.
+
+### Where things live
+
+| Concern               | File                                                      |
+| --------------------- | --------------------------------------------------------- |
+| Row/model types       | `src/features/orders/list/model/types.ts`                 |
+| Model builder + order | `src/features/orders/list/model/buildOrderListModel.ts`   |
+| Filter logic + URL    | `src/features/orders/list/model/filters.ts`               |
+| Demo data adapter     | `src/features/orders/list/model/demoAdapter.ts`           |
+| Table columns         | `src/features/orders/list/columns/orderColumns.tsx`       |
+| Filter bar UI         | `src/features/orders/list/components/OrdersFilterBar.tsx` |
+| Page + URL state      | `src/features/orders/list/components/OrdersPage.tsx`      |
+
+### Replace the demo data with an API
+
+Reimplement `orderListSource()` in `demoAdapter.ts` to return an
+`OrderListSource` assembled from REST/GraphQL responses (same entity shapes),
+then keep calling `buildOrderListModel`. Nothing else changes — columns and
+components only ever see the resulting view model.
+
+### Add a column
+
+Add a `ColumnDef<OrderListRow>` to `orderColumns.tsx` (compose the shared
+display/status primitives in the cell). If the value isn't on the row yet, add
+it in `buildOrderListModel.ts` and `types.ts`. Set `enableHiding: false` for an
+essential column and a `sortingFn` for non-default sorting.
+
+### Add a filter
+
+1. Add the field to `OrderListFilters` in `types.ts`.
+2. Handle it in `applyOrderListFilters`, `parseOrderListFilters` (**validate**,
+   fall back to a default), `serializeOrderListFilters`, `countActiveFilters`,
+   and `summarizeActiveFilters` in `filters.ts`.
+3. Add a `SelectFilter`/control to `OrdersFilterBar.tsx`.
+4. Add its key to `FILTER_PARAM_KEYS` in `OrdersPage.tsx`.
+   Keeping URL validation in `parseOrderListFilters` is what makes invalid links
+   fall back safely.
+
+### URL parameters
+
+`?q=` search · `?status=` order status · `?priority=` · `?site=` collection-site
+id. Defaults are omitted from the URL; invalid values fall back to "all". Search
+terms may include fictional IDs/names — a production integration should evaluate
+its own URL-privacy requirements before echoing user/patient data into the query
+string.
+
+### What an AI assistant should NOT rewrite
+
+Do not modify the generic `src/components/data/*` (DataTable, FilterBar,
+SelectFilter, EmptyState) or `src/components/{status,display,charts}/*` to add
+order-specific behavior — compose them from the feature instead. Do not import
+repositories/fixtures/`DEMO_DATASET` outside `demoAdapter.ts`, and do not import
+Zod or the schema-bearing `domain/index` barrel into UI.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

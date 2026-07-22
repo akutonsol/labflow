@@ -29,15 +29,26 @@ const OperationsDashboardPage = lazy(() =>
   ),
 );
 
+/**
+ * The Orders list is a full feature (its model + the shared TanStack table). It
+ * is **code-split** so the main shell and non-orders routes stay free of it;
+ * it loads only when `/orders` is visited. It does not load Recharts.
+ */
+const OrdersPage = lazy(() =>
+  import("../../features/orders/list/components/OrdersPage.js").then((m) => ({
+    default: m.OrdersPage,
+  })),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
-function ShellRouteFallback() {
+function ShellRouteFallback({ label }: { label: string }) {
   return (
     <div
       role="status"
       aria-live="polite"
       className="flex min-h-64 items-center justify-center text-sm text-fg-muted"
     >
-      <span className="sr-only">Loading dashboard…</span>
+      <span className="sr-only">{label}</span>
     </div>
   );
 }
@@ -45,8 +56,13 @@ function ShellRouteFallback() {
 /** Paths that render a real feature screen instead of the module placeholder. */
 const FEATURE_ROUTES: Record<string, ReactNode> = {
   "/dashboard": (
-    <Suspense fallback={<ShellRouteFallback />}>
+    <Suspense fallback={<ShellRouteFallback label="Loading dashboard…" />}>
       <OperationsDashboardPage />
+    </Suspense>
+  ),
+  "/orders": (
+    <Suspense fallback={<ShellRouteFallback label="Loading orders…" />}>
+      <OrdersPage />
     </Suspense>
   ),
 };

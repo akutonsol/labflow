@@ -31,6 +31,12 @@ export interface DataTableProps<TData> {
   enablePagination?: boolean;
   initialPageSize?: number;
   pageSizeOptions?: number[];
+  /**
+   * When this value changes, pagination resets to the first page. Pass a
+   * caller-owned signal (e.g. serialized filter state) so filtering returns the
+   * user to page one. Domain-agnostic: the table only watches the value.
+   */
+  resetPageSignal?: unknown;
 
   enableColumnVisibility?: boolean;
   initialColumnVisibility?: VisibilityState;
@@ -70,6 +76,7 @@ export function DataTable<TData>({
   enablePagination = true,
   initialPageSize = 10,
   pageSizeOptions = [10, 25, 50],
+  resetPageSignal,
   enableColumnVisibility = false,
   initialColumnVisibility = {},
   density = "comfortable",
@@ -102,6 +109,13 @@ export function DataTable<TData>({
       ? { pagination: { pageIndex: 0, pageSize: initialPageSize } }
       : {},
   });
+
+  // Return to the first page when the caller's reset signal changes (e.g. a
+  // filter changed). Fires once harmlessly on mount (page is already 0).
+  React.useEffect(() => {
+    if (enablePagination) table.setPageIndex(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetPageSignal]);
 
   const accessibleName = caption ?? ariaLabel ?? "Data table";
   const visibleColumnCount = table.getVisibleLeafColumns().length;

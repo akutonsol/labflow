@@ -82,6 +82,11 @@ primitives underpin everything.
 
 - Depends on: Phase 1. Commits: Order List; Order Details; Create Order (RHF+Zod);
   Test Catalog Browser (optional).
+- **3A — Order list (done):** the filterable orders list at a lazy `/orders`,
+  built on the shared DataTable/filter primitives with a URL-synced filter
+  contract (`?q&status&priority&site`), privacy-conscious rows, and a
+  model → adapter → UI boundary. It is the reference customization example (see
+  CUSTOMIZATION.md "Orders list"). No detail/create/edit behavior yet.
 
 ### Phase 4 — Specimens & accessioning
 

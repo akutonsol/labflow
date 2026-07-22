@@ -35,13 +35,18 @@ describe("routing", () => {
   });
 
   it("renders every configured navigation destination", async () => {
+    // Lazy feature routes render their own title behind Suspense.
+    const LAZY_TITLES: Record<string, string> = {
+      "/dashboard": "Operations overview",
+      "/orders": "Orders",
+    };
     for (const item of NAV_ITEMS) {
       const { unmount } = renderAt(item.path);
-      if (item.path === "/dashboard") {
-        // Lazy feature route renders its own title (not the nav label).
+      const lazyTitle = LAZY_TITLES[item.path];
+      if (lazyTitle) {
         expect(
           await screen.findByRole("heading", { level: 1 }),
-        ).toHaveTextContent("Operations overview");
+        ).toHaveTextContent(lazyTitle);
       } else {
         expect(h1()).toHaveTextContent(item.label);
       }
