@@ -40,6 +40,17 @@ const OrdersPage = lazy(() =>
   })),
 );
 
+/**
+ * Order details is a dynamic (`/orders/:orderId`) lazy feature. It is code-split
+ * separately from the list; both reuse the shared TanStack `data` chunk and load
+ * no Recharts.
+ */
+const OrderDetailsPage = lazy(() =>
+  import("../../features/orders/detail/components/OrderDetailsPage.js").then(
+    (m) => ({ default: m.OrderDetailsPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -102,6 +113,15 @@ export function AppRoutes() {
       />
       <Route element={<AppShell />}>
         <Route index element={<Navigate to={DEFAULT_PATH} replace />} />
+        {/* Dynamic detail routes (more specific than their list route). */}
+        <Route
+          path="orders/:orderId"
+          element={
+            <Suspense fallback={<ShellRouteFallback label="Loading order…" />}>
+              <OrderDetailsPage />
+            </Suspense>
+          }
+        />
         {NAV_ITEMS.map((item) => (
           <Route
             key={item.path}

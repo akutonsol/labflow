@@ -56,6 +56,8 @@ export default tseslint.config(
       // data boundary) lives under model/ and is not covered here.
       "src/features/orders/list/components/**/*.{ts,tsx}",
       "src/features/orders/list/columns/**/*.{ts,tsx}",
+      "src/features/orders/detail/components/**/*.{ts,tsx}",
+      "src/features/orders/detail/columns/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

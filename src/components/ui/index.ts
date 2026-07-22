@@ -17,6 +17,13 @@ export type {
   MenuItemProps,
   MenuCheckboxItemProps,
 } from "./Menu/index.js";
+export { Tabs, TabPanel } from "./Tabs/Tabs.js";
+export type { TabsProps, TabPanelProps, TabDefinition } from "./Tabs/Tabs.js";
+export { DescriptionList } from "./DescriptionList/DescriptionList.js";
+export type {
+  DescriptionListProps,
+  DescriptionListItem,
+} from "./DescriptionList/DescriptionList.js";
 export { Separator } from "./Separator/index.js";
 export type { SeparatorProps } from "./Separator/index.js";
 export { VisuallyHidden } from "./VisuallyHidden/index.js";

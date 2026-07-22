@@ -86,7 +86,12 @@ primitives underpin everything.
   built on the shared DataTable/filter primitives with a URL-synced filter
   contract (`?q&status&priority&site`), privacy-conscious rows, and a
   model → adapter → UI boundary. It is the reference customization example (see
-  CUSTOMIZATION.md "Orders list"). No detail/create/edit behavior yet.
+  CUSTOMIZATION.md "Orders list").
+- **3B — Order details (done):** a read-only `/orders/:orderId` (lazy, dynamic)
+  with Overview/Tests/Specimens/Activity tabs (`?tab=` synced), a derived
+  activity timeline, a privacy-conscious patient summary, dynamic breadcrumbs,
+  and list → detail links. Added generic `Tabs`/`DescriptionList` primitives. No
+  create/edit/cancel/transition behavior.
 
 ### Phase 4 — Specimens & accessioning
 

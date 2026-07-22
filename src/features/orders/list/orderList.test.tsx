@@ -143,11 +143,22 @@ describe("orders page", () => {
     expect(table.querySelector("time[datetime]")).not.toBeNull();
   });
 
-  it("28/29. no clickable rows and no detail links", () => {
+  it("28/34. order number links to the detail route; rows stay non-clickable", () => {
     renderOrders();
     const table = ordersTable();
-    expect(within(table).queryAllByRole("link")).toHaveLength(0);
-    expect(table.querySelector('a[href*="/orders/"]')).toBeNull();
+    const links = within(table).getAllByRole("link");
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(link.getAttribute("href")).toMatch(/^\/orders\/ORD-DEMO-/);
+      expect(link.getAttribute("aria-label")).toMatch(/^View order /);
+    }
+    // Patient names are not links; only the order number is.
+    expect(
+      within(table).queryByRole("link", { name: /Fatima|Sunita/ }),
+    ).toBeNull();
+    // Rows themselves are not clickable.
+    for (const r of within(table).getAllByRole("row"))
+      expect(r.getAttribute("role")).not.toBe("button");
   });
 
   it("30. priority sorting uses business order (STAT→urgent→routine)", async () => {

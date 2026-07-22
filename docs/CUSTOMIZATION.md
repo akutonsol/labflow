@@ -326,10 +326,48 @@ string.
 ### What an AI assistant should NOT rewrite
 
 Do not modify the generic `src/components/data/*` (DataTable, FilterBar,
-SelectFilter, EmptyState) or `src/components/{status,display,charts}/*` to add
-order-specific behavior — compose them from the feature instead. Do not import
-repositories/fixtures/`DEMO_DATASET` outside `demoAdapter.ts`, and do not import
-Zod or the schema-bearing `domain/index` barrel into UI.
+SelectFilter, EmptyState) or `src/components/{status,display,charts,ui}/*` (incl.
+`Tabs`, `DescriptionList`) to add order-specific behavior — compose them from the
+feature instead. Do not import repositories/fixtures/`DEMO_DATASET` outside a
+feature `demoAdapter.ts`, and do not import Zod or the schema-bearing
+`domain/index` barrel into UI.
+
+## Order details (`/orders/:orderId`)
+
+The read-only detail screen follows the same boundary as the list.
+
+| Concern                 | File                                                         |
+| ----------------------- | ------------------------------------------------------------ |
+| Detail model + lookup   | `src/features/orders/detail/model/buildOrderDetailModel.ts`  |
+| Activity derivation     | `src/features/orders/detail/model/activity.ts`               |
+| Demo adapter            | `src/features/orders/detail/model/demoAdapter.ts`            |
+| Tabs + `?tab=` state    | `src/features/orders/detail/components/OrderDetailsPage.tsx` |
+| Test / specimen columns | `src/features/orders/detail/columns/*.tsx`                   |
+
+- **Route entry:** `/orders/:orderId` (lazy) → `OrderDetailsPage`, which reads
+  `useParams().orderId`, calls the adapter once, and renders a not-found state,
+  a safe error state (thrown model error), or the header + tabs.
+- **Replace the adapter with an API:** reimplement `orderDetailSource()` to
+  assemble an `OrderDetailSource` from `GET /orders/:id` (and the related
+  collections it needs); keep calling `buildOrderDetailModel(source, id)`. The
+  `found`/`not-found`/thrown-error contract, tabs, badges, tables, and states all
+  stay the same.
+- **Tabs & URL:** the active tab is the single source of truth in `?tab=`
+  (invalid → `overview`, default omitted). Changing tabs never rebuilds the
+  model. To add a tab, extend `OrderDetailTab`/`ORDER_DETAIL_TABS` and add a
+  `TabPanel` in `OrderDetailTabs`.
+- **Dynamic breadcrumbs:** the page calls `useSetBreadcrumbs([...])`
+  (`src/app/breadcrumbs/`) with the resolved order number; the shell header's
+  `Breadcrumbs` renders it. Don't hard-code order logic into `Breadcrumbs`.
+- **Loading/error/not-found** all belong in `OrderDetailsPage` (route boundary),
+  not in the presentational children. No business/clinical logic lives in view
+  components — they only format resolved model values.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow Order Details
+> adapter to `GET /orders/:id` while preserving the existing model, tabs, badges,
+> tables and error states."_ → edit only `orderDetailSource()` in
+> `detail/model/demoAdapter.ts` (and add fetch plumbing); leave the pure builder,
+> components, columns, and states untouched.
 
 ## Navigation & routing
 

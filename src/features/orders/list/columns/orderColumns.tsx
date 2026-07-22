@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { ColumnDef, Row } from "../../../../components/data/index.js";
 import {
   PriorityBadge,
@@ -10,6 +11,9 @@ import {
 import { toEpochMinutes } from "../../../../demo/clock.js";
 import type { OrderListRow } from "../model/types.js";
 import { PRIORITY_RANK, ORDER_STATUS_SORT_ORDER } from "../model/index.js";
+
+const ORDER_LINK_CLASS =
+  "rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Priority sort: STAT → urgent → routine (business order, not alphabetical). */
 function prioritySort(a: Row<OrderListRow>, b: Row<OrderListRow>): number {
@@ -35,15 +39,24 @@ function orderedAtSort(a: Row<OrderListRow>, b: Row<OrderListRow>): number {
 
 /**
  * Columns for the orders list. Cells compose the shared display/status
- * primitives. The Order number is **not** a link in Phase 3A (no detail route).
- * No patient contact/diagnosis/history — only fictional display fields.
+ * primitives. The Order number is an explicit link to the detail route (rows
+ * themselves stay non-clickable). No patient contact/diagnosis/history — only
+ * fictional display fields; patient names are never linked.
  */
 export const orderColumns: ColumnDef<OrderListRow>[] = [
   {
     accessorKey: "orderNumber",
     header: "Order",
     enableHiding: false, // essential
-    cell: ({ row }) => <EntityIdentifier value={row.original.orderNumber} />,
+    cell: ({ row }) => (
+      <Link
+        to={`/orders/${row.original.orderId}`}
+        className={ORDER_LINK_CLASS}
+        aria-label={`View order ${row.original.orderNumber}`}
+      >
+        <EntityIdentifier value={row.original.orderNumber} />
+      </Link>
+    ),
     meta: { visibilityLabel: "Order" },
   },
   {

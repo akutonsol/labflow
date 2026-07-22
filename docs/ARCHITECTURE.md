@@ -447,10 +447,61 @@ src/features/orders/list/
   create, edit, cancel, or transition behavior exists in Phase 3A (rows are not
   clickable and there are no detail links).
 
+## Order details (Phase 3B)
+
+A read-only order detail at the dynamic route `/orders/:orderId`, with tabs and
+the same model → adapter → UI boundary.
+
+```
+src/features/orders/detail/
+  model/
+    types.ts               view-model + source + lookup contract (Zod-free)
+    buildOrderDetailModel.ts  resolves relations; found / not-found / throws
+    activity.ts            derives the timeline from stored timestamps
+    demoAdapter.ts         the ONLY detail file that reaches DEMO_DATASET
+  components/
+    OrderDetailsPage.tsx   route param → lookup; header + tabs; safe states
+    OrderIdentityHeader · OrderOverview · PatientSummary ·
+    ClientProviderSummary · OrderedTestsTable · RelatedSpecimensTable ·
+    OrderActivityTimeline · OrderDetailTabs · DetailPanel
+  columns/ orderedTestColumns.tsx · specimenColumns.tsx
+```
+
+- **Lookup contract.** `buildDemoOrderDetailModel(orderId)` returns a
+  discriminated `{ kind: "found", model } | { kind: "not-found", orderId }`;
+  malformed/unknown ids fall to not-found; a **broken required relationship** of
+  an existing order throws `OrderDetailModelError`, caught by the page's error
+  boundary. Not-found and model-error are distinct, safe (stack-free) states.
+- **Privacy-conscious patient summary.** Only the fields the screen inventory
+  allows — display name, patient id, date of birth, administrative sex — clearly
+  labelled _Fictional_. No contact, insurance, identifiers, or history.
+- **Derived activity timeline.** `activity.ts` emits an event **only** when its
+  stored timestamp exists (order/specimen/work-item/result milestones), latest
+  first, deduped, with a "presentation view, not a persisted event log" caveat.
+  A status with no timestamp is shown via a status badge, never invented as an
+  event.
+- **Generic primitives added.** `Tabs`/`TabPanel` (roving-tabindex, automatic
+  activation, Arrow/Home/End, `aria-selected`/`aria-controls`) and
+  `DescriptionList` (semantic `<dl>` metadata grid) live in `components/ui/` and
+  know nothing about Orders. The active tab syncs to `?tab=` (invalid → overview,
+  default omitted, single source of truth).
+- **Dynamic breadcrumbs.** A narrow `BreadcrumbProvider` (in `src/app/breadcrumbs/`)
+  lets a deep route publish a resolved trail the shell header reads; the detail
+  page sets `Lab Operations › Orders (link) › <order number> (current)` via
+  `useSetBreadcrumbs`. Static routes fall back to the navigation metadata (one
+  source of truth per route). The `Breadcrumbs` component now renders a crumb as
+  a link when it carries an `href`.
+- **List → detail.** The Orders list order-number cell is now an explicit
+  `<Link>` to `/orders/:orderId` (accessible name "View order …"); rows stay
+  non-clickable and patient names are never linked.
+- **Code-split.** `/orders/:orderId` lazy-loads separately from the list; both
+  reuse the shared TanStack `data` chunk, load no Recharts, and keep Zod out of
+  the browser. No editing/cancellation/creation/transition behavior exists.
+
 ## Out of scope (by design, for this phase)
 
 The remaining workflow screens (specimens, results, QC, inventory, equipment,
 analytics) are not implemented — those routes still render the metadata-driven
-placeholder. `/dashboard` and `/orders` are the live feature routes; the
-`preview/` screen (`/foundation`) validates the design foundation and the
-data/chart primitives.
+placeholder. `/dashboard`, `/orders`, and `/orders/:orderId` are the live feature
+routes; the `preview/` screen (`/foundation`) validates the design foundation and
+the data/chart primitives.
