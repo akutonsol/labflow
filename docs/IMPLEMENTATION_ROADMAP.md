@@ -160,8 +160,23 @@ primitives underpin everything.
   required relationship throws `DepartmentQueueModelError` (caught by an error
   boundary). Route-collision-safe against the reserved 3-segment
   `work-queues/items/:workItemId` (Phase 5C). Same truthfulness/privacy envelope;
-  code-split, reuses the shared `data` chunk, no Zod/RHF/Recharts. Work-item detail
-  not yet built. See CUSTOMIZATION.md "Department work queue".
+  code-split, reuses the shared `data` chunk, no Zod/RHF/Recharts. See
+  CUSTOMIZATION.md "Department work queue".
+- **5C — Work-item detail (done):** a **read-only** work-item detail experience at
+  the lazy, dynamic 3-segment `/work-queues/items/:workItemId` (registered before
+  the 2-segment department route so `items` is never a department id). Its own model
+  (no queue-table dependency) resolves one work item's stored context — ordered
+  test, specimen, order, fictional patient, routing, **optional** assigned staff
+  (display name + role only, "Assigned staff in the fictional dataset" — never a
+  performer/authorizer claim), **optional** equipment, and **optional** result
+  workflow context. Four URL-driven tabs (Overview / Relationships / Result context
+  / Activity); the Result context tab withholds values ("reserved for the Results
+  module"); Activity is a deterministic stored-timestamp timeline with a
+  not-an-audit-log caveat. Unknown id → "Work item not found"; broken required
+  relationship → `WorkItemDetailModelError` (error boundary). The Work item column
+  in **both** queue tables now links here. Code-split (~5.4 kB gzip), reuses the
+  shared `data` chunk, no Zod/RHF/Recharts/TanStack. **Work Queues module complete.**
+  See CUSTOMIZATION.md "Work-item detail".
 
 ### Phase 6 — Results & report preview
 

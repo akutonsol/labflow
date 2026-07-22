@@ -764,6 +764,71 @@ filter select), and the unified queue's Department column links here.
 > `work-queues/department/model/demoAdapter.ts`; leave the shared builder, the
 > scoping/summary logic, filters, columns, and projection untouched.
 
+## Work-item detail (`/work-queues/items/:workItemId`)
+
+A **read-only** detail view of ONE work item's stored operational context, with
+URL-driven tabs. It shows no result values and offers no workflow actions.
+
+| Concern                                      | File                                                                 |
+| -------------------------------------------- | -------------------------------------------------------------------- |
+| Model + relationships                        | `src/features/work-queues/detail/model/buildWorkItemDetailModel.ts`  |
+| Activity derivation                          | `src/features/work-queues/detail/model/activity.ts`                  |
+| Demo adapter                                 | `src/features/work-queues/detail/model/demoAdapter.ts`               |
+| Page + tabs + states                         | `src/features/work-queues/detail/components/WorkItemDetailsPage.tsx` |
+| Overview / Relationships / Result / Activity | `src/features/work-queues/detail/components/WorkItem*.tsx`           |
+| Route ordering                               | `src/app/router/AppRoutes.tsx`                                       |
+
+- **Route ordering & collision safety:** the 3-segment
+  `work-queues/items/:workItemId` is registered **before** the 2-segment
+  `work-queues/:departmentId`, so `items` is never captured as a department id.
+  Keep this ordering if you add routes. The **entry point** is the Work item column
+  `Link` in the shared queue columns (`shared/components/workQueueColumns.tsx`) —
+  used by both the unified and department queues.
+- **Tabs & URL parameters:** `?tab=overview|relationships|result|activity`. Overview
+  is the default and is normalized OUT of the URL; an invalid tab falls back to
+  Overview; unrelated params are preserved. Backed by the shared `Tabs`/`TabPanel`
+  primitives (one tablist, full ARIA/keyboard).
+- **Relationship resolution:** `buildWorkItemDetailLookup` resolves the required
+  chain (ordered test → test definition, specimen, order, patient, department,
+  destination facility, collection site). A broken required relationship throws
+  `WorkItemDetailModelError`; an unknown id returns `{ kind: "not-found" }`. Assigned
+  staff, equipment, and result are **optional** — absent, never fabricated.
+- **Assigned-staff projection rules:** staff is a stored operational relationship —
+  **display name + role label only**. It is worded "Assigned staff in the fictional
+  dataset", never "Performed by"/"Responsible scientist", and carries no
+  contact/biography/schedule/productivity/authorization. Result `enteredById`/
+  `verifiedById` staff ids are never projected.
+- **Result-value exclusion:** the model reads only result **workflow status** +
+  workflow timestamps. Values, units, reference ranges, interpretation, verifier
+  identity, and report previews belong to the dedicated Results module — the Result
+  context tab states this explicitly.
+- **Activity derivation (not an audit log):** `deriveWorkItemActivity` emits an
+  event ONLY when its stored timestamp exists (work item queued/started/completed;
+  specimen collected/received/accessioned; result entered/verified/released). It
+  invents no assignment/equipment/exception/retry/scanner/actor events, sorts newest
+  first with a deterministic key tie-break via `toEpochMinutes` (no wall clock), and
+  is labelled "not an audit log". It is a presentation view over stored fictional
+  timestamps — not immutable history, chain of custody, or compliance tracking.
+- **Where future workflow actions belong:** any real assign/start/complete/rerun/
+  cancel/result-entry/verify/release/QC/instrument capability belongs behind a
+  **separate, authorized service and its own action surface** — never wired into
+  these read-only detail components (this is why they stay mutation-free).
+- **Replace the demo data with an API:** reimplement `workItemDetailSource()` in
+  `detail/model/demoAdapter.ts` to assemble a `WorkItemDetailSource` from a
+  `GET /work-items/:id` (plus related collections); keep calling
+  `buildWorkItemDetailLookup`. No page/component changes.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow Work-item Detail
+> feature to a real work-item API. Preserve canonical statuses, the relationship
+> model, privacy-conscious patient and staff projection, accessible URL-driven
+> tabs, result-value exclusion, stored-timestamp activity derivation, and explicit
+> missing/error states. Replace only the demo adapter. Do not add assignments,
+> workflow transitions, instrument controls, result entry, clinical decisions,
+> audit-log claims, or live behavior unless separately specified, authorized,
+> secured, tested, and documented."_ → reimplement `workItemDetailSource()` in
+> `work-queues/detail/model/demoAdapter.ts`; leave the builder, activity derivation,
+> tabs, and projection untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

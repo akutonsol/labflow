@@ -84,6 +84,7 @@ export default tseslint.config(
       "src/features/work-queues/shared/components/**/*.{ts,tsx}",
       "src/features/work-queues/list/components/**/*.{ts,tsx}",
       "src/features/work-queues/department/components/**/*.{ts,tsx}",
+      "src/features/work-queues/detail/components/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

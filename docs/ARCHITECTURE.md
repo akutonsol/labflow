@@ -943,21 +943,88 @@ department summary, and its own demo adapter — no Phase 5A logic is duplicated
 - **Code-split; reuses shared chunks.** `/work-queues/:departmentId` lazy-loads its
   own small chunk (~2.6 kB gzip), reuses the shared TanStack `data` chunk (no
   duplicated `getCoreRowModel`), and carries no Zod/RHF/Recharts (verified against
-  the built bundle). This phase ships only the department queue — the Work-item
-  detail route (`/work-queues/items/:workItemId`) is reserved for Phase 5C.
+  the built bundle).
+
+## Work-item detail (Phase 5C)
+
+A **read-only** work-item detail experience at the dynamic 3-segment
+`/work-queues/items/:workItemId`. It shows the complete stored operational context
+of ONE fictional work item while **withholding result values** and offering no
+workflow mutations. It reuses the shared `data` chunk but has its **own** model
+(no queue-table dependency).
+
+```
+src/features/work-queues/detail/
+  model/
+    types.ts               view-model + activity + lookup/error + source contract
+    buildWorkItemDetailModel.ts  resolves relations; throws / not-found lookup
+    activity.ts            deterministic stored-timestamp timeline (latest first)
+    demoAdapter.ts         the ONLY detail file that reaches DEMO_DATASET
+    index.ts
+  components/
+    WorkItemDetailsPage.tsx    header + URL-driven tabs; not-found + error boundary
+    WorkItemOverview.tsx       Overview: work item / ordered test / assignment / routing
+    WorkItemRelationships.tsx  Order → Specimen → Ordered test → Work item → Result
+    WorkItemResultContext.tsx  result workflow status + timestamps (values withheld)
+    WorkItemActivityTimeline.tsx  <ol> timeline; not-an-audit-log caveat
+  workItemDetailModel.test.ts · workItemDetail.test.tsx
+```
+
+- **Route + collision safety.** The 3-segment `work-queues/items/:workItemId` route
+  is registered **before** the 2-segment `work-queues/:departmentId`, so `items` is
+  never captured as a department id. A test asserts `/work-queues/items/example`
+  resolves to the **work-item** not-found state (not a department, not a 404). The
+  **entry point** is the Work item column in **both** queue tables — the work-item
+  id is now a descriptive `Link` to the detail route.
+- **Scoped model; throw vs not-found.** `buildWorkItemDetailLookup` resolves the
+  work item and its required relations (ordered test → test definition, specimen,
+  order, patient, department, destination facility, collection site). An unknown id
+  returns a deliberate **not-found** feature state ("Work item not found"); a broken
+  **required** relationship throws `WorkItemDetailModelError`, caught by a stack-free
+  error boundary. Assigned staff, equipment, and result are **optional** and may be
+  absent (rendered "Unassigned" / "No result recorded" — never fabricated).
+- **Assigned-staff projection.** Staff is a **stored operational relationship** —
+  display name + role label only. It is worded "Assigned staff in the fictional
+  dataset", never "Performed by" / "Responsible scientist", and carries no
+  contact/biography/schedule/productivity/authorization claim.
+- **Result values withheld.** The Result context tab intentionally demonstrates
+  result **workflow status** + workflow timestamps while reserving the payload:
+  "Result values and clinical interpretation are intentionally reserved for the
+  dedicated Results module." No value/unit/reference range/interpretation/verifier
+  identity/report preview, and no verify/release/amend controls.
+- **Activity = derived, not an audit log.** `deriveWorkItemActivity` emits an event
+  **only** when its stored timestamp exists (work item queued/started/completed;
+  specimen collected/received/accessioned; result entered/verified/released). It
+  invents no assignment/equipment/exception/retry/scanner/actor events, sorts newest
+  first with a deterministic key tie-break via `toEpochMinutes` (no wall clock), and
+  carries the caveat "Activity is derived from stored timestamps in the fictional
+  demonstration dataset. It is not an audit log." A single work item yields ≤ 9
+  milestones, so progressive disclosure is intentionally omitted.
+- **Tabs + URL state.** Four tabs (Overview / Relationships / Result context /
+  Activity) via `?tab=`; Overview is the default and is normalized OUT of the URL;
+  an invalid tab falls back to Overview; unrelated query params are preserved; one
+  tablist with the shared `Tabs`/`TabPanel` ARIA/keyboard semantics.
+- **Same truthfulness + privacy envelope.** No mutations/actions/result values/
+  patient PHI/`enteredById`-`verifiedById` staff ids/network/storage. Read-only.
+- **Code-split; reuses the shared `data` chunk.** `/work-queues/items/:workItemId`
+  lazy-loads its own chunk (~5.4 kB gzip), reuses the shared `data` chunk, and
+  carries no Zod/RHF/Recharts and no duplicated TanStack (verified against the built
+  bundle). Enforced by ESLint (Zod-free UI) and a source-scan test.
 
 ## Out of scope (by design, for this phase)
 
-The remaining workflow screens (results, QC, inventory, equipment, analytics),
-the **work-item detail** Work Queue route (`/work-queues/items/:workItemId`,
-Phase 5C), and any real persistence are not implemented — those routes still
-render the metadata-driven placeholder (or, for the reserved work-item route, the
-not-found page). `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`,
-`/orders/test-catalog`, `/specimens`, `/specimens/accessioning`,
-`/specimens/:specimenId`, `/work-queues`, and `/work-queues/:departmentId` are the
-live feature routes; the `preview/` screen (`/foundation`) validates the design
-foundation and the data/chart primitives. Create Order and the Accessioning
-workspace are interactive presentations only (they create, persist, and transmit
-nothing); the Test Catalog, Specimen list, Specimen detail, unified Work queue,
-and Department work queue are read-only browsers (they mutate, configure, and
-persist nothing).
+The remaining workflow screens (results, QC, inventory, equipment, analytics) and
+any real persistence are not implemented — those routes still render the
+metadata-driven placeholder. `/dashboard`, `/orders`, `/orders/:orderId`,
+`/orders/new`, `/orders/test-catalog`, `/specimens`, `/specimens/accessioning`,
+`/specimens/:specimenId`, `/work-queues`, `/work-queues/:departmentId`, and
+`/work-queues/items/:workItemId` are the live feature routes; the `preview/` screen
+(`/foundation`) validates the design foundation and the data/chart primitives.
+Create Order and the Accessioning workspace are interactive presentations only
+(they create, persist, and transmit nothing); the Test Catalog, Specimen list,
+Specimen detail, unified Work queue, Department work queue, and Work-item detail
+are read-only browsers (they mutate, configure, and persist nothing). The Work
+Queues module is complete (5A unified · 5B department · 5C work-item detail); real
+workflow actions (assignment, start/complete, result entry, verification/release,
+QC, instrument control) belong behind separate, authorized, secured services and
+their own action surfaces — never wired into these read-only screens.

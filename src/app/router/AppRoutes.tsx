@@ -132,6 +132,19 @@ const DepartmentQueuePage = lazy(() =>
   ),
 );
 
+/**
+ * Work-item detail is a read-only feature at the dynamic 3-segment
+ * `/work-queues/items/:workItemId`. It is code-split, reuses the shared `data`
+ * chunk, and carries no Zod/RHF/Recharts. Its route is registered BEFORE the
+ * 2-segment `/work-queues/:departmentId` so `items` is never captured as a
+ * department id.
+ */
+const WorkItemDetailsPage = lazy(() =>
+  import("../../features/work-queues/detail/components/WorkItemDetailsPage.js").then(
+    (m) => ({ default: m.WorkItemDetailsPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -255,10 +268,19 @@ export function AppRoutes() {
             </Suspense>
           }
         />
-        {/* Work-item detail is Phase 5C. Reserve `work-queues/items/:workItemId`
-            now (a distinct 3-segment shape) rendering the not-found page so it is
-            NEVER captured as a department id by the dynamic route below. */}
-        <Route path="work-queues/items/:workItemId" element={<NotFound />} />
+        {/* Work-item detail — the dynamic 3-segment route. Registered BEFORE the
+            2-segment department route below so `items` is never captured as a
+            department id. */}
+        <Route
+          path="work-queues/items/:workItemId"
+          element={
+            <Suspense
+              fallback={<ShellRouteFallback label="Loading work item…" />}
+            >
+              <WorkItemDetailsPage />
+            </Suspense>
+          }
+        />
         {/* Department work queue — the dynamic 2-segment route. */}
         <Route
           path="work-queues/:departmentId"

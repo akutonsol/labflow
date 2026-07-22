@@ -15,22 +15,23 @@ clinical-validation, or production-readiness claims**.
 
 ## INCLUDED (shipped frontend)
 
-| Item                                                                   | Notes            |
-| ---------------------------------------------------------------------- | ---------------- |
-| Design system (tokens, light/dark, Tailwind 4)                         | Built (Phase 0C) |
-| Responsive app shell (sidebar, drawer, header, breadcrumbs)            | Built (Phase 0D) |
-| ~34 required screens across 11 modules                                 | Phases 2–11      |
-| Operations dashboard, orders list & details (functional read-only)     | Phases 2–3       |
-| Test catalog browser (functional read-only: search/filter/detail)      | Built (Phase 3D) |
-| Specimen list (functional read-only: search/filter/sort/paginate)      | Built (Phase 4A) |
-| Specimen detail (functional read-only: tabs + derived activity)        | Built (Phase 4C) |
-| Unified work queue (functional read-only: search/filter/sort/paginate) | Built (Phase 5A) |
-| Department work queue (functional read-only: scoped queue + context)   | Built (Phase 5B) |
-| Reusable UI patterns (tables, charts, badges, forms, dialogs, …)       | Phase 1          |
-| Coherent fictional dataset (fixtures + repositories)                   | Phase 1          |
-| Dashboards & analytics computed from fixtures                          | Phases 2, 10     |
-| Accessibility (landmarks, focus, keyboard, non-color status)           | Throughout       |
-| Documentation (install, customize, architecture, this blueprint)       | Throughout       |
+| Item                                                                     | Notes            |
+| ------------------------------------------------------------------------ | ---------------- |
+| Design system (tokens, light/dark, Tailwind 4)                           | Built (Phase 0C) |
+| Responsive app shell (sidebar, drawer, header, breadcrumbs)              | Built (Phase 0D) |
+| ~34 required screens across 11 modules                                   | Phases 2–11      |
+| Operations dashboard, orders list & details (functional read-only)       | Phases 2–3       |
+| Test catalog browser (functional read-only: search/filter/detail)        | Built (Phase 3D) |
+| Specimen list (functional read-only: search/filter/sort/paginate)        | Built (Phase 4A) |
+| Specimen detail (functional read-only: tabs + derived activity)          | Built (Phase 4C) |
+| Unified work queue (functional read-only: search/filter/sort/paginate)   | Built (Phase 5A) |
+| Department work queue (functional read-only: scoped queue + context)     | Built (Phase 5B) |
+| Work-item detail (functional read-only: tabs + relationships + activity) | Built (Phase 5C) |
+| Reusable UI patterns (tables, charts, badges, forms, dialogs, …)         | Phase 1          |
+| Coherent fictional dataset (fixtures + repositories)                     | Phase 1          |
+| Dashboards & analytics computed from fixtures                            | Phases 2, 10     |
+| Accessibility (landmarks, focus, keyboard, non-color status)             | Throughout       |
+| Documentation (install, customize, architecture, this blueprint)         | Throughout       |
 
 ## NOT INCLUDED (buyer must provide)
 

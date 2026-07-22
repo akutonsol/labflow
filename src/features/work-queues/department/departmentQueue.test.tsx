@@ -70,8 +70,13 @@ describe("department queue route & collision safety", () => {
         </MemoryRouter>
       </ThemeModeProvider>,
     );
+    // The 3-segment route resolves to the work-item detail (Phase 5C), which
+    // shows its own not-found state for an unknown id — never a department.
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Page not found" }),
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Work item not found",
+      }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Department not found")).not.toBeInTheDocument();
   });

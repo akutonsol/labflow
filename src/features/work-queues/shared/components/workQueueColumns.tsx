@@ -78,7 +78,13 @@ export const workQueueColumns: ColumnDef<WorkQueueRow>[] = [
           <EntityIdentifier value={row.original.testCode} size="sm" />
           <span className="truncate text-fg">{row.original.testName}</span>
         </span>
-        <EntityIdentifier value={row.original.workItemId} size="sm" />
+        <Link
+          to={`/work-queues/items/${row.original.workItemId}`}
+          className={`${LINK} w-fit`}
+          aria-label={`View work item ${row.original.workItemId} — ${row.original.testCode} ${row.original.testName}`}
+        >
+          <EntityIdentifier value={row.original.workItemId} size="sm" />
+        </Link>
       </span>
     ),
     meta: { visibilityLabel: "Work item", minWidth: "14rem" },
