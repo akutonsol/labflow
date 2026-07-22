@@ -167,3 +167,97 @@ Each panel: compact list/table, "view all" link to the module, empty state
 single column.
 
 Redundant charts and vanity metrics are intentionally excluded.
+
+### 5.4 Frozen aggregation contract (Phase 2A)
+
+The pure data model in `src/features/operations-dashboard/model/` implements
+these exact definitions. All timing uses **epoch-minute** comparison against the
+injected clock (`DEMO_TODAY` / `DEMO_NOW`); every ratio returns `null` on a zero
+denominator; nothing is derived clinically.
+
+**Dashboard window.** A trailing **14-day** window `[today − 13 … today]`
+inclusive (`2026-07-08 … 2026-07-21`), matching DEMO_DATA.md.
+
+**KPI 1 — Specimens received today.** Count specimens with a populated
+`receivedAt` whose date equals `today` (America/Chicago). Uses `receivedAt`, not
+`collectedAt`. A rejected specimen received today **still counts** as received. A
+comparison to the immediately preceding demonstration day is included only when
+received history exists before today (never invented).
+
+**KPI 2 — Pending accessioning.** Count specimens with `status === "received"`,
+a populated `receivedAt`, and **no** `accessionedAt`. Excludes expected /
+collected / accessioned / in-processing / completed / rejected. Reports the
+oldest waiting time in minutes. Its `warningThresholdMinutes` (120) is an
+**arbitrary presentation threshold for tone only — not a clinical standard**.
+
+**KPI 3 — Active work items.** Count work items whose status is in the active set
+`{queued, assigned, in-progress, awaiting-review, blocked}` (completed excluded).
+Provides a per-status breakdown plus `blockedCount`, `statCount` (STAT priority
+among active), and `overdueCount` (active items with `targetCompletionAt < now`).
+"Overdue" is an operational timing label, not a clinical assertion.
+
+**KPI 4 — Awaiting result review.** Canonical source = **Result records** with
+`status === "awaiting-review"` (chosen over work-item `awaiting-review` to avoid
+double counting; documented on the model as `source: "result-status"`). Provides
+the STAT/urgent subset (traced via the linked work item), the oldest waiting time
+(via `reviewedAt ?? enteredAt`), and the **stored**-critical subset
+(`interpretation ∈ {critical-low, critical-high}`) — never inferred from a value.
+
+**KPI 5 — Turnaround-time compliance.** Over completed work items in the window
+with both `completedAt` and `targetCompletionAt`: compliant when `completedAt <=
+targetCompletionAt` (epoch minutes). Incomplete items and items missing either
+timestamp are excluded. Numerator and denominator are exposed; the percentage is
+`null` when the denominator is 0. Any "target" is a **fictional operational
+target**, not a regulatory threshold.
+
+**Visualization 1 — Specimens by department.** Today's received specimens grouped
+by department, including **all six** departments (zeros included), in the
+canonical fixture department order (stable categories/colors). Each carries
+count + percentage of today's total (`null` when total is 0).
+
+**Visualization 2 — Turnaround-time trend.** One point per date across the 14-day
+window (zero-activity dates included, chronological): completed / compliant /
+noncompliant counts, daily compliance percentage (`null` when none completed),
+and average completion duration in minutes. No interpolation, no invented records.
+
+**Visualization 3 — Work-item status distribution.** The **open** workload
+(completed **excluded**, blocked **included**), per active status: count,
+percentage of the open workload, label + tone from lightweight metadata, in the
+canonical status order.
+
+**Attention 1 — Priority work queue** (limit **6**). Active work items ordered by
+priority (STAT → urgent → routine) → overdue before on-target → status urgency
+(`blocked → awaiting-review → in-progress → assigned → queued`) → earliest
+`targetCompletionAt` → stable id. Each row resolves accession number, test
+name/code, department name/code, priority, status, target, overdue/until-due
+minutes, assigned staff name, and any operational exception.
+
+**Attention 2 — Recent specimen activity** (limit **6**). Events derived **only**
+from the four stored specimen timestamps (`collectedAt → collected`,
+`receivedAt → received`, `accessionedAt → accessioned`, `completedAt →
+completed`), latest-first (tie-break accession then event then key). Rejection has
+**no** dedicated timestamp, so **no synthetic "rejected" event** is emitted — the
+row's `specimenStatus` conveys rejection. Labeled as a presentation view over
+stored timestamps.
+
+**Attention 3 — Equipment attention** (limit **6**). Equipment with status
+`offline | warning | maintenance` (online/busy excluded), ordered
+`offline → warning → maintenance` → earliest `nextMaintenanceAt` → stable id, with
+a concise stored/presentation reason. Not real instrument monitoring.
+
+**Attention 4 — Critical & operational exceptions** (limit **8**). One combined,
+typed feed: **critical results** (stored interpretation only), **operational
+exceptions** on active work items, **rejected specimens**, and **QC runs**
+(`failed | warning | under-review`). De-duplicated by composite key
+`kind:entityId`; sorted by severity (derived from semantic tone) → recency
+(newer first) → key. Each item is flagged `presentationOnly` (future actions are
+non-functional in V1).
+
+**No-clinical-derivation rule.** The layer aggregates stored presentation fields
+only — no interpretation of numeric values, reference-range abnormality,
+criticality, QC pass/fail, diagnosis, or release decisions.
+
+**Future API boundary.** Screens (Phase 2B onward) consume
+`OperationsDashboardModel`; the data source is swapped by reimplementing
+`demoAdapter.ts` (or calling `buildOperationsDashboardModel` with an
+API-assembled `DashboardSource`) — the pure model and selectors are unchanged.

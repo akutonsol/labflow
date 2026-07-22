@@ -308,8 +308,53 @@ components/data/
   array. A buyer can later swap to controlled/server state without changing the
   visual components (documented in CUSTOMIZATION.md).
 
+## Operations-dashboard data model (Phase 2A)
+
+A **pure, deterministic** aggregation layer for the Operations Overview
+dashboard, owned by a feature folder and kept separate from generic components,
+domain schemas, fixtures, repositories, and routing:
+
+```
+src/features/operations-dashboard/
+  model/
+    types.ts             view-model contracts (no React/CSS/colors/icons)
+    selectors.ts         pure numeric rules, epoch-minute time math, date windows
+    aggregations.ts      KPI / visualization / attention builders + display limits
+    buildDashboardModel.ts   buildOperationsDashboardModel(source, clock)
+    demoAdapter.ts       the ONLY file that reads DEMO_DATASET (adapter)
+    index.ts · dashboardModel.test.ts
+  index.ts
+```
+
+- **Dependency injection, no wall clock.** `buildOperationsDashboardModel(source,
+clock)` is a pure function of an injected `DashboardSource` (collections) and a
+  `DashboardClock` (`{ today, now }`). It reads no wall clock, no browser API,
+  mutates nothing, and returns the same model every time. `demoAdapter.ts`
+  assembles the source from the frozen `DEMO_DATASET` and passes `DEMO_TODAY` /
+  `DEMO_NOW`; a buyer reimplements only that adapter to use a real API.
+- **Presentation-ready, framework-free.** The model carries stable keys, labels,
+  numbers, units, `SemanticTone`s, abstract indicator keys, entity IDs, and ISO
+  timestamps — **never** React nodes, CSS classes, raw colors, or Lucide icons.
+  Phase 2B maps it onto KPI cards, charts, and attention tables.
+- **Zod-free core; adapter isolated.** The pure files import entity types
+  **type-only** (erased at build) plus the lightweight `domain/definitions.js`
+  and the pure `demo/clock.js`. Only `demoAdapter.ts` pulls the dataset (and its
+  Zod). **No route imports this feature in Phase 2A**, so the browser bundle is
+  unchanged and Zod stays absent from every chunk.
+- **No clinical derivation.** Every value is an aggregate over **stored**
+  fictional fields. The layer never interprets a result value, computes
+  criticality/QC pass-fail, infers abnormality from a reference range, changes a
+  workflow status, or decides release. Critical items use the **stored**
+  `interpretation` only. See PRODUCT_SPEC.md §5.4 for the frozen definitions.
+- **Deterministic numeric rules.** Percentages round to one decimal (half up);
+  every ratio returns `null` for a zero denominator (never NaN/Infinity);
+  durations are whole minutes via epoch-minute conversion (never lexical
+  timestamp comparison); attention lists expose `totalAvailable` alongside a
+  documented `limit` (no silent truncation).
+
 ## Out of scope (by design, for this phase)
 
 Charts and laboratory workflow screens are intentionally not implemented.
 Operational routes render intentional placeholders; the `preview/` screen (now at
-`/foundation`) validates the design foundation and the data primitives.
+`/foundation`) validates the design foundation and the data primitives. The
+Phase 2A dashboard **model** exists but has no UI, charts, or route yet.

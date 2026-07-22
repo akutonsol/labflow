@@ -60,8 +60,15 @@ primitives underpin everything.
 ### Phase 2 — Operations dashboard (`/dashboard`)
 
 - Depends on: Phase 1 (KPI card, chart panel, tables, badges, fixtures).
-- Commits: KPI row; three charts; four attention panels; responsive assembly.
-- High-risk: aggregation correctness (must match module lists).
+- **2A — Data model (done):** pure, deterministic aggregation layer in
+  `src/features/operations-dashboard/model/` (5 KPIs, 3 visualization series, 4
+  attention lists) built from the fixtures via dependency injection. No UI, no
+  route, no dependencies. Frozen definitions live in PRODUCT_SPEC.md §5.4; the
+  model is Zod-free and not imported by any route, so the bundle is unchanged.
+- **2B — UI (next):** KPI row; three charts (Recharts); four attention panels;
+  responsive assembly — all consuming the 2A `OperationsDashboardModel`.
+- High-risk: aggregation correctness (must match module lists) — mitigated in 2A
+  by exact, unit-tested definitions and a Northstar integration test.
 
 ### Phase 3 — Orders & test catalog
 

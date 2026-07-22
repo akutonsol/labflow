@@ -131,6 +131,23 @@ Result `interpretation` is **authored/stored** on each fixture result. Nothing i
 the data layer derives interpretation from a value or reference range, and there
 is no QC or clinical calculation — consistent with the domain contract.
 
+### Derived specimen-activity events (dashboard)
+
+Phase 1B did **not** add a separate specimen-event repository. The Phase 2A
+dashboard's "Recent specimen activity" list is therefore a **presentation view
+over the four stored specimen timestamps** (`collectedAt`, `receivedAt`,
+`accessionedAt`, `completedAt`) — one derived event per populated timestamp, no
+invented history and no persisted event state. Because there is no stored
+rejection timestamp, rejection emits **no** synthetic event; a rejected
+specimen's rows instead carry `specimenStatus: "rejected"`.
+
+### Dashboard aggregation reads the same fixtures
+
+The operations-dashboard model
+(`src/features/operations-dashboard/`) aggregates these same frozen collections
+(via a thin adapter over `DEMO_DATASET`), so dashboard KPIs and module lists can
+never disagree. Exact metric definitions are frozen in PRODUCT_SPEC.md §5.4.
+
 ## Safety rules
 
 - No real patient/organization data, ever. Demo patients are `PT-DEMO-####` with
