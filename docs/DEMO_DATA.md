@@ -81,14 +81,21 @@ run, reciprocal IDs guaranteed by construction. `DEMO_DATASET` is deep-frozen.
 
 | Entity             | n   |     | Entity          | n   |     | Entity             | n   |
 | ------------------ | --- | --- | --------------- | --- | --- | ------------------ | --- |
-| organizations      | 1   |     | referenceRanges | 15  |     | results            | 62  |
-| facilities         | 1   |     | orders          | 28  |     | reports            | 12  |
-| departments        | 6   |     | orderedTests    | 80  |     | qualityControlRuns | 8   |
-| collectionSites    | 3   |     | specimens       | 38  |     | controlLots        | 3   |
-| staffUsers         | 12  |     | aliquots        | 6   |     | equipment          | 8   |
-| clients            | 8   |     | workItems       | 76  |     | maintenanceRecords | 8   |
+| organizations      | 1   |     | referenceRanges | 15  |     | results            | 56  |
+| facilities         | 1   |     | orders          | 28  |     | reports            | 10  |
+| departments        | 6   |     | orderedTests    | 70  |     | qualityControlRuns | 8   |
+| collectionSites    | 3   |     | specimens       | 36  |     | controlLots        | 3   |
+| staffUsers         | 12  |     | aliquots        | 7   |     | equipment          | 8   |
+| clients            | 8   |     | workItems       | 62  |     | maintenanceRecords | 8   |
 | referringProviders | 14  |     | testDefinitions | 18  |     | inventoryItems     | 18  |
 | demoPatients       | 22  |     | testPanels      | 4   |     | reagentLots        | 20  |
+
+> **Operational-graph counts (Phase 2A.1).** `orderedTests`, `specimens`,
+> `workItems`, `results`, `reports`, and `aliquots` were re-derived when the
+> operational fixtures were rebalanced (below). Orders stay at 28 and all master
+> data is unchanged. `workItems`/`results` fell because rejected specimens no
+> longer generate bench work and several archetypes were slimmed — the
+> **aggregation formulas did not change** (Phase 2A), only the authored story.
 
 ### Validating modified fixtures
 
@@ -147,6 +154,60 @@ The operations-dashboard model
 (`src/features/operations-dashboard/`) aggregates these same frozen collections
 (via a thin adapter over `DEMO_DATASET`), so dashboard KPIs and module lists can
 never disagree. Exact metric definitions are frozen in PRODUCT_SPEC.md §5.4.
+
+## Northstar's intended operational profile (Phase 2A.1)
+
+The Phase 2A aggregations are correct, but the first fixture pass told an
+unhealthy story (9% turnaround compliance; 10 blocked / 8 STAT / 13 overdue
+active items; a +750% day-over-day spike). The **fixtures** — not the
+aggregation formulas — were rebalanced so Northstar reads as a busy but
+well-managed laboratory with a small, useful set of exceptions, while retaining
+full state coverage for the status/exception UI.
+
+> **These are product-demonstration storytelling targets, not clinical,
+> regulatory, or industry benchmarks.** A buyer who replaces the fixtures can
+> ignore them entirely — the dashboard makes no such assumptions.
+
+**Root cause of the original imbalance.**
+
+- **TAT:** the generator hard-coded every completed work item's `completedAt` to
+  a fixed minute (160) while the target was `queued + turnaround`, so any test
+  with a turnaround under ~95 min was structurally late. Fixed by deriving
+  `completedAt` from each test's stored turnaround (`65 + turnaround × factor`,
+  factor < 1 for on-target, > 1 for the few misses, capped to complete same-day)
+  — variation by priority and test type, no uniform offset.
+- **Blocked/STAT:** rejected specimens generated one **blocked** work item per
+  test, and STAT/exception flags sat on multi-test archetypes, multiplying
+  counts. Fixed by making rejected specimens carry **no** bench work (rejection
+  is shown by status + integrity) and moving exceptions/STAT onto single-test
+  archetypes.
+- **Comparison:** only 2 specimens landed on the previous day. Fixed by
+  authoring a credible "yesterday" completed population.
+
+**Demonstration-story bands** are encoded as a deterministic, pure checker,
+`evaluateOperationalBalance` (`src/data/validation/operationalBalance.ts`), kept
+**separate** from the universal integrity validator (`validateDataset.ts`) and
+exercised by `operationalBalance.test.ts`. Buyers can read `DEMONSTRATION_BALANCE_BANDS`
+to see these are demo targets, not rules.
+
+**Final demonstration metrics (unchanged Phase 2A model over the rebalanced
+fixtures):**
+
+| Metric                        | Value                                                                            |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| Specimens received today      | **16** (previous day **11**, **+45.5%**)                                         |
+| Pending accessioning          | **2** (oldest ~45 min)                                                           |
+| Active work items             | **22** — in-progress 10 · queued 4 · assigned 3 · awaiting-review 3 · blocked 2  |
+| STAT / overdue active         | **3** (14%) · **4** (18%)                                                        |
+| Awaiting result review        | **3** (urgent-linked ≥2, critical 0)                                             |
+| TAT compliance                | **90%** — numerator **36** / denominator **40** (4 misses)                       |
+| Critical results (dataset)    | **2** (stored interpretation only)                                               |
+| Active operational exceptions | **5** (one each: recollection, manual-review, instrument-hold, qc-hold, delayed) |
+| Combined attention candidates | **13** (2 critical + 5 work-item + 3 rejected + 3 QC)                            |
+| Equipment attention           | **3** (offline · warning · maintenance); 5/8 normal                              |
+
+Normal operations remain the clear majority in every dimension. The unchanged
+aggregation definitions live in PRODUCT_SPEC.md §5.4.
 
 ## Safety rules
 

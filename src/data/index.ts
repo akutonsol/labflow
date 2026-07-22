@@ -21,4 +21,14 @@ export {
   type ValidationIssue,
   type ValidationResult,
 } from "./validation/validateDataset.js";
+export {
+  evaluateOperationalBalance,
+  DEMONSTRATION_BALANCE_BANDS,
+  REQUIRED_EXCEPTION_VARIANTS,
+  REQUIRED_EQUIPMENT_ATTENTION_STATUSES,
+  type Band,
+  type OperationalBalanceInput,
+  type OperationalBalanceReport,
+  type BalanceCheck,
+} from "./validation/operationalBalance.js";
 export * from "./repositories/index.js";

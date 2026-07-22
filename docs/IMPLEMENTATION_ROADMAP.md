@@ -65,6 +65,10 @@ primitives underpin everything.
   attention lists) built from the fixtures via dependency injection. No UI, no
   route, no dependencies. Frozen definitions live in PRODUCT_SPEC.md §5.4; the
   model is Zod-free and not imported by any route, so the bundle is unchanged.
+- **2A.1 — Fixture rebalance (done):** the aggregations exposed an unhealthy
+  fictional story, so the **demo fixtures** (not the formulas) were re-authored
+  to a busy-but-healthy profile with a deterministic operational-balance checker.
+  See DEMO_DATA.md "Northstar's intended operational profile".
 - **2B — UI (next):** KPI row; three charts (Recharts); four attention panels;
   responsive assembly — all consuming the 2A `OperationsDashboardModel`.
 - High-risk: aggregation correctness (must match module lists) — mitigated in 2A

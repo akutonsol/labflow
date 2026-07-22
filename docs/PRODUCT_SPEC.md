@@ -261,3 +261,9 @@ criticality, QC pass/fail, diagnosis, or release decisions.
 `OperationsDashboardModel`; the data source is swapped by reimplementing
 `demoAdapter.ts` (or calling `buildOperationsDashboardModel` with an
 API-assembled `DashboardSource`) — the pure model and selectors are unchanged.
+
+**Demonstration story (Phase 2A.1).** These definitions were **not** changed to
+improve the numbers. The **fixtures** were rebalanced so Northstar reads as a
+healthy laboratory (see DEMO_DATA.md "Northstar's intended operational profile"
+for the final KPI values and the demonstration-story bands, which are not
+clinical/regulatory/industry benchmarks).

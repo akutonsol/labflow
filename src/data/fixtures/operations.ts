@@ -176,9 +176,31 @@ interface Archetype {
   exception?: OperationalException;
   cancelReason?: string;
   rejectReason?: string;
+  /**
+   * When true, this completed archetype's bench work finished *after* its stored
+   * target (a demonstration turnaround miss). Default (false) = met target. This
+   * flag drives the fictional TAT-compliance story; it performs no calculation.
+   */
+  tatLate?: boolean;
 }
 
+/**
+ * Rebalanced demonstration operations (Phase 2A.1). Authored so the unchanged
+ * Phase 2A dashboard model tells a *healthy* fictional story — busy but managed,
+ * mostly within fictional turnaround targets, with a small, useful set of
+ * exceptions — while retaining full state coverage. See docs/DEMO_DATA.md for
+ * the intended profile and the demonstration-story bands (not clinical/industry
+ * standards). Every value is still authored and deterministic.
+ *
+ * Layout: archetypes 0–16 are "today" (day 0) and carry the live operational
+ * picture (active work, pending accessioning, rejections, one draft, one
+ * cancellation). Archetypes 17–22 are "yesterday" (day 1) — a credible
+ * completed population for the day-over-day comparison. Archetypes 23–27 are
+ * older completed work spread across the 14-day window for the TAT trend.
+ */
 const A: readonly Archetype[] = [
+  // ---- Today (day 0): live operational picture -----------------------------
+  // [0] draft order (ORD-DEMO-00001, ordered 08:00 — anchors the clock test).
   {
     patient: 0,
     client: 0,
@@ -189,6 +211,7 @@ const A: readonly Archetype[] = [
     stage: "draft",
     tests: ["HGB", "WBC"],
   },
+  // [1] collected, awaiting processing; a recollection was requested.
   {
     patient: 1,
     client: 1,
@@ -197,230 +220,179 @@ const A: readonly Archetype[] = [
     dayAgo: 0,
     hour: 8,
     stage: "collected",
-    tests: ["GLU", "CREA"],
+    tests: ["GLU"],
+    exception: "recollection-requested",
   },
+  // [2] received, not yet accessioned → pending accessioning (2 specimens).
   {
     patient: 2,
     client: 2,
     site: 0,
-    priority: "urgent",
+    priority: "routine",
     dayAgo: 0,
     hour: 8,
     stage: "received",
-    tests: ["HGB", "WBC"],
-    integrity: "temperature-excursion",
+    tests: ["K", "NA", "HGB"],
   },
+  // [3] accessioned, assigned (result pending).
   {
     patient: 3,
     client: 3,
     site: 1,
     priority: "routine",
     dayAgo: 0,
-    hour: 7,
+    hour: 8,
     stage: "accessioned",
-    tests: ["TSH", "GLU"],
+    tests: ["TSH"],
   },
+  // [4] accessioned, urgent — assigned work (results pending).
   {
     patient: 4,
     client: 4,
     site: 2,
-    priority: "routine",
+    priority: "urgent",
     dayAgo: 0,
-    hour: 7,
-    stage: "processing",
-    tests: ["GLU", "CREA", "K", "HGB"],
-    integrity: "hemolyzed",
+    hour: 8,
+    stage: "accessioned",
+    tests: ["GLU", "CREA"],
   },
+  // [5] in processing — two departments (hemolyzed flag, still worked).
   {
     patient: 5,
     client: 5,
     site: 0,
-    priority: "stat",
+    priority: "routine",
     dayAgo: 0,
-    hour: 6,
-    stage: "review",
-    tests: ["HGB", "WBC", "PLT"],
-    exception: "manual-review-required",
-    integrity: "clotted",
+    hour: 8,
+    stage: "processing",
+    tests: ["GLU", "CREA", "K", "HGB"],
+    integrity: "hemolyzed",
   },
+  // [6] in processing — molecular respiratory panel.
   {
     patient: 6,
     client: 0,
     site: 1,
     priority: "routine",
     dayAgo: 0,
-    hour: 6,
-    stage: "review",
-    tests: ["UCX"],
+    hour: 8,
+    stage: "processing",
+    tests: ["FLU", "COV"],
   },
+  // [7] in processing — hematology (clotted flag, still worked).
   {
     patient: 7,
     client: 1,
     site: 0,
-    priority: "urgent",
+    priority: "routine",
     dayAgo: 0,
-    hour: 5,
-    stage: "verified",
-    tests: ["GLU", "K"],
-    interp: { K: "critical-high" },
+    hour: 8,
+    stage: "processing",
+    tests: ["HGB", "WBC", "PLT"],
+    integrity: "clotted",
   },
+  // [8] awaiting review — STAT, queued early so it reads overdue vs. now.
   {
     patient: 8,
     client: 2,
     site: 2,
-    priority: "routine",
+    priority: "stat",
     dayAgo: 0,
-    hour: 4,
-    stage: "released",
-    tests: ["HGB", "WBC", "PLT", "HCT", "GLU", "K"],
+    hour: 7,
+    stage: "review",
+    tests: ["HGB", "WBC"],
+    integrity: "temperature-excursion",
   },
+  // [9] awaiting review — flagged for manual review (micro culture).
   {
     patient: 9,
     client: 3,
     site: 0,
     priority: "routine",
-    dayAgo: 1,
+    dayAgo: 0,
     hour: 8,
-    stage: "released",
-    tests: ["GLU", "CREA", "K", "NA", "HGB"],
+    stage: "review",
+    tests: ["UCX"],
+    exception: "manual-review-required",
   },
+  // [10] blocked — STAT held on an instrument issue (overdue).
   {
     patient: 10,
     client: 4,
     site: 1,
     priority: "stat",
     dayAgo: 0,
-    hour: 5,
+    hour: 6,
     stage: "blocked",
-    tests: ["K", "NA"],
+    tests: ["K"],
     exception: "instrument-hold",
   },
+  // [11] blocked — held pending QC (molecular).
   {
     patient: 11,
     client: 5,
     site: 0,
     priority: "routine",
     dayAgo: 0,
-    hour: 6,
+    hour: 7,
     stage: "blocked",
-    tests: ["FLU", "COV"],
+    tests: ["FLU"],
     exception: "qc-hold",
   },
+  // [12] in processing — urgent, running behind (delayed, overdue).
   {
     patient: 12,
     client: 0,
     site: 2,
-    priority: "routine",
+    priority: "urgent",
     dayAgo: 0,
     hour: 7,
     stage: "processing",
-    tests: ["FLU", "COV"],
+    tests: ["GLU"],
+    exception: "delayed",
   },
+  // [13] rejected specimen — quantity not sufficient (no bench work).
   {
     patient: 13,
     client: 1,
-    site: 0,
-    priority: "urgent",
-    dayAgo: 2,
-    hour: 8,
-    stage: "released",
-    tests: ["TSH", "CRP", "HGB"],
-  },
-  {
-    patient: 14,
-    client: 2,
-    site: 1,
-    priority: "routine",
-    dayAgo: 3,
-    hour: 9,
-    stage: "released",
-    tests: ["HGB", "WBC", "PLT", "HCT"],
-    interp: { HGB: "abnormal-low" },
-  },
-  {
-    patient: 15,
-    client: 3,
-    site: 0,
-    priority: "routine",
-    dayAgo: 4,
-    hour: 8,
-    stage: "released",
-    tests: ["GLU", "CREA", "K", "NA", "HGB", "WBC"],
-    interp: { GLU: "abnormal-high" },
-  },
-  {
-    patient: 16,
-    client: 4,
-    site: 2,
-    priority: "routine",
-    dayAgo: 5,
-    hour: 8,
-    stage: "released",
-    tests: ["SPT"],
-  },
-  {
-    patient: 17,
-    client: 5,
-    site: 1,
-    priority: "routine",
-    dayAgo: 6,
-    hour: 9,
-    stage: "amended",
-    tests: ["GLU", "K"],
-    interp: { K: "abnormal-high" },
-  },
-  {
-    patient: 18,
-    client: 0,
-    site: 0,
-    priority: "routine",
-    dayAgo: 7,
-    hour: 8,
-    stage: "released",
-    tests: ["UCX"],
-    interp: { UCX: "indeterminate" },
-  },
-  {
-    patient: 19,
-    client: 1,
-    site: 2,
-    priority: "urgent",
-    dayAgo: 0,
-    hour: 8,
-    stage: "rejected",
-    tests: ["HGB", "WBC"],
-    integrity: "insufficient",
-    exception: "recollection-requested",
-    rejectReason: "Quantity not sufficient for testing.",
-  },
-  {
-    patient: 20,
-    client: 2,
     site: 0,
     priority: "routine",
     dayAgo: 0,
     hour: 8,
     stage: "rejected",
     tests: ["GLU", "CREA"],
+    integrity: "insufficient",
+    rejectReason: "Quantity not sufficient for testing.",
+  },
+  // [14] rejected specimen — mislabeled.
+  {
+    patient: 14,
+    client: 2,
+    site: 1,
+    priority: "routine",
+    dayAgo: 0,
+    hour: 8,
+    stage: "rejected",
+    tests: ["HGB"],
     integrity: "mislabeled",
-    exception: "recollection-requested",
     rejectReason: "Label discrepancy identified on receipt.",
   },
+  // [15] rejected specimen — container leaking.
   {
-    patient: 21,
+    patient: 15,
     client: 3,
     site: 1,
     priority: "routine",
     dayAgo: 0,
     hour: 8,
     stage: "rejected",
-    tests: ["K", "NA"],
+    tests: ["K"],
     integrity: "leaking",
-    exception: "recollection-requested",
     rejectReason: "Container leaking on arrival.",
   },
+  // [16] cancelled order (duplicate withdrawn).
   {
-    patient: 0,
+    patient: 16,
     client: 4,
     site: 0,
     priority: "routine",
@@ -430,57 +402,137 @@ const A: readonly Archetype[] = [
     tests: ["TSH", "CRP"],
     cancelReason: "Duplicate order withdrawn.",
   },
+
+  // ---- Yesterday (day 1): completed population for the comparison -----------
+  // [17] released — CBC + BMP across two departments.
+  {
+    patient: 17,
+    client: 5,
+    site: 2,
+    priority: "routine",
+    dayAgo: 1,
+    hour: 8,
+    stage: "released",
+    tests: ["HGB", "WBC", "PLT", "HCT", "GLU", "CREA", "K", "NA"],
+  },
+  // [18] released — chemistry + hematology (a turnaround miss on this batch).
+  {
+    patient: 18,
+    client: 0,
+    site: 0,
+    priority: "routine",
+    dayAgo: 1,
+    hour: 8,
+    stage: "released",
+    tests: ["GLU", "CREA", "K", "HGB", "WBC"],
+  },
+  // [19] released — urgent thyroid/inflammation + chemistry.
+  {
+    patient: 19,
+    client: 1,
+    site: 1,
+    priority: "urgent",
+    dayAgo: 1,
+    hour: 9,
+    stage: "released",
+    tests: ["TSH", "CRP", "GLU", "K"],
+  },
+  // [20] verified (not yet released) — a stored critical-high potassium.
+  {
+    patient: 20,
+    client: 2,
+    site: 0,
+    priority: "routine",
+    dayAgo: 1,
+    hour: 7,
+    stage: "verified",
+    tests: ["GLU", "K", "HGB"],
+    interp: { K: "critical-high" },
+  },
+  // [21] amended after release — a corrected high glucose.
+  {
+    patient: 21,
+    client: 3,
+    site: 2,
+    priority: "routine",
+    dayAgo: 1,
+    hour: 8,
+    stage: "amended",
+    tests: ["GLU"],
+    interp: { GLU: "abnormal-high" },
+    tatLate: true,
+  },
+  // [22] released — molecular + micro; an indeterminate culture.
+  {
+    patient: 0,
+    client: 4,
+    site: 1,
+    priority: "routine",
+    dayAgo: 1,
+    hour: 9,
+    stage: "released",
+    tests: ["FLU", "COV", "UCX"],
+    interp: { UCX: "indeterminate" },
+  },
+
+  // ---- Older completed work spread across the 14-day window ---------------
+  // [23] day 2 — hematology (a low hemoglobin; this batch missed target).
   {
     patient: 1,
     client: 5,
-    site: 1,
+    site: 0,
     priority: "routine",
-    dayAgo: 8,
+    dayAgo: 2,
     hour: 8,
     stage: "released",
-    tests: ["HGB", "WBC", "GLU", "CREA"],
+    tests: ["HGB", "WBC", "PLT"],
+    interp: { HGB: "abnormal-low" },
+    tatLate: true,
   },
+  // [24] day 4 — basic metabolic panel.
   {
     patient: 2,
     client: 0,
     site: 0,
-    priority: "stat",
-    dayAgo: 0,
-    hour: 7,
-    stage: "processing",
-    tests: ["GLU", "K", "NA"],
-    exception: "delayed",
+    priority: "routine",
+    dayAgo: 4,
+    hour: 8,
+    stage: "released",
+    tests: ["GLU", "CREA", "K", "NA"],
   },
+  // [25] day 6 — surgical pathology report (textual, N/A interpretation).
   {
     patient: 3,
     client: 1,
-    site: 2,
+    site: 1,
     priority: "routine",
-    dayAgo: 10,
-    hour: 8,
+    dayAgo: 6,
+    hour: 9,
     stage: "released",
-    tests: ["GLU", "CREA", "K", "NA", "HGB", "WBC"],
-    interp: { NA: "critical-low" },
+    tests: ["SPT"],
   },
+  // [26] day 8 — chemistry + hematology; a stored critical-low sodium.
   {
     patient: 4,
     client: 2,
     site: 0,
     priority: "routine",
-    dayAgo: 12,
-    hour: 9,
+    dayAgo: 8,
+    hour: 8,
     stage: "released",
-    tests: ["TSH", "CRP", "GLU", "K"],
+    tests: ["GLU", "CREA", "K", "NA", "HGB", "WBC"],
+    interp: { NA: "critical-low" },
   },
+  // [27] day 11 — immunology panel.
   {
     patient: 5,
     client: 3,
     site: 1,
     priority: "routine",
-    dayAgo: 14,
+    dayAgo: 11,
     hour: 8,
     stage: "released",
-    tests: ["HGB", "WBC", "UCX"],
+    tests: ["TSH", "CRP"],
   },
 ] as const;
 
@@ -651,13 +703,16 @@ const STAGES: Record<Stage, StageConfig> = {
     m: {},
   },
   rejected: {
+    // A specimen rejected at receipt never reaches the bench, so it carries no
+    // work item (and therefore no blocked work). Its rejection is surfaced by
+    // the specimen status + integrity, not by an active work item.
     order: "in-progress",
     specimen: "rejected",
-    work: "blocked",
+    work: null,
     result: null,
     report: null,
     aliquot: false,
-    m: { collected: true, received: true, queued: true },
+    m: { collected: true, received: true },
   },
   blocked: {
     order: "in-progress",
@@ -678,6 +733,33 @@ const STAGES: Record<Stage, StageConfig> = {
 
 function pad(n: number, width: number): string {
   return String(n).padStart(width, "0");
+}
+
+/**
+ * Deterministic bench-completion minute (offset from the archetype hour) for a
+ * completed work item, expressed relative to that test's stored turnaround
+ * target so most completed work lands at or before target. This is authored
+ * fictional timing — no clinical calculation and no wall clock.
+ *
+ * Work is queued at minute 65 and the target is `65 + turnaround`. A compliant
+ * item finishes at `65 + turnaround × factor` (factor < 1, tighter for higher
+ * priority), capped so long-turnaround tests still complete the same day; a
+ * `late` item finishes past target (`factor > 1`). The result is always > the
+ * fixed start minute (95), preserving queued ≤ started ≤ completed.
+ */
+const SAME_DAY_CAP = 300;
+function completionMinute(
+  turnaround: number,
+  priority: OrderPriority,
+  late: boolean,
+): number {
+  if (late) {
+    const factor = priority === "stat" ? 1.15 : 1.25;
+    return 65 + Math.round(turnaround * factor);
+  }
+  const factor =
+    priority === "stat" ? 0.75 : priority === "urgent" ? 0.82 : 0.9;
+  return 65 + Math.min(Math.round(turnaround * factor), SAME_DAY_CAP);
 }
 
 function resultValue(code: string, interp: ResultInterpretation): ResultValue {
@@ -801,7 +883,17 @@ A.forEach((arc) => {
             hour,
             65 + def.turnaroundTargetMinutes,
           ),
-          completedAt: cfg.m.workCompleted ? t(160) : undefined,
+          completedAt: cfg.m.workCompleted
+            ? at(
+                dayAgo,
+                hour,
+                completionMinute(
+                  def.turnaroundTargetMinutes,
+                  arc.priority,
+                  arc.tatLate ?? false,
+                ),
+              )
+            : undefined,
           operationalException: arc.exception,
           holdReason:
             cfg.work === "blocked" ? "Held pending resolution." : undefined,
