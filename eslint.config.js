@@ -49,6 +49,7 @@ export default tseslint.config(
     files: [
       "src/components/status/**/*.{ts,tsx}",
       "src/components/display/**/*.{ts,tsx}",
+      "src/components/data/**/*.{ts,tsx}",
       "src/preview/**/*.{ts,tsx}",
     ],
     rules: {
@@ -78,8 +79,17 @@ export default tseslint.config(
               message: "Presentation code must not import Zod schema modules.",
             },
             {
-              group: ["**/data/**"],
-              message: "Display primitives must not import the data layer.",
+              // The repository/fixtures data layer (src/data/*) — distinct from
+              // the src/components/data component layer. The transitive
+              // boundary test (src/components/boundary.test.ts) additionally
+              // enforces this via resolved absolute paths.
+              group: [
+                "**/repositories/**",
+                "**/fixtures/**",
+                "**/*Repository*",
+              ],
+              message:
+                "Presentation code must not import repositories or fixtures.",
             },
           ],
         },

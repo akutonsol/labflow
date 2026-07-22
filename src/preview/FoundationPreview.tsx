@@ -13,6 +13,7 @@ import {
   LaboratoryValue,
   DateTimeText,
 } from "../components/display/index.js";
+import { DataDisplayPreview } from "./DataDisplayPreview.js";
 import {
   ORDER_STATUS_VALUES,
   SPECIMEN_STATUS_VALUES,
@@ -73,7 +74,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex min-w-0 flex-col gap-4">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
         {title}
       </h2>
@@ -306,6 +307,10 @@ export function FoundationPreview() {
             <DateTimeText value={DEMO_ISO} mode="datetime" />
           </span>
         </div>
+      </Section>
+
+      <Section title="Data display">
+        <DataDisplayPreview />
       </Section>
 
       <footer className="border-t border-divider pt-6 text-sm text-fg-subtle">

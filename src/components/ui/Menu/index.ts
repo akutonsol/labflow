@@ -1,2 +1,6 @@
-export { Menu, MenuItem } from "./Menu.js";
-export type { MenuProps, MenuItemProps } from "./Menu.js";
+export { Menu, MenuItem, MenuCheckboxItem } from "./Menu.js";
+export type {
+  MenuProps,
+  MenuItemProps,
+  MenuCheckboxItemProps,
+} from "./Menu.js";

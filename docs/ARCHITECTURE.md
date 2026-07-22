@@ -275,8 +275,41 @@ bundle**, while runtime validation stays mandatory at data boundaries:
 **and** rely on the co-located Zod enum (built from that array) — the schema, union
 type, and metadata update together. Never move Zod into UI code.
 
+## Data-display foundation (Phase 1D)
+
+Generic, domain-agnostic, **client-side** table/filter/state primitives under
+`src/components/data/`, built on **TanStack Table** (`@tanstack/react-table`,
+MIT — headless state + row models; LabFlow provides the accessible presentation):
+
+```
+components/data/
+  DataTable/     DataTable · DataTableHeader · DataTablePagination ·
+                 DataTableColumnVisibility · types.ts (ColumnDef re-exports)
+  FilterBar/ · SearchField/ · SelectFilter/ · ActiveFilterSummary/
+  states/        EmptyState · ErrorState · LoadingState · TableSkeleton
+  index.ts       barrel
+```
+
+- **Generic & isolated.** These components know nothing about laboratory entities.
+  They do not fetch, filter (search/filter live in the caller), mutate their
+  input, or import repositories/fixtures/domain schemas. Enforced by ESLint and
+  the transitive `src/components/boundary.test.ts` (which distinguishes the
+  repository layer `src/data` from the component layer `src/components/data`).
+- **DataTable** owns sort / pagination / column-visibility view state via TanStack
+  and renders semantic `<table>` markup with `flexRender`. Module screens supply
+  their own `ColumnDef<TData>[]` (which may compose the status/display primitives
+  in cells).
+- **Row navigation** is via explicit links/buttons in cells — the generic
+  DataTable does not make rows clickable or own routing.
+- **TanStack loads only with `/foundation`** in this phase (no operational route
+  uses DataTable yet), so it stays out of the main shell chunk; `/foundation`
+  remains code-split. Zod remains absent from all browser chunks.
+- **Client-side only:** pagination/sorting operate over the in-memory `data`
+  array. A buyer can later swap to controlled/server state without changing the
+  visual components (documented in CUSTOMIZATION.md).
+
 ## Out of scope (by design, for this phase)
 
-Data tables, charts, and laboratory workflow screens are intentionally not
-implemented. Operational routes render intentional placeholders; the
-`preview/` screen (now at `/foundation`) validates the design foundation.
+Charts and laboratory workflow screens are intentionally not implemented.
+Operational routes render intentional placeholders; the `preview/` screen (now at
+`/foundation`) validates the design foundation and the data primitives.

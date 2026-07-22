@@ -1,8 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Bell } from "lucide-react";
-import { Menu, MenuItem } from "./Menu.js";
+import { Menu, MenuItem, MenuCheckboxItem } from "./Menu.js";
 import { IconButton } from "../IconButton/IconButton.js";
 
 function Fixture() {
@@ -50,5 +50,34 @@ describe("Menu", () => {
     await user.click(screen.getByRole("button", { name: "Notifications" }));
     await user.click(screen.getByRole("menuitem", { name: "Mark all read" }));
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+});
+
+describe("MenuCheckboxItem", () => {
+  it("exposes checkbox semantics and toggles without closing the menu", async () => {
+    const user = userEvent.setup();
+    const onCheckedChange = vi.fn();
+    function Fixture2() {
+      return (
+        <Menu
+          label="Columns"
+          trigger={<IconButton icon={Bell} label="Columns" />}
+        >
+          {() => (
+            <MenuCheckboxItem checked={true} onCheckedChange={onCheckedChange}>
+              Department
+            </MenuCheckboxItem>
+          )}
+        </Menu>
+      );
+    }
+    render(<Fixture2 />);
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+    const item = screen.getByRole("menuitemcheckbox", { name: "Department" });
+    expect(item).toHaveAttribute("aria-checked", "true");
+    await user.click(item);
+    expect(onCheckedChange).toHaveBeenCalledWith(false);
+    // Menu stays open after toggling a checkbox item.
+    expect(screen.getByRole("menu", { name: "Columns" })).toBeInTheDocument();
   });
 });

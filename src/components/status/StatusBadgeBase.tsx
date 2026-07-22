@@ -44,7 +44,9 @@ export function StatusBadgeBase({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-pill font-medium whitespace-nowrap",
+        // `relative` keeps the sr-only description positioned within the badge
+        // (it is position:absolute) so it can't escape a scrolled table region.
+        "relative inline-flex items-center rounded-pill font-medium whitespace-nowrap",
         BADGE_SIZE[size],
         presentation.badge,
         className,

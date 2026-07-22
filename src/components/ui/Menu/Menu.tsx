@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Check } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
 
 export interface MenuProps {
@@ -133,3 +134,44 @@ export const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
   ),
 );
 MenuItem.displayName = "MenuItem";
+
+export interface MenuCheckboxItemProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  "onChange"
+> {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+/**
+ * A checkable menu item (`role="menuitemcheckbox"`). Toggling does NOT close the
+ * menu, so several options can be changed in one open. The check mark is a
+ * non-color cue; the state is exposed via `aria-checked`.
+ */
+export const MenuCheckboxItem = React.forwardRef<
+  HTMLButtonElement,
+  MenuCheckboxItemProps
+>(({ checked, onCheckedChange, className, children, type, ...props }, ref) => (
+  <button
+    ref={ref}
+    role="menuitemcheckbox"
+    aria-checked={checked}
+    type={type ?? "button"}
+    onClick={() => onCheckedChange(!checked)}
+    className={cn(
+      "flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-fg",
+      "transition-colors duration-fast ease-standard motion-reduce:transition-none",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      "disabled:opacity-50 disabled:pointer-events-none hover:bg-hover",
+      className,
+    )}
+    {...props}
+  >
+    <Check
+      className={cn("size-4 shrink-0", checked ? "opacity-100" : "opacity-0")}
+      aria-hidden="true"
+    />
+    <span className="flex-1">{children}</span>
+  </button>
+));
+MenuCheckboxItem.displayName = "MenuCheckboxItem";

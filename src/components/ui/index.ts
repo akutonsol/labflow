@@ -11,8 +11,12 @@ export { IconButton } from "./IconButton/index.js";
 export type { IconButtonProps } from "./IconButton/index.js";
 export { Avatar, initialsFrom } from "./Avatar/index.js";
 export type { AvatarProps } from "./Avatar/index.js";
-export { Menu, MenuItem } from "./Menu/index.js";
-export type { MenuProps, MenuItemProps } from "./Menu/index.js";
+export { Menu, MenuItem, MenuCheckboxItem } from "./Menu/index.js";
+export type {
+  MenuProps,
+  MenuItemProps,
+  MenuCheckboxItemProps,
+} from "./Menu/index.js";
 export { Separator } from "./Separator/index.js";
 export type { SeparatorProps } from "./Separator/index.js";
 export { VisuallyHidden } from "./VisuallyHidden/index.js";

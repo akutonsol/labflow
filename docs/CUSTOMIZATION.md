@@ -132,6 +132,90 @@ so a badge never drags runtime validation into the browser bundle.
    `npm run theme:generate` → keep WCAG AA). The badge and its test pick up the
    new value automatically.
 
+## Data tables & filters
+
+LabFlow's list screens are built from generic primitives in
+`src/components/data/`, powered by **TanStack Table** (headless state; LabFlow
+supplies the accessible presentation). They are domain-agnostic and client-side.
+
+### Creating a module's columns
+
+Define a standard TanStack `ColumnDef<TData>[]` in your module (not in the generic
+folder). Cells may compose the status/display primitives:
+
+```tsx
+import { type ColumnDef } from "../../components/data";
+import { WorkflowStatusBadge } from "../../components/status";
+
+const columns: ColumnDef<Order>[] = [
+  { accessorKey: "orderNumber", header: "Order", enableHiding: false },
+  {
+    accessorKey: "status",
+    header: "Status",
+    enableSorting: false,
+    cell: ({ getValue }) => (
+      <WorkflowStatusBadge workflow="order" status={getValue<OrderStatus>()} />
+    ),
+  },
+  {
+    accessorKey: "tests",
+    header: "Tests",
+    meta: { align: "right", visibilityLabel: "Tests" },
+  },
+];
+```
+
+`meta` supports `visibilityLabel`, `align`, and `minWidth`. **Sorting** is on by
+default per column; set `enableSorting: false` to disable it. **Column visibility**
+is offered for hideable columns; set `enableHiding: false` to pin a column.
+
+### DataTable
+
+```tsx
+<DataTable
+  data={filteredRows}                 // caller filters; DataTable never fetches
+  columns={columns}
+  getRowId={(row) => row.id}          // explicit stable ids (no implicit index)
+  caption="Orders"                    // accessible name (or `ariaLabel`)
+  enableColumnVisibility
+  initialSorting={[{ id: "orderNumber", desc: false }]}
+  initialPageSize={25}
+  pageSizeOptions={[10, 25, 50]}
+  toolbar={<FilterBar … />}
+  loading={isLoading}
+  error={hasError ? <ErrorState onRetry={reload} /> : undefined}
+  isFiltered={hasActiveFilters}
+  emptyState={<EmptyState title="No records yet" />}
+  filteredEmptyState={<EmptyState title="No results match these filters" />}
+/>
+```
+
+- **Empty vs. filtered-empty are distinct:** pass both `emptyState`
+  ("No records yet") and `filteredEmptyState` ("No results match these filters")
+  plus `isFiltered` — DataTable picks the right one and keeps headers for context.
+- **Loading** shows a deterministic `TableSkeleton` (aria-hidden) plus an
+  accessible `role="status"` message; **error** shows a restrained `ErrorState`
+  (retry only appears when you pass `onRetry`). Neither produces invalid markup.
+- **Search/filter live in the caller.** Compose `SearchField`, `SelectFilter`,
+  and `ActiveFilterSummary` inside a `FilterBar`, compute the filtered array, and
+  pass it to `data`. The primitives never own filtering logic or entities.
+- **Row navigation:** put explicit links/buttons in cells — DataTable does not
+  make whole rows clickable or own routing.
+
+### Client-side limitation & server data later
+
+Pagination and sorting operate over the in-memory `data` array — there is **no**
+server-side behavior. To move to a real API later, fetch a page/sort server-side
+and feed the returned rows to `data`; controlled sorting/pagination state can be
+added on top of TanStack without changing the visual components.
+
+### Import boundary
+
+Generic data components (like status/display) may import lightweight domain
+definitions and UI/display components, but **not** Zod, the `domain/index` schema
+barrel, schema modules, the repository/fixtures layer (`src/data`), or feature
+pages — enforced by ESLint and `src/components/boundary.test.ts`.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:
