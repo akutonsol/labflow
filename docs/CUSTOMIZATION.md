@@ -994,6 +994,83 @@ released, amended, acknowledged, or persisted; the dataset stays byte-identical.
 > `workbench/model/demoAdapter.ts` and wire the completion boundary; leave the model,
 > draft cloning, validator, and form untouched.
 
+## Critical Results workspace (`/results/critical`)
+
+A specialized **read-only** master-detail view of the fictional results with a stored
+critical interpretation, plus a **presentation-only** acknowledgment demonstration. It
+monitors, notifies, acknowledges, records, and persists nothing.
+
+| Concern                        | File                                                               |
+| ------------------------------ | ------------------------------------------------------------------ |
+| Model + membership             | `src/features/results/critical/model/buildCriticalResultsModel.ts` |
+| Filters + URL selection        | `src/features/results/critical/model/filters.ts`                   |
+| Acknowledgment draft/validator | `src/features/results/critical/model/acknowledgment.ts`            |
+| Demo adapter                   | `src/features/results/critical/model/demoAdapter.ts`               |
+| Page + master-detail           | `src/features/results/critical/components/CriticalResultsPage.tsx` |
+| Detail + staged ack demo       | `src/features/results/critical/components/CriticalResultPanel.tsx` |
+| Route ordering                 | `src/app/router/AppRoutes.tsx`                                     |
+
+- **Critical membership rule.** A result is included **iff its stored `interpretation`
+  is `critical-low`/`critical-high`** — decided in `buildCriticalResultsModel` by a
+  `Set.has` on the stored flag. It is never inferred from the value, reference range,
+  test, status, or priority. To change what counts as critical, change the stored data
+  or a governed classification service — not this view.
+- **Master-detail URL selection.** Selection is `?result=RES-DEMO-…`, validated against
+  the full (unfiltered) row set (`parseSelectedCriticalResult`): a valid id restores, an
+  invalid one clears to the empty prompt, and selection survives filter changes. Queue
+  items are real `<button>`s with `aria-current` + a visible "Selected" marker (never
+  color alone). No patient/value text is ever placed in the URL.
+- **Restrained filters (no search).** `interpretation` / `department` / `status` only.
+  **Search is intentionally omitted** — with two records it adds no usability and every
+  identifier is visible in the queue. Clear-all preserves the selection and unrelated
+  params. Add a filter by extending `CriticalResultsFilters`, `applyCriticalFilters`,
+  `parseCriticalFilters`, `serializeCriticalFilters`, and the `FILTER_PARAM_KEYS` in the
+  page.
+- **Stored-vs-derived boundary.** The interpretation badge, value, status, and timestamps
+  are copied from storage; the detail states explicitly that the critical flag is stored,
+  not calculated. The reference range follows the same withholding rule as the Registry
+  (stored + demographically neutral, else the withheld message) and is **never** used to
+  decide criticality.
+- **Why acknowledgment state is "not represented".** The dataset stores no
+  acknowledgment/notification/contact/communication field (`acknowledgmentRepresented`
+  is a literal `false`). The UI therefore says "Acknowledgment status is not represented
+  in the fictional demonstration dataset" — never "Unacknowledged"/"Pending"/"Escalated"
+  or a timer, because absence of data is not proof of a negative clinical event.
+- **Local acknowledgment demonstration.** A `useState` stage machine (form → review →
+  completion) with a pure `validateAcknowledgmentDraft`. It collects only an optional
+  bounded note + a required presentation-scope confirmation. **Prohibited invented
+  fields** — recipient, phone/email, contact method, read-back, provider response,
+  patient notification, escalation reason, clinical action, actor signature — are never
+  requested, because they would imply data/capabilities that do not exist. Completion
+  records, notifies, and persists nothing.
+- **Validation/focus.** Same pattern as the workbench/accessioning: a failed "Review
+  acknowledgment demonstration" reveals a focusable `FormErrorSummary` and moves focus to
+  the first invalid field; the completion heading is focused (announced) on completion.
+- **No side effects.** A behavioral test drives the full demonstration and asserts the
+  dataset is byte-identical and `fetch`/`localStorage.setItem`/`sessionStorage.setItem`/
+  the `Notification` constructor/`Notification.requestPermission`/`navigator.sendBeacon`
+  are never called (reversible spies).
+- **Replace the demo data with an API.** Reimplement `criticalResultsSource()` in
+  `critical/model/demoAdapter.ts` from a governed critical-results endpoint (+ related
+  collections and applicable ranges); keep calling `buildCriticalResultsModel`. Any real
+  acknowledgment/notification is a **separate governed service** wired at the completion
+  boundary — never in this adapter or these components.
+- **Future report route ordering.** When `/results/reports/:orderId` (Phase 6D) and any
+  dynamic `/results/:param` are added, the static children (`/results/critical`,
+  `/results/reports/:orderId`) MUST be registered before the dynamic route.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow Critical Results workspace
+> to governed critical-result and acknowledgment APIs. Preserve stored-interpretation
+> membership, privacy-conscious projection, accessible URL-driven selection, explicit
+> missing acknowledgment-state handling, reference-range withholding, and clear
+> loading/error states. Replace only the demo adapters and final acknowledgment boundary.
+> Do not infer criticality, invent recipients or communication events, send notifications,
+> record acknowledgments, create audit events, or add escalation/SLA logic unless each
+> capability is separately specified, clinically governed, authorized, secured, tested,
+> monitored, and documented."_ → reimplement `criticalResultsSource()` in
+> `critical/model/demoAdapter.ts` and wire a governed acknowledgment service at the
+> completion boundary; leave membership, filters, selection, and projection untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

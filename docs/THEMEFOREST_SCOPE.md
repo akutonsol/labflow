@@ -15,25 +15,26 @@ clinical-validation, or production-readiness claims**.
 
 ## INCLUDED (shipped frontend)
 
-| Item                                                                     | Notes            |
-| ------------------------------------------------------------------------ | ---------------- |
-| Design system (tokens, light/dark, Tailwind 4)                           | Built (Phase 0C) |
-| Responsive app shell (sidebar, drawer, header, breadcrumbs)              | Built (Phase 0D) |
-| ~34 required screens across 11 modules                                   | Phases 2–11      |
-| Operations dashboard, orders list & details (functional read-only)       | Phases 2–3       |
-| Test catalog browser (functional read-only: search/filter/detail)        | Built (Phase 3D) |
-| Specimen list (functional read-only: search/filter/sort/paginate)        | Built (Phase 4A) |
-| Specimen detail (functional read-only: tabs + derived activity)          | Built (Phase 4C) |
-| Unified work queue (functional read-only: search/filter/sort/paginate)   | Built (Phase 5A) |
-| Department work queue (functional read-only: scoped queue + context)     | Built (Phase 5B) |
-| Work-item detail (functional read-only: tabs + relationships + activity) | Built (Phase 5C) |
-| Results registry (functional read-only: values, interpretation, filters) | Built (Phase 6A) |
-| Result entry workbench (interactive presentation-only draft demo)        | Built (Phase 6B) |
-| Reusable UI patterns (tables, charts, badges, forms, dialogs, …)         | Phase 1          |
-| Coherent fictional dataset (fixtures + repositories)                     | Phase 1          |
-| Dashboards & analytics computed from fixtures                            | Phases 2, 10     |
-| Accessibility (landmarks, focus, keyboard, non-color status)             | Throughout       |
-| Documentation (install, customize, architecture, this blueprint)         | Throughout       |
+| Item                                                                         | Notes            |
+| ---------------------------------------------------------------------------- | ---------------- |
+| Design system (tokens, light/dark, Tailwind 4)                               | Built (Phase 0C) |
+| Responsive app shell (sidebar, drawer, header, breadcrumbs)                  | Built (Phase 0D) |
+| ~34 required screens across 11 modules                                       | Phases 2–11      |
+| Operations dashboard, orders list & details (functional read-only)           | Phases 2–3       |
+| Test catalog browser (functional read-only: search/filter/detail)            | Built (Phase 3D) |
+| Specimen list (functional read-only: search/filter/sort/paginate)            | Built (Phase 4A) |
+| Specimen detail (functional read-only: tabs + derived activity)              | Built (Phase 4C) |
+| Unified work queue (functional read-only: search/filter/sort/paginate)       | Built (Phase 5A) |
+| Department work queue (functional read-only: scoped queue + context)         | Built (Phase 5B) |
+| Work-item detail (functional read-only: tabs + relationships + activity)     | Built (Phase 5C) |
+| Results registry (functional read-only: values, interpretation, filters)     | Built (Phase 6A) |
+| Result entry workbench (interactive presentation-only draft demo)            | Built (Phase 6B) |
+| Critical results workspace (read-only master-detail + presentation-only ack) | Built (Phase 6C) |
+| Reusable UI patterns (tables, charts, badges, forms, dialogs, …)             | Phase 1          |
+| Coherent fictional dataset (fixtures + repositories)                         | Phase 1          |
+| Dashboards & analytics computed from fixtures                                | Phases 2, 10     |
+| Accessibility (landmarks, focus, keyboard, non-color status)                 | Throughout       |
+| Documentation (install, customize, architecture, this blueprint)             | Throughout       |
 
 ## NOT INCLUDED (buyer must provide)
 
@@ -54,19 +55,20 @@ clinical-validation, or production-readiness claims**.
 These render, animate, and read realistically, but take **no** real action and
 are labeled honestly in the UI:
 
-| Item                                                            | Behavior in template                                                                                                                                                                                                                                                                                            |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Create order (`/orders/new`, Phase 3C)                          | interactive 4-step form (RHF+Zod); completing it saves **nothing** — no dataset mutation, Orders-list entry, storage, or network. Does not even edit local demo state. Labeled "no order will be saved."                                                                                                        |
-| Accessioning workspace (`/specimens/accessioning`, Phase 4B)    | interactive master-detail queue + local form; completing it saves **nothing** — no dataset mutation, status transition, accession-number generation, aliquot/work-item creation, storage, network, barcode scan, or label print. Labeled prominently.                                                           |
-| Result entry workbench (`/results/items/:workItemId`, Phase 6B) | interactive draft → review → completion for one work item; completing it saves **nothing** — no result created/edited, no id generated, no status/verification/release/amendment/acknowledgement, no storage, network, or notification. The stored fictional result baseline is read-only. Labeled prominently. |
-| Result verification / release controls                          | UI only; no clinical release occurs                                                                                                                                                                                                                                                                             |
-| Critical-result acknowledgement                                 | UI only; no alerting occurs                                                                                                                                                                                                                                                                                     |
-| User / role management                                          | edits local demo state only; no real accounts                                                                                                                                                                                                                                                                   |
-| Equipment maintenance actions                                   | UI only; no scheduling/servicing                                                                                                                                                                                                                                                                                |
-| Inventory adjustments                                           | edits local demo state only                                                                                                                                                                                                                                                                                     |
-| Sign-in & password recovery                                     | navigates; **no authentication**                                                                                                                                                                                                                                                                                |
-| Report generation                                               | renders a print-style preview only                                                                                                                                                                                                                                                                              |
-| Search & notifications (header)                                 | search is "planned"; notifications show empty state                                                                                                                                                                                                                                                             |
+| Item                                                            | Behavior in template                                                                                                                                                                                                                                                                                                                                         |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Create order (`/orders/new`, Phase 3C)                          | interactive 4-step form (RHF+Zod); completing it saves **nothing** — no dataset mutation, Orders-list entry, storage, or network. Does not even edit local demo state. Labeled "no order will be saved."                                                                                                                                                     |
+| Accessioning workspace (`/specimens/accessioning`, Phase 4B)    | interactive master-detail queue + local form; completing it saves **nothing** — no dataset mutation, status transition, accession-number generation, aliquot/work-item creation, storage, network, barcode scan, or label print. Labeled prominently.                                                                                                        |
+| Result entry workbench (`/results/items/:workItemId`, Phase 6B) | interactive draft → review → completion for one work item; completing it saves **nothing** — no result created/edited, no id generated, no status/verification/release/amendment/acknowledgement, no storage, network, or notification. The stored fictional result baseline is read-only. Labeled prominently.                                              |
+| Critical results acknowledgment (`/results/critical`, Phase 6C) | interactive note + confirm → review → completion for a selected critical record; completing it **acknowledges, records, notifies, escalates, and persists nothing** — no acknowledgment/audit event, no recipient/communication, no status change, no storage/network/notification. Acknowledgment state is shown as "not represented". Labeled prominently. |
+| Result verification / release controls                          | UI only; no clinical release occurs                                                                                                                                                                                                                                                                                                                          |
+| Critical-result acknowledgement                                 | UI only; no alerting occurs                                                                                                                                                                                                                                                                                                                                  |
+| User / role management                                          | edits local demo state only; no real accounts                                                                                                                                                                                                                                                                                                                |
+| Equipment maintenance actions                                   | UI only; no scheduling/servicing                                                                                                                                                                                                                                                                                                                             |
+| Inventory adjustments                                           | edits local demo state only                                                                                                                                                                                                                                                                                                                                  |
+| Sign-in & password recovery                                     | navigates; **no authentication**                                                                                                                                                                                                                                                                                                                             |
+| Report generation                                               | renders a print-style preview only                                                                                                                                                                                                                                                                                                                           |
+| Search & notifications (header)                                 | search is "planned"; notifications show empty state                                                                                                                                                                                                                                                                                                          |
 
 ## Honesty rules for the product page & docs
 

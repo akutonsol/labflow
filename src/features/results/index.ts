@@ -12,3 +12,7 @@ export {
   ResultWorkbenchPage,
   type ResultWorkbenchPageProps,
 } from "./workbench/components/ResultWorkbenchPage.js";
+export {
+  CriticalResultsPage,
+  type CriticalResultsPageProps,
+} from "./critical/components/CriticalResultsPage.js";

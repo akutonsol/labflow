@@ -175,6 +175,19 @@ const ResultWorkbenchPage = lazy(() =>
   ),
 );
 
+/**
+ * The Critical Results workspace is a read-only master-detail view (with a
+ * presentation-only acknowledgment demonstration) at the static `/results/critical`.
+ * It is **code-split**; it reuses the shared `data` + `forms` chunks and carries no
+ * Recharts, no RHF, and no Zod. As a static Results child it MUST be registered
+ * before the dynamic `/results/items/:workItemId` and any future `/results/:param`.
+ */
+const CriticalResultsPage = lazy(() =>
+  import("../../features/results/critical/components/CriticalResultsPage.js").then(
+    (m) => ({ default: m.CriticalResultsPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -316,10 +329,25 @@ export function AppRoutes() {
             </Suspense>
           }
         />
+        {/* Critical Results workspace — a STATIC Results child. It is registered
+            BEFORE the dynamic `results/items/:workItemId` (and any future
+            `/results/:param`) so `critical` is never captured dynamically. */}
+        <Route
+          path="results/critical"
+          element={
+            <Suspense
+              fallback={
+                <ShellRouteFallback label="Loading critical results…" />
+              }
+            >
+              <CriticalResultsPage />
+            </Suspense>
+          }
+        />
         {/* Result Entry Workbench — the work-item-centered 3-segment route. It is
             registered BEFORE any future dynamic `/results/:param`; the static
-            `/results/critical` and `/results/reports/:orderId` (when added) must
-            also precede such a route so `items` is never captured dynamically. */}
+            `/results/critical` (above) and `/results/reports/:orderId` (when added)
+            must also precede such a route so `items` is never captured dynamically. */}
         <Route
           path="results/items/:workItemId"
           element={

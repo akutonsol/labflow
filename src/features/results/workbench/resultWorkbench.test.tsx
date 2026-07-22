@@ -56,25 +56,30 @@ describe("workbench — route & collision safety", () => {
   });
 
   it("does not capture /results/critical or /results/reports as a workbench", async () => {
-    for (const path of [
-      "/results/critical",
-      "/results/reports/ORD-DEMO-0001",
-    ]) {
-      const { unmount } = render(
-        <ThemeModeProvider>
-          <MemoryRouter initialEntries={[path]}>
-            <AppRoutes />
-          </MemoryRouter>
-        </ThemeModeProvider>,
-      );
-      expect(
-        await screen.findByRole("heading", {
-          level: 1,
-          name: "Page not found",
-        }),
-      ).toBeInTheDocument();
-      unmount();
-    }
+    // /results/critical is the Critical Results workspace (Phase 6C) — NOT the
+    // workbench. Its h1 is "Critical results", never a "CODE · Name" test title.
+    const crit = render(
+      <ThemeModeProvider>
+        <MemoryRouter initialEntries={["/results/critical"]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </ThemeModeProvider>,
+    );
+    expect(
+      await crit.findByRole("heading", { level: 1, name: "Critical results" }),
+    ).toBeInTheDocument();
+    crit.unmount();
+    // /results/reports/:orderId has no route yet → the not-found page.
+    render(
+      <ThemeModeProvider>
+        <MemoryRouter initialEntries={["/results/reports/ORD-DEMO-0001"]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </ThemeModeProvider>,
+    );
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Page not found" }),
+    ).toBeInTheDocument();
   });
 
   it("/results still renders the Registry", async () => {

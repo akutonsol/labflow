@@ -1,5 +1,6 @@
 import * as React from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { TriangleAlert } from "lucide-react";
 import { PageHeader } from "../../../../components/layout/index.js";
 import { Badge } from "../../../../components/ui/index.js";
 import { ErrorState } from "../../../../components/data/index.js";
@@ -98,6 +99,15 @@ function ResultsContent({ model }: { model: ResultsListModel }) {
           <Badge tone="brand" withDot>
             {model.meta.dataContextLabel}
           </Badge>
+        }
+        secondaryActions={
+          <Link
+            to="/results/critical"
+            className="inline-flex items-center gap-1.5 rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium text-fg hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <TriangleAlert className="size-4" aria-hidden="true" />
+            View critical results
+          </Link>
         }
       />
 

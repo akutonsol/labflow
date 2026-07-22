@@ -149,7 +149,11 @@ describe("mobile navigation drawer", () => {
     const dialog = screen.getByRole("dialog", { name: "Navigation" });
     await user.click(within(dialog).getByRole("link", { name: "Orders" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(h1()).toHaveTextContent("Orders");
+    // /orders is a lazy route; its <h1> resolves behind Suspense — await it so the
+    // assertion is order-independent under a shuffled suite.
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Orders" }),
+    ).toBeInTheDocument();
   });
 });
 

@@ -184,6 +184,13 @@ function WorkbenchFound({ model }: { model: ResultWorkbenchModel }) {
           >
             View work item
           </Link>
+          {model.existingResult &&
+          (model.existingResult.interpretation === "critical-low" ||
+            model.existingResult.interpretation === "critical-high") ? (
+            <Link to="/results/critical" className={BACK_LINK}>
+              View critical workspace
+            </Link>
+          ) : null}
         </div>
 
         <PageHeader

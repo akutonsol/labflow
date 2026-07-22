@@ -1170,23 +1170,94 @@ src/features/results/workbench/
   React Hook Form, no Zod, and no Recharts (verified against the built bundle).
   Enforced by ESLint (Zod-free UI) and a source-scan test.
 
+## Critical Results workspace (Phase 6C)
+
+A specialized **read-only** master-detail workspace at the static `/results/critical`
+for the fictional results whose **stored** interpretation is `critical-low` or
+`critical-high`, plus a **presentation-only** acknowledgment demonstration. It
+monitors, notifies, acknowledges, records, and persists **nothing** — the dataset is
+left byte-identical.
+
+```
+src/features/results/critical/
+  model/
+    types.ts               view model + acknowledgment-not-represented flag + source
+    buildCriticalResultsModel.ts  membership by stored interpretation only
+    filters.ts             interpretation/department/status + URL selection (no search)
+    acknowledgment.ts      local demo draft (note + confirm) + pure validator
+    demoAdapter.ts         the ONLY critical file that reaches DEMO_DATASET
+    index.ts
+  components/
+    CriticalResultsPage.tsx    header + notice + filters + master-detail + states
+    CriticalResultsQueue.tsx   selectable critical-result list (URL selection)
+    CriticalResultsFilters.tsx interpretation / department / status
+    CriticalResultPanel.tsx    detail (A–E) + staged acknowledgment demo
+    CriticalAcknowledgment{Form,Review,Completion}.tsx
+```
+
+- **Membership by stored interpretation ONLY.** A result is included iff its stored
+  `interpretation` is `critical-low`/`critical-high` — never derived from the value,
+  reference range, test, status, or priority. A test proves a non-critical record with
+  an extreme numeric value (250) is excluded, and that removing all reference ranges
+  does not change membership. There are exactly two such records in the dataset.
+- **Route order.** `/results/critical` is a **static** Results child registered
+  **before** the dynamic `results/items/:workItemId` (and any future `/results/:param`)
+  so `critical` is never captured dynamically. Tests assert `/results/critical` is the
+  workspace, `/results/items/:workItemId` stays the workbench, `/results` stays the
+  Registry, and `/results/reports/:orderId` (Phase 6D) is not captured.
+- **Acknowledgment is "not represented", not "unacknowledged".** The dataset stores no
+  acknowledgment/notification/contact/communication field, so `acknowledgmentRepresented`
+  is `false` and the UI states "Acknowledgment status is not represented in the fictional
+  demonstration dataset." It never shows "Unacknowledged", "Pending acknowledgment",
+  "Escalated", or a timer — absence of data is not proof of a negative clinical event.
+- **URL selection + restrained filters.** Master-detail selection is `?result=` (valid
+  → restores; invalid → clears to a prompt; resolved against the full model so it
+  survives filter changes). Filters are `interpretation` / `department` / `status`;
+  **search is intentionally omitted** (a two-record dataset gains nothing, and every
+  identifier is already visible). Clear-all preserves the selection and unrelated params.
+- **Detail = stored facts only.** Result value (via `LaboratoryValue`) + stored
+  interpretation badge (non-color glyph) + status + timestamps; test + neutral stored
+  reference range (else the withheld explanation) with an explicit "this critical flag
+  is stored, not calculated" note; related work-item/specimen/order links + fictional
+  patient + department/facility + equipment; attribution = fictional entered-by/
+  verified-by names + roles only (no "responsible clinician", no contacts).
+- **Presentation-only acknowledgment demo.** A local draft → review → completion flow
+  (Accessioning-style: a pure validator + `useState`, no RHF/Zod). The opening action is
+  "Review acknowledgment demonstration"; it collects only an optional bounded note + a
+  required presentation-scope confirmation — never a recipient, contact method,
+  read-back, response, escalation reason, or signature. Completion states plainly that
+  no acknowledgment was recorded, no status changed, no audit event created, and no
+  notification sent. No Acknowledge/Notify/Escalate/Resolve controls exist.
+- **No side effects — enforced behaviorally.** A test drives the full acknowledgment
+  demonstration and asserts `DEMO_DATASET` byte-identical, results 56, work items 62,
+  the selected record deeply equal (value/interpretation/status unchanged, still in the
+  queue), and that `fetch`, `localStorage.setItem`, `sessionStorage.setItem`, the
+  `Notification` constructor, `Notification.requestPermission`, and `navigator.sendBeacon`
+  are never invoked (reversible spies, per the Phase 6B.1 strategy).
+- **Entry points.** The Registry PageHeader has a "View critical results" nav action;
+  the Workbench adds a "View critical workspace" nav link only when the stored result
+  interpretation is critical. Neither adds a row-level acknowledgment action.
+- **Code-split; no RHF/Zod/Recharts.** `/results/critical` lazy-loads its own chunk
+  (~6.5 kB gzip), reuses the shared `data` + `forms` chunks, and carries no React Hook
+  Form, no Zod, and no Recharts (verified against the built bundle).
+
 ## Out of scope (by design, for this phase)
 
-The remaining Results screens (Critical-Results Queue, Released-Report Preview), the
-other workflow modules (QC, inventory, equipment, analytics), and any real
-persistence are not implemented — those routes still render the metadata-driven
-placeholder. `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`,
-`/orders/test-catalog`, `/specimens`, `/specimens/accessioning`,
-`/specimens/:specimenId`, `/work-queues`, `/work-queues/:departmentId`,
-`/work-queues/items/:workItemId`, `/results`, and `/results/items/:workItemId` are
-the live feature routes; the `preview/` screen (`/foundation`) validates the design
-foundation and the data/chart primitives. Create Order, the Accessioning workspace,
-and the Result Entry Workbench are interactive presentations only (they create,
-persist, and transmit nothing); the Test Catalog, Specimen list, Specimen detail,
-unified Work queue, Department work queue, Work-item detail, and Results Registry are
-read-only browsers (they mutate, configure, and persist nothing). The Work Queues
-module is complete (5A unified · 5B department · 5C work-item detail). Real result
-actions (verification, release, amendment, critical acknowledgement, report
-generation/delivery) belong behind separate, clinically-governed, authorized,
-secured services and their own action surfaces — never wired into these screens; the
-workbench is a **presentation of entry UI only** and completes with no write.
+The remaining Results screen (Released-Report Preview, `/results/reports/:orderId`), the
+other workflow modules (QC, inventory, equipment, analytics), and any real persistence
+are not implemented — those routes still render the metadata-driven placeholder.
+`/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`, `/orders/test-catalog`,
+`/specimens`, `/specimens/accessioning`, `/specimens/:specimenId`, `/work-queues`,
+`/work-queues/:departmentId`, `/work-queues/items/:workItemId`, `/results`,
+`/results/items/:workItemId`, and `/results/critical` are the live feature routes; the
+`preview/` screen (`/foundation`) validates the design foundation and the data/chart
+primitives. Create Order, the Accessioning workspace, the Result Entry Workbench, and
+the Critical Results acknowledgment demo are interactive presentations only (they
+create, persist, and transmit nothing); the Test Catalog, Specimen list, Specimen
+detail, unified Work queue, Department work queue, Work-item detail, Results Registry,
+and Critical Results workspace are read-only browsers (they mutate, configure, and
+persist nothing). The Work Queues module is complete (5A · 5B · 5C). Real result and
+critical-value actions (verification, release, amendment, acknowledgement, notification,
+escalation, report generation/delivery) belong behind separate, clinically-governed,
+authorized, secured, **monitored** services and their own action surfaces — never wired
+into these screens.

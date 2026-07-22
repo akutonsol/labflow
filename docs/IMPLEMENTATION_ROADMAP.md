@@ -217,6 +217,24 @@ priority&kind`; search excludes the result payload), a stored-status summary (si
   Code-split (~6.2 kB gzip), reuses the shared `data` + `forms` chunks, no
   RHF/Zod/Recharts. Critical-Results Queue and Report Preview not yet built. See
   CUSTOMIZATION.md "Result Entry Workbench".
+- **6C — Critical Results workspace (done):** a specialized **read-only** master-detail
+  workspace at the static, lazy `/results/critical` for the fictional results with a
+  **stored** `critical-low`/`critical-high` interpretation (exactly two), plus a
+  presentation-only acknowledgment demonstration. **Membership is decided by the stored
+  interpretation only** — never from the value, range, test, or status (a non-critical
+  record with an extreme value is excluded; removing ranges does not change membership).
+  URL master-detail selection (`?result=`) + restrained filters (interpretation/
+  department/status; **no search**, documented). The detail shows the stored value,
+  interpretation glyph, status, timestamps, neutral reference range (else withheld), a
+  "stored-flag not calculated" note, related links, and fictional attribution (name +
+  role only). **Acknowledgment state is "not represented", never "unacknowledged"** —
+  the dataset stores no acknowledgment/notification field. The acknowledgment demo
+  (note + confirm → review → complete; pure validator, no RHF/Zod) records, notifies,
+  and persists nothing — a full-interaction test asserts the dataset is byte-identical
+  and fetch/localStorage/sessionStorage/Notification/sendBeacon are never called.
+  Registry + Workbench link here (nav-only). Route-ordered before `results/items/…`.
+  Code-split (~6.5 kB gzip), reuses the shared `data` + `forms` chunks. Released-Report
+  Preview not yet built. See CUSTOMIZATION.md "Critical Results workspace".
 
 ### Phase 7 — Quality control & equipment
 
