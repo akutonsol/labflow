@@ -648,13 +648,18 @@ and offers no specimen actions.
 A **read-only** projection of work items across departments. It shows no result
 values and offers no workflow actions.
 
-| Concern                 | File                                                          |
-| ----------------------- | ------------------------------------------------------------- |
-| Row model + ordering    | `src/features/work-queues/list/model/buildWorkQueueModel.ts`  |
-| Filters + URL + summary | `src/features/work-queues/list/model/filters.ts`              |
-| Demo adapter            | `src/features/work-queues/list/model/demoAdapter.ts`          |
-| Page + URL filter state | `src/features/work-queues/list/components/WorkQueuesPage.tsx` |
-| Table columns           | `src/features/work-queues/list/columns/workQueueColumns.tsx`  |
+The row model, filters, columns, table, and filter bar are **shared** (in
+`work-queues/shared/`, extracted in Phase 5B) with the department queue; only the
+page, summary, and demo adapter are unified-queue-specific.
+
+| Concern                 | File                                                              |
+| ----------------------- | ----------------------------------------------------------------- |
+| Row model + ordering    | `src/features/work-queues/shared/model/buildWorkQueueModel.ts`    |
+| Filters + URL + summary | `src/features/work-queues/shared/model/filters.ts`                |
+| Table columns           | `src/features/work-queues/shared/components/workQueueColumns.tsx` |
+| Table + filter bar      | `src/features/work-queues/shared/components/WorkQueue*.tsx`       |
+| Demo adapter            | `src/features/work-queues/list/model/demoAdapter.ts`              |
+| Page + URL filter state | `src/features/work-queues/list/components/WorkQueuesPage.tsx`     |
 
 - **URL parameters:** `q`, `status`, `department`, `priority`, `exception`
   (canonical values + `any-exception`/`no-exception`), `equipment`
@@ -673,14 +678,17 @@ values and offers no workflow actions.
 - **Why result values are excluded:** the model reads only result **workflow
   status** (and presence). Values, units, reference ranges, and interpretation
   belong to the dedicated Results module.
-- **Add a column:** extend `WorkQueueRow` (`model/types.ts`), populate it in
-  `buildWorkQueueModel`, and add a `ColumnDef` to `workQueueColumns.tsx` (with a
-  `meta.visibilityLabel`; keep Work item + Work status pinned via
-  `enableHiding:false`). Do **not** add a workflow/mutation control.
+- **Add a column:** extend `WorkQueueRow` (`shared/model/types.ts`), populate it in
+  `buildWorkQueueModel`, and add a `ColumnDef` to `shared/components/workQueueColumns.tsx`
+  (with a `meta.visibilityLabel`; keep Work item + Work status pinned via
+  `enableHiding:false`). The column appears in **both** the unified and department
+  queues. Do **not** add a workflow/mutation control.
 - **Add a filter:** add the field to `WorkQueueFilters`, apply it in
   `applyWorkQueueFilters` (AND), parse/validate in `parseWorkQueueFilters`,
   serialize in `serializeWorkQueueFilters`, add its key to `FILTER_PARAM_KEYS` in
-  `WorkQueuesPage`, and add a `SelectFilter` to `WorkQueueFilterBar`.
+  **both** `WorkQueuesPage` and `DepartmentQueuePage`, and add a `SelectFilter` to
+  `shared/components/WorkQueueFilterBar` (all shared filters except Department show
+  in the department queue).
 - **Replace the demo data with an API:** reimplement `workQueueSource()` in
   `list/model/demoAdapter.ts` to assemble a `WorkQueueSource` from `GET
 /work-items` (and the related collections); keep calling `buildWorkQueueModel`.
@@ -706,6 +714,55 @@ values and offers no workflow actions.
 > and documented."_ → reimplement `workQueueSource()` in
 > `work-queues/list/model/demoAdapter.ts`; leave the builder, filters, ordering,
 > columns, and privacy-conscious projection untouched.
+
+## Department work queue (`/work-queues/:departmentId`)
+
+A **read-only**, department-scoped view of the same work items, reusing the shared
+queue internals above. The department is fixed by the route (there is no department
+filter select), and the unified queue's Department column links here.
+
+| Concern                      | File                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| Scoped model + summary + ctx | `src/features/work-queues/department/model/buildDepartmentQueueModel.ts` |
+| Demo adapter                 | `src/features/work-queues/department/model/demoAdapter.ts`               |
+| Page + not-found + error     | `src/features/work-queues/department/components/DepartmentQueuePage.tsx` |
+| Route (2- vs 3-segment)      | `src/app/router/AppRoutes.tsx`                                           |
+
+- **Route-collision safety:** the dynamic `work-queues/:departmentId` is registered
+  **after** the explicit 3-segment `work-queues/items/:workItemId` guard (reserved
+  for the Phase 5C work-item detail, currently → not-found), so `items` can never be
+  captured as a department id. Keep any future static `work-queues/*` child route
+  **above** the dynamic route.
+- **Scoped, not rewritten:** `buildDepartmentQueueLookup` calls the shared
+  `buildWorkQueueModel` and **filters** rows to the department — rows are never
+  re-projected. An unknown department returns a `not-found` lookup → the "Department
+  not found" state; a broken required relationship (organization/facility) throws
+  `DepartmentQueueModelError`, caught by a stack-free error boundary.
+- **Summary buckets:** `Active` = queued + assigned + in-progress; `Awaiting review`
+  = awaiting-review; `Blocked` = blocked; `Completed` = completed (these sum to the
+  total). `with exception` overlaps (a stored `operationalException` is present). No
+  staffing/capacity/SLA/overdue/turnaround/productivity is ever calculated.
+- **URL filters:** identical to the unified queue **minus** `department` (`q`,
+  `status`, `priority`, `exception`, `equipment`, `result`); same safe-fallback,
+  push/replace, and Clear-all-preserves-unrelated behavior.
+- **Replace the demo data with an API:** reimplement `departmentQueueSource()` in
+  `department/model/demoAdapter.ts` to assemble a `WorkQueueSource` (ideally already
+  scoped to the department, e.g. `GET /departments/:id/work-items`); keep calling
+  `buildDepartmentQueueLookup`. No page/column changes.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow department Work
+> Queue to a real department-scoped work-items API (e.g.
+> `GET /departments/:id/work-items` plus related collections). Preserve the shared
+> queue model, canonical vocabularies, URL-driven filters (no department select),
+> stable ordering, privacy-conscious projection, result-value exclusion, the
+> department context panel (stored facts only), the not-found and
+> `DepartmentQueueModelError` states, and route-collision safety against
+> `work-queues/items/:workItemId`. Replace only the demo adapter. Do not add
+> staffing, capacity, SLA, turnaround, assignment, instrument controls, result
+> entry, or real-time claims unless separately specified, authorized, secured,
+> tested, and documented."_ → reimplement `departmentQueueSource()` in
+> `work-queues/department/model/demoAdapter.ts`; leave the shared builder, the
+> scoping/summary logic, filters, columns, and projection untouched.
 
 ## Navigation & routing
 

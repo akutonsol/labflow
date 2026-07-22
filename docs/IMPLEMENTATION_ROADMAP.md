@@ -148,8 +148,20 @@ primitives underpin everything.
   time → id), privacy-conscious rows (no user attribution), result-value
   exclusion (workflow status only), and specimen/order detail links. No status
   transitions, assignment, or mutation; no Zod/RHF/Recharts in its chunk (reuses
-  the shared TanStack `data` chunk). Department queue + work-item details not yet
-  built. See CUSTOMIZATION.md "Unified work queue".
+  the shared TanStack `data` chunk). See CUSTOMIZATION.md "Unified work queue".
+- **5B — Department work queue (done):** a **read-only**, department-scoped queue
+  at the lazy, dynamic `/work-queues/:departmentId`. Reuses the Phase 5A internals
+  (extracted into `work-queues/shared/`) — row model, filters, ordering, columns,
+  table, filter bar — adding only the department page, a one-line lifecycle summary
+  (Active/Awaiting review/Blocked/Completed sum to total; exception overlaps), a
+  stored-fact department context panel, and its own demo adapter. Department is
+  fixed by the route (no department select); the unified queue's Department column
+  now links here. Unknown department → "Department not found" state; a broken
+  required relationship throws `DepartmentQueueModelError` (caught by an error
+  boundary). Route-collision-safe against the reserved 3-segment
+  `work-queues/items/:workItemId` (Phase 5C). Same truthfulness/privacy envelope;
+  code-split, reuses the shared `data` chunk, no Zod/RHF/Recharts. Work-item detail
+  not yet built. See CUSTOMIZATION.md "Department work queue".
 
 ### Phase 6 — Results & report preview
 

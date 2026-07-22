@@ -141,7 +141,13 @@ export const workQueueColumns: ColumnDef<WorkQueueRow>[] = [
     header: "Department",
     cell: ({ row }) => (
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-fg">{row.original.departmentName}</span>
+        <Link
+          to={`/work-queues/${row.original.departmentId}`}
+          className={`${LINK} truncate text-fg`}
+          aria-label={`View ${row.original.departmentName} work queue`}
+        >
+          {row.original.departmentName}
+        </Link>
         <span className="text-xs text-fg-subtle">
           {row.original.departmentCode}
         </span>

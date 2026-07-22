@@ -822,21 +822,43 @@ A **read-only** unified work queue at `/work-queues` — the first Work Queues
 screen and a central operational view. Same `model → adapter → UI` boundary as
 the orders/specimen lists.
 
+The reusable row model, filters, table, columns, and filter bar live in a
+`shared/` leaf (extracted in Phase 5B) that both the unified list and the
+department queue consume; only the per-screen page/summary/adapter differ.
+
 ```
-src/features/work-queues/list/
-  model/
-    types.ts               view-model + filter/summary + source contracts (Zod-free)
-    buildWorkQueueModel.ts  resolves relations; default operational ordering
-    filters.ts             apply / parse+validate URL / serialize / summarize
-    demoAdapter.ts         the ONLY work-queue file that reaches DEMO_DATASET
+src/features/work-queues/
+  shared/                  reusable internals (imported by list + department)
+    model/
+      types.ts               view-model + filter/summary + source contracts (Zod-free)
+      buildWorkQueueModel.ts resolves relations; default operational ordering
+      filters.ts             apply / parse+validate URL / serialize / summarize
+      index.ts
+    components/
+      WorkQueueFilterBar.tsx composes FilterBar/SearchField/SelectFilter/…
+                             (Department select is optional — omitted per-department)
+      WorkQueueTable.tsx     composes DataTable + both empty states (parameterized
+                             caption / initial column visibility / empty copy)
+      workQueueColumns.tsx   (Department cell links to /work-queues/:departmentId)
+      index.ts
     index.ts
-  components/
-    WorkQueuesPage.tsx     builds the model, owns URL filter state
-    WorkQueueSummary.tsx   restrained stored-status counts (not a dashboard)
-    WorkQueueFilterBar.tsx composes FilterBar/SearchField/SelectFilter/…
-    WorkQueueTable.tsx     composes DataTable + both empty states
-  columns/ workQueueColumns.tsx
-  workQueueModel.test.ts · workQueue.test.tsx
+  list/                    unified queue (Phase 5A)
+    model/ demoAdapter.ts  the ONLY unified-queue file that reaches DEMO_DATASET
+           index.ts        (re-exports shared model + the demo adapter)
+    components/
+      WorkQueuesPage.tsx     builds the model, owns URL filter state
+      WorkQueueSummary.tsx   restrained stored-status counts (not a dashboard)
+    workQueueModel.test.ts · workQueue.test.tsx
+  department/              department-scoped queue (Phase 5B)
+    model/
+      types.ts               DepartmentQueueModel/Lookup + DepartmentQueueModelError
+      buildDepartmentQueueModel.ts  reuses shared builder, scopes rows to one dept
+      demoAdapter.ts         the ONLY department-queue file that reaches DEMO_DATASET
+      index.ts
+    components/
+      DepartmentQueuePage.tsx    found / not-found / error states; URL filter state
+      DepartmentQueueSummary.tsx one-line lifecycle counts (not a dashboard)
+    departmentQueueModel.test.ts · departmentQueue.test.tsx
 ```
 
 - **Read-only, truthful.** No status transitions, assignment, start/pause/
@@ -884,19 +906,58 @@ src/features/work-queues/list/
 - **Code-split; no Zod/RHF/Recharts.** `/work-queues` lazy-loads its own chunk,
   **reuses the shared TanStack `data` chunk** (its own chunk carries no TanStack),
   and no Zod/RHF/Recharts (verified against the built bundle). Enforced by ESLint
-  (Zod-free UI/columns) and a source-scan test. This phase ships only the unified
-  queue — the Department queue and Work-item details routes are not added.
+  (Zod-free UI/columns) and a source-scan test.
+
+## Department work queue (Phase 5B)
+
+A **read-only**, department-scoped queue at the dynamic `/work-queues/:departmentId`.
+It **reuses** the Phase 5A `shared/` internals (row model, filters, ordering,
+columns, table, filter bar) and adds only the department page, a one-line
+department summary, and its own demo adapter — no Phase 5A logic is duplicated.
+
+- **Route + collision safety.** The dynamic 2-segment `work-queues/:departmentId`
+  route is registered **after** an explicit 3-segment `work-queues/items/:workItemId`
+  guard (reserved for the future Phase 5C work-item detail, currently → not-found)
+  so `items` is never captured as a department id. A test asserts
+  `/work-queues/items/example` resolves to the not-found page, not a department.
+- **Department fixed by the route.** No department filter select; the remaining
+  filters (`q/status/priority/exception/equipment/result`) behave exactly as the
+  unified queue. The unified queue's Department column is now a **Link** to the
+  matching department queue (the entry point).
+- **Scoped, not rewritten.** The model calls the shared `buildWorkQueueModel` and
+  **filters** rows to the department (rows are never re-projected). An unknown
+  department id returns a deliberate **not-found** feature state ("Department not
+  found"); a broken **required** relationship (organization/facility) throws
+  `DepartmentQueueModelError`, caught by a stack-free error boundary.
+- **Department summary (stored, lifecycle).** `Active` = queued + assigned +
+  in-progress; `Awaiting review` = awaiting-review; `Blocked` = blocked;
+  `Completed` = completed — these four sum to the total. `with exception` is an
+  **overlapping** subset (a stored `operationalException` is present). No
+  staffing/capacity/SLA/overdue/turnaround/productivity metric is calculated.
+- **Department context (counted facts only).** Facility, department code, count of
+  represented tests, referenced equipment (name + stored workflow status badge),
+  and unassigned-equipment count — no utilization or workload.
+- **Same truthfulness + privacy envelope** as Phase 5A (no mutations/actions/result
+  values/`assignedUserId`/patient PHI/network/storage). The table hides the
+  Department column by default and captions with the department name.
+- **Code-split; reuses shared chunks.** `/work-queues/:departmentId` lazy-loads its
+  own small chunk (~2.6 kB gzip), reuses the shared TanStack `data` chunk (no
+  duplicated `getCoreRowModel`), and carries no Zod/RHF/Recharts (verified against
+  the built bundle). This phase ships only the department queue — the Work-item
+  detail route (`/work-queues/items/:workItemId`) is reserved for Phase 5C.
 
 ## Out of scope (by design, for this phase)
 
 The remaining workflow screens (results, QC, inventory, equipment, analytics),
-the department-specific/work-item-detail Work Queue routes, and any real
-persistence are not implemented — those routes still render the metadata-driven
-placeholder. `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`,
+the **work-item detail** Work Queue route (`/work-queues/items/:workItemId`,
+Phase 5C), and any real persistence are not implemented — those routes still
+render the metadata-driven placeholder (or, for the reserved work-item route, the
+not-found page). `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`,
 `/orders/test-catalog`, `/specimens`, `/specimens/accessioning`,
-`/specimens/:specimenId`, and `/work-queues` are the live feature routes; the
-`preview/` screen (`/foundation`) validates the design foundation and the
-data/chart primitives. Create Order and the Accessioning workspace are
-interactive presentations only (they create, persist, and transmit nothing); the
-Test Catalog, Specimen list, Specimen detail, and Work queue are read-only
-browsers (they mutate, configure, and persist nothing).
+`/specimens/:specimenId`, `/work-queues`, and `/work-queues/:departmentId` are the
+live feature routes; the `preview/` screen (`/foundation`) validates the design
+foundation and the data/chart primitives. Create Order and the Accessioning
+workspace are interactive presentations only (they create, persist, and transmit
+nothing); the Test Catalog, Specimen list, Specimen detail, unified Work queue,
+and Department work queue are read-only browsers (they mutate, configure, and
+persist nothing).

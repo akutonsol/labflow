@@ -10,7 +10,7 @@ import { ThemeModeProvider } from "../../../theme-mode/ThemeModeProvider.js";
 import { AppRoutes } from "../../../app/router/AppRoutes.js";
 import { WorkQueuesPage } from "./components/WorkQueuesPage.js";
 import { buildDemoWorkQueueModel } from "./model/index.js";
-import type { WorkQueueModel } from "./model/types.js";
+import type { WorkQueueModel } from "./model/index.js";
 import { DEMO_DATASET } from "../../../data/index.js";
 
 const MODEL = buildDemoWorkQueueModel();

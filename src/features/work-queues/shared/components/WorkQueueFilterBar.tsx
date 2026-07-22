@@ -47,17 +47,21 @@ export interface WorkQueueFilterBarProps {
   filters: WorkQueueFilters;
   onChange: (next: WorkQueueFilters, options?: { replace?: boolean }) => void;
   onClearAll: () => void;
-  departments: readonly WorkQueueDepartmentOption[];
+  /**
+   * When provided, the Department select is rendered (unified queue). When
+   * omitted, it is not — the department queue fixes the department by its route.
+   */
+  departments?: readonly WorkQueueDepartmentOption[];
   activeCount: number;
   activeSummary: string;
   resultCount: string;
 }
 
 /**
- * Work-queue filter bar: composes the generic FilterBar / SearchField /
- * SelectFilter / ActiveFilterSummary. Search updates the URL via `replace`; the
- * selects push a history entry. Knows the work-queue domain; owns no generic
- * component behavior.
+ * The reusable work-queue filter bar (shared by the unified and department
+ * queues). Composes the generic FilterBar / SearchField / SelectFilter /
+ * ActiveFilterSummary. Search updates the URL via `replace`; the selects push a
+ * history entry. The Department select renders only when `departments` is given.
  */
 export function WorkQueueFilterBar({
   filters,
@@ -68,10 +72,6 @@ export function WorkQueueFilterBar({
   activeSummary,
   resultCount,
 }: WorkQueueFilterBarProps) {
-  const departmentOptions = departments.map((d) => ({
-    value: d.id,
-    label: d.name,
-  }));
   return (
     <FilterBar
       search={
@@ -94,13 +94,15 @@ export function WorkQueueFilterBar({
             options={STATUS_OPTIONS}
             allOption={{ value: "all", label: "All statuses" }}
           />
-          <SelectFilter
-            label="Department"
-            value={filters.department}
-            onChange={(department) => onChange({ ...filters, department })}
-            options={departmentOptions}
-            allOption={{ value: "all", label: "All departments" }}
-          />
+          {departments ? (
+            <SelectFilter
+              label="Department"
+              value={filters.department}
+              onChange={(department) => onChange({ ...filters, department })}
+              options={departments.map((d) => ({ value: d.id, label: d.name }))}
+              allOption={{ value: "all", label: "All departments" }}
+            />
+          ) : null}
           <SelectFilter
             label="Priority"
             value={filters.priority}

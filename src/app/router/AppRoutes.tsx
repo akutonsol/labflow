@@ -121,6 +121,17 @@ const WorkQueuesPage = lazy(() =>
   ),
 );
 
+/**
+ * The Department work queue is a read-only, department-scoped feature at the
+ * dynamic `/work-queues/:departmentId`. It is code-split, reuses the shared Work
+ * Queue internals + the shared `data` chunk, and carries no Zod/RHF/Recharts.
+ */
+const DepartmentQueuePage = lazy(() =>
+  import("../../features/work-queues/department/components/DepartmentQueuePage.js").then(
+    (m) => ({ default: m.DepartmentQueuePage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -241,6 +252,23 @@ export function AppRoutes() {
           element={
             <Suspense fallback={<ShellRouteFallback label="Loading order…" />}>
               <OrderDetailsPage />
+            </Suspense>
+          }
+        />
+        {/* Work-item detail is Phase 5C. Reserve `work-queues/items/:workItemId`
+            now (a distinct 3-segment shape) rendering the not-found page so it is
+            NEVER captured as a department id by the dynamic route below. */}
+        <Route path="work-queues/items/:workItemId" element={<NotFound />} />
+        {/* Department work queue — the dynamic 2-segment route. */}
+        <Route
+          path="work-queues/:departmentId"
+          element={
+            <Suspense
+              fallback={
+                <ShellRouteFallback label="Loading department queue…" />
+              }
+            >
+              <DepartmentQueuePage />
             </Suspense>
           }
         />

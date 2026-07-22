@@ -1,4 +1,4 @@
-import type { WorkQueueSummary as WorkQueueSummaryModel } from "../model/types.js";
+import type { WorkQueueSummary as WorkQueueSummaryModel } from "../model/index.js";
 
 export interface WorkQueueSummaryProps {
   summary: WorkQueueSummaryModel;

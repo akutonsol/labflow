@@ -1,23 +1,7 @@
 /**
- * Work queue model barrel. Pure core (types, builder, filters) + data-layer
- * adapter. Only the adapter reaches the dataset; the model is Zod-free and
- * imports no React. Consumed by the work-queue components and tests.
+ * Unified work-queue model barrel. Re-exports the shared work-queue core and
+ * adds the unified queue's demo-data adapter (the only file that reaches the
+ * dataset). Consumed by the unified page and tests.
  */
-export * from "./types.js";
-export {
-  buildWorkQueueModel,
-  PRIORITY_RANK,
-  WORK_STATUS_ATTENTION_RANK,
-  WORK_STATUS_SORT_ORDER,
-  EXCEPTION_SORT_ORDER,
-} from "./buildWorkQueueModel.js";
-export {
-  EMPTY_WORK_QUEUE_FILTERS,
-  applyWorkQueueFilters,
-  parseWorkQueueFilters,
-  serializeWorkQueueFilters,
-  countActiveWorkQueueFilters,
-  summarizeActiveWorkQueueFilters,
-  summarizeWorkQueue,
-} from "./filters.js";
+export * from "../../shared/model/index.js";
 export { workQueueSource, buildDemoWorkQueueModel } from "./demoAdapter.js";

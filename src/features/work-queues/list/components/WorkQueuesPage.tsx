@@ -4,8 +4,10 @@ import { PageHeader } from "../../../../components/layout/index.js";
 import { Badge } from "../../../../components/ui/index.js";
 import { ErrorState } from "../../../../components/data/index.js";
 import { WorkQueueSummary } from "./WorkQueueSummary.js";
-import { WorkQueueFilterBar } from "./WorkQueueFilterBar.js";
-import { WorkQueueTable } from "./WorkQueueTable.js";
+import {
+  WorkQueueFilterBar,
+  WorkQueueTable,
+} from "../../shared/components/index.js";
 import {
   buildDemoWorkQueueModel,
   applyWorkQueueFilters,
@@ -15,7 +17,7 @@ import {
   summarizeActiveWorkQueueFilters,
   summarizeWorkQueue,
 } from "../model/index.js";
-import type { WorkQueueFilters, WorkQueueModel } from "../model/types.js";
+import type { WorkQueueFilters, WorkQueueModel } from "../model/index.js";
 
 /** The filter params this screen owns in the URL. */
 const FILTER_PARAM_KEYS = [

@@ -11,8 +11,11 @@
  * ever see the resulting view model. See CUSTOMIZATION.md.
  */
 import { DEMO_DATASET } from "../../../../data/dataset.js";
-import { buildWorkQueueModel } from "./buildWorkQueueModel.js";
-import type { WorkQueueModel, WorkQueueSource } from "./types.js";
+import { buildWorkQueueModel } from "../../shared/model/index.js";
+import type {
+  WorkQueueModel,
+  WorkQueueSource,
+} from "../../shared/model/index.js";
 
 export function workQueueSource(): WorkQueueSource {
   return {
