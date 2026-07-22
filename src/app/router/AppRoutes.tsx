@@ -63,6 +63,18 @@ const CreateOrderPage = lazy(() =>
   ),
 );
 
+/**
+ * The Test Catalog Browser is a read-only feature (its model + the shared
+ * TanStack table). It is **code-split** so its weight loads only when
+ * `/orders/test-catalog` is visited; it loads no Recharts and no Zod, and reuses
+ * the shared `data` chunk.
+ */
+const TestCatalogPage = lazy(() =>
+  import("../../features/orders/catalog/components/TestCatalogPage.js").then(
+    (m) => ({ default: m.TestCatalogPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -125,12 +137,22 @@ export function AppRoutes() {
       />
       <Route element={<AppShell />}>
         <Route index element={<Navigate to={DEFAULT_PATH} replace />} />
-        {/* Static create route ranks above the dynamic detail route. */}
+        {/* Static child routes rank above the dynamic detail route. */}
         <Route
           path="orders/new"
           element={
             <Suspense fallback={<ShellRouteFallback label="Loading form…" />}>
               <CreateOrderPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="orders/test-catalog"
+          element={
+            <Suspense
+              fallback={<ShellRouteFallback label="Loading catalog…" />}
+            >
+              <TestCatalogPage />
             </Suspense>
           }
         />

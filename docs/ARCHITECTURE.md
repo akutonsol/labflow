@@ -571,11 +571,68 @@ src/features/orders/create/
   (Zod-free UI/columns, the schema factory under `model/` excepted) and a
   source-scan test.
 
+## Test catalog browser (Phase 3D)
+
+A **read-only** Test Catalog Browser at `/orders/test-catalog` — the reference
+data behind orders: test definitions, panels, and reference-range presentation.
+Same `model → adapter → UI` boundary as the other orders features.
+
+```
+src/features/orders/catalog/
+  model/
+    types.ts               view-model + filter + source contracts (Zod-free)
+    buildCatalogModel.ts    pure builder: resolves depts/ranges/panel memberships
+    filters.ts             apply / parse+validate URL (view, q, department, resultKind, test)
+    demoAdapter.ts         the ONLY catalog file that reaches DEMO_DATASET
+    index.ts
+  components/
+    TestCatalogPage.tsx    builds the model; owns view/filter/selection URL state
+    CatalogSummary · CatalogFilterBar · TestCatalogTable · TestDetailPanel ·
+    ReferenceRangeList · TestPanelBrowser · TestPanelItem
+  columns/ testCatalogColumns.tsx
+  catalogModel.test.ts · testCatalog.test.tsx
+```
+
+- **Read-only, truthful.** Nothing here configures, activates/deactivates,
+  edits, orders, or persists. There are no Edit/Delete/Duplicate/Configure
+  controls — the only per-row action is an explicit "View details" button. A
+  visible disclaimer ("Not clinical reference data") and the detail panel's
+  notice make clear that reference ranges are **stored fictional presentation
+  data**, never compared against a result or used to derive normal/abnormal/
+  critical status.
+- **Resolved, deterministic model.** `buildCatalogModel` resolves each test's
+  department, reference ranges, and panel memberships (reverse lookup), and each
+  panel's members — throwing a controlled `CatalogModelError` on any broken
+  relationship. Tests sort department → name → code; panels name → code; ranges
+  by applicability (any → female → male) → display text. Empty source yields a
+  valid empty model. No wall clock, no clinical calculation, no interpretation.
+- **URL is the single source of truth.** Two views via the generic `Tabs`
+  (`?view=panels`, default omitted); Tests-view filters `?q&department&resultKind`
+  (invalid → safe fallback, defaults omitted, search replaces / selects push,
+  Clear-all preserves `view`); the selected test `?test=<id>` (invalid → removed;
+  ignored in Panels view). No localStorage. Filtering resets table pagination via
+  a `resetPageSignal`.
+- **Reuses the shared primitives.** DataTable (10/25 pagination, column
+  visibility, caption, internal horizontal scroll, source- and filtered-empty
+  states), `Tabs`/`TabPanel`, `DescriptionList`, and the FilterBar family — no
+  new generic components. Panels use native `<details>/<summary>` disclosures
+  (keyboard-accessible, no custom accordion). The in-page `TestDetailPanel` is a
+  section (not a modal) that shows the empty instruction until a test is chosen.
+- **Orders integration.** The Orders list header gains a **secondary** "Test
+  catalog" link (Create order stays the primary action). Breadcrumbs read
+  `Lab Operations › Orders › Test catalog`.
+- **Code-split; no Zod/RHF/Recharts.** `/orders/test-catalog` lazy-loads its own
+  chunk, reuses the shared TanStack `data` chunk, and carries no Zod, React Hook
+  Form, or Recharts (verified against the built bundle). Enforced by ESLint
+  (Zod-free UI/columns) and a source-scan test.
+
 ## Out of scope (by design, for this phase)
 
 The remaining workflow screens (specimens, results, QC, inventory, equipment,
 analytics) are not implemented — those routes still render the metadata-driven
-placeholder. `/dashboard`, `/orders`, `/orders/:orderId`, and `/orders/new` are
-the live feature routes; the `preview/` screen (`/foundation`) validates the
-design foundation and the data/chart primitives. Create Order is an interactive
-presentation only — it does not create, persist, or transmit an order.
+placeholder. `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`, and
+`/orders/test-catalog` are the live feature routes; the `preview/` screen
+(`/foundation`) validates the design foundation and the data/chart primitives.
+Create Order is an interactive presentation only (it does not create, persist, or
+transmit an order); the Test Catalog is a read-only browser (it configures and
+persists nothing).

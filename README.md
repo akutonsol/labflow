@@ -48,9 +48,13 @@ npm run dev      # start the dev server
 ```
 
 Open the printed local URL. The app opens on the **dashboard** inside the
-responsive application shell (sidebar, header, breadcrumbs). Operational routes
-currently render intentional module placeholders — no dashboards or workflows
-yet. The standalone **design foundation preview** lives at `/foundation`.
+responsive application shell (sidebar, header, breadcrumbs). Live feature routes
+so far: the **operations dashboard** (`/dashboard`), the **orders list**
+(`/orders`), **order details** (`/orders/:orderId`), the interactive
+presentation-only **create-order** workflow (`/orders/new`), and the read-only
+**test catalog browser** (`/orders/test-catalog`). The remaining operational
+routes render intentional module placeholders. The standalone **design
+foundation preview** lives at `/foundation`.
 
 ## Scripts
 

@@ -430,6 +430,52 @@ no repository write, no storage, no network request, and no invented order id.
 > data) and the `onValid` handler in `CreateOrderPage.tsx`; leave the schema,
 > steps, review projection, stepper, and form primitives untouched.
 
+## Test catalog (`/orders/test-catalog`)
+
+A **read-only** browser over the fictional catalog — tests, panels, and
+reference-range presentation. It configures nothing and persists nothing; there
+are no edit/activate/configure controls, and no clinical interpretation lives in
+the UI.
+
+| Concern                            | File                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| Catalog view model + build         | `src/features/orders/catalog/model/buildCatalogModel.ts`                          |
+| Filters + URL (view/q/…/test)      | `src/features/orders/catalog/model/filters.ts`                                    |
+| Demo adapter                       | `src/features/orders/catalog/model/demoAdapter.ts`                                |
+| Page + view/filter/selection state | `src/features/orders/catalog/components/TestCatalogPage.tsx`                      |
+| Table columns                      | `src/features/orders/catalog/columns/testCatalogColumns.tsx`                      |
+| Test detail + ranges               | `src/features/orders/catalog/components/{TestDetailPanel,ReferenceRangeList}.tsx` |
+| Panel browser                      | `src/features/orders/catalog/components/{TestPanelBrowser,TestPanelItem}.tsx`     |
+
+- **URL parameters:** `view` (`panels`; default Tests omitted), `q`, `department`,
+  `resultKind` (Tests-view filters), and `test` (selected test id, Tests-view
+  only). Invalid values fall back safely; defaults are omitted; unrelated params
+  are preserved; Clear-all removes the filter params but keeps `view`.
+- **Add a catalog field:** extend `CatalogTestRow` (`model/types.ts`), populate it
+  in `buildCatalogModel`, and surface it in a `testCatalogColumns` column and/or
+  the `TestDetailPanel` `DescriptionList`. Keep it presentation-only — no derived
+  interpretation.
+- **Add a filter:** add the field to `CatalogFilters`, apply it in
+  `applyCatalogFilters` (AND semantics), parse/validate it in `parseCatalogFilters`,
+  serialize it in `serializeCatalogFilters`, and add a `SelectFilter` to
+  `CatalogFilterBar`. The URL stays the single source of truth.
+- **Replace reference-range (or any catalog) data:** reimplement `catalogSource()`
+  in `catalog/model/demoAdapter.ts` to assemble a `CatalogSource` from your API;
+  keep calling `buildCatalogModel`. Nothing else changes — the builder, filters,
+  columns, detail panel, and panel browser are all data-source agnostic.
+- **Leave untouched:** the generic `DataTable`, `Tabs`/`TabPanel`,
+  `DescriptionList`, and the FilterBar family — compose them, don't fork them. **No
+  clinical interpretation belongs in this UI:** ranges are stored presentation
+  values and are never compared against a result or used to derive
+  normal/abnormal/critical status.
+
+> **Example prompt for an AI assistant:** _"Connect LabFlow's Test Catalog adapter
+> to `GET /tests`, `GET /panels` and `GET /reference-ranges` while preserving the
+> existing filters, detail panel, URL state and fictional-data disclaimer."_ →
+> reimplement `catalogSource()` in `catalog/model/demoAdapter.ts`; leave the pure
+> builder, filters, columns, detail panel, panel browser, and the disclaimer
+> untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

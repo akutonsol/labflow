@@ -18,12 +18,12 @@ QM (Quality Mgr), Inv (Inventory), Admin. V1: **R** required · **O** optional �
 
 ## 2. Orders — Phase 3
 
-| Screen               | Route              | Persona    | V1  | Purpose & main info                                                         | Interactions                                                                                              | Patterns                                                     | Data                                       |
-| -------------------- | ------------------ | ---------- | --- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------ |
-| Order List           | `/orders`          | Acc, Sup   | R   | All orders: id, client, priority, status, dates                             | filter/sort/search, paginate, row → detail                                                                | data table, filter bar, status/priority badge, pagination    | orders, clients                            |
-| Order Details        | `/orders/:orderId` | Acc, Sup   | R   | Order + specimens + ordered tests + status                                  | tabs, open specimen, presentation-only cancel                                                             | entity header, metadata grid, tabs, side panel, timeline     | orders, specimens, tests                   |
-| Create Order         | `/orders/new`      | Acc        | R   | 4-step form to compose a demo order (**presentation only — saves nothing**) | pick patient/client/provider/site, select tests/panels, set collection, review, complete (no persistence) | stepper, form fields, error summary, review description list | patients, clients, providers, tests, sites |
-| Test Catalog Browser | `/orders/catalog`  | Admin, Acc | O   | Browse tests/panels, codes, specimen reqs                                   | search/filter, open test                                                                                  | data table, filter bar, side panel                           | tests, panels                              |
+| Screen               | Route                  | Persona    | V1  | Purpose & main info                                                         | Interactions                                                                                              | Patterns                                                                 | Data                                         |
+| -------------------- | ---------------------- | ---------- | --- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------- |
+| Order List           | `/orders`              | Acc, Sup   | R   | All orders: id, client, priority, status, dates                             | filter/sort/search, paginate, row → detail                                                                | data table, filter bar, status/priority badge, pagination                | orders, clients                              |
+| Order Details        | `/orders/:orderId`     | Acc, Sup   | R   | Order + specimens + ordered tests + status                                  | tabs, open specimen, presentation-only cancel                                                             | entity header, metadata grid, tabs, side panel, timeline                 | orders, specimens, tests                     |
+| Create Order         | `/orders/new`          | Acc        | R   | 4-step form to compose a demo order (**presentation only — saves nothing**) | pick patient/client/provider/site, select tests/panels, set collection, review, complete (no persistence) | stepper, form fields, error summary, review description list             | patients, clients, providers, tests, sites   |
+| Test Catalog Browser | `/orders/test-catalog` | Admin, Acc | R   | Browse tests/panels, codes, specimen reqs, reference ranges (**read-only**) | search, department/result-type filters, Tests/Panels views, open test detail, expand panel members        | tabs, data table, filter bar, detail panel, disclosure, description list | tests, panels, reference ranges, departments |
 
 ## 3. Specimens & accessioning — Phase 4
 
@@ -125,7 +125,7 @@ demonstrated within every screen and collected as a reference section on
 /dashboard                    Operations Overview
 /orders                       Order List                      (built)
 /orders/new                   Create Order (presentation)     (built)
-/orders/catalog               Test Catalog Browser            (optional)
+/orders/test-catalog          Test Catalog Browser (read-only)(built)
 /orders/:orderId              Order Details                   (built)
 /specimens                    Specimen List
 /specimens/accessioning       Accessioning Workspace
@@ -179,7 +179,7 @@ patient references use `PT-DEMO-####`.
 ### Ordering note (relative child paths)
 
 Static child paths precede parameter paths under the same parent (e.g.
-`/orders/new` and `/orders/catalog` before `/orders/:orderId`) so specific routes
+`/orders/new` and `/orders/test-catalog` before `/orders/:orderId`) so specific routes
 match first — mirrors the existing `AppRoutes` pattern.
 
 ## Breadcrumb expectations
@@ -192,6 +192,7 @@ Breadcrumbs derive from navigation + route metadata
 | `/dashboard`                     | Dashboard                                           |
 | `/orders`                        | Lab Operations › Orders                             |
 | `/orders/new`                    | Lab Operations › Orders › Create order              |
+| `/orders/test-catalog`           | Lab Operations › Orders › Test catalog              |
 | `/orders/:orderId`               | Lab Operations › Orders › `ORD-DEMO-01042`          |
 | `/specimens/:specimenId`         | Lab Operations › Specimens › `SPC-DEMO-009331`      |
 | `/quality-control`               | Quality › Quality Control                           |

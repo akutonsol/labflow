@@ -64,6 +64,10 @@ export default tseslint.config(
       // model/ (formSchema.ts) — the sole in-feature Zod importer.
       "src/features/orders/create/components/**/*.{ts,tsx}",
       "src/features/orders/create/columns/**/*.{ts,tsx}",
+      // Test Catalog UI + columns: read-only, presentational, Zod-free. The
+      // adapter (the sole data boundary) lives under model/ and is not here.
+      "src/features/orders/catalog/components/**/*.{ts,tsx}",
+      "src/features/orders/catalog/columns/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

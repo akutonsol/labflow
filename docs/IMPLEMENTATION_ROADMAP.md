@@ -101,6 +101,12 @@ primitives underpin everything.
   nothing — no dataset mutation, Orders-list entry, storage, network request, or
   invented id — and says so plainly. Zod/RHF are isolated to the create chunk. See
   CUSTOMIZATION.md "Create order".
+- **3D — Test catalog browser (done):** a **read-only** browser at a lazy
+  `/orders/test-catalog` with Tests/Panels views (URL-synced `?view`), URL-synced
+  filters (`?q&department&resultKind`) and test selection (`?test`), an in-page
+  detail panel, reference-range presentation, and a native-`<details>` panel
+  browser. Configures/persists nothing; no Zod/RHF/Recharts in its chunk (reuses
+  the shared TanStack `data` chunk). See CUSTOMIZATION.md "Test catalog".
 
 ### Phase 4 — Specimens & accessioning
 
