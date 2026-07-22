@@ -216,6 +216,62 @@ definitions and UI/display components, but **not** Zod, the `domain/index` schem
 barrel, schema modules, the repository/fixtures layer (`src/data`), or feature
 pages — enforced by ESLint and `src/components/boundary.test.ts`.
 
+## Operations dashboard & charts
+
+The Operations Overview (`/dashboard`) is the first complete feature. It renders
+the Phase 2A model as KPI cards, charts, and attention panels.
+
+### Replacing the demo data source
+
+The page builds its model at **one** boundary:
+
+```tsx
+// OperationsDashboardPage builds the model once, then passes narrow props down.
+const model = buildDemoOperationsDashboardModel(); // the only demo-data call
+```
+
+To back the dashboard with a real API, reimplement `demoDashboardSource()` in
+`src/features/operations-dashboard/model/demoAdapter.ts` (or call
+`buildOperationsDashboardModel(source, clock)` with an API-assembled
+`DashboardSource`). **No child component changes** — they only ever receive
+view-model props, never repositories or `DEMO_DATASET`. Aggregation definitions
+are frozen in [PRODUCT_SPEC.md §5.4](PRODUCT_SPEC.md); the dashboard UI never
+recomputes them.
+
+### Chart primitives
+
+Generic, domain-agnostic chart pieces live in `src/components/charts/`:
+`ChartPanel` (titled panel + fixed-min-height chart area + legend + summary
+slots), `ChartLegend`, `ChartTooltip`, `ChartEmptyState`, and
+`AccessibleChartSummary`. Build charts with **Recharts**, and color them **only**
+with semantic variables from `chartColors.ts`:
+
+```tsx
+import { CHART_VAR, toneChartColor } from "../../components/charts";
+<Bar fill={CHART_VAR.brand} />            // ✅ semantic var
+<Line stroke="#2563eb" />                 // ❌ raw color — never
+```
+
+Category identity must also come from labels, the text legend, and the
+accessible summary — never color alone.
+
+### Chart accessibility
+
+Every chart pairs its SVG (marked `aria-hidden`) with a visually hidden
+`AccessibleChartSummary` — a real `<table>` that is the authoritative reading
+surface. Tooltips are supplemental (nothing is hover- or keyboard-gated). Keep
+the summary in sync with the series, and keep it wrapped in the component's
+`sr-only` **div** (a bare `sr-only` table would ignore `width:1px` and overflow
+the viewport). Recharts animation is disabled to respect reduced motion.
+
+### Dashboard actions are presentation-only
+
+The dashboard demonstrates navigation via explicit "View all" links to
+`/work-queues`, `/specimens`, `/equipment`, etc. It has **no**
+acknowledge/resolve/verify/release controls, no refresh, and no export — and it
+displays no patient names. Critical items reflect **stored** interpretation only;
+the UI performs no clinical calculation.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

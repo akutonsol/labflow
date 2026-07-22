@@ -50,6 +50,7 @@ export default tseslint.config(
       "src/components/status/**/*.{ts,tsx}",
       "src/components/display/**/*.{ts,tsx}",
       "src/components/data/**/*.{ts,tsx}",
+      "src/components/charts/**/*.{ts,tsx}",
       "src/preview/**/*.{ts,tsx}",
     ],
     rules: {

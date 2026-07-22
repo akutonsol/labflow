@@ -26,15 +26,25 @@ beforeEach(() => {
 });
 
 describe("routing", () => {
-  it("redirects the root path to /dashboard", () => {
+  it("redirects the root path to /dashboard (the real dashboard)", async () => {
     renderAt("/");
-    expect(h1()).toHaveTextContent("Dashboard");
+    // /dashboard is a lazy feature route; its <h1> resolves behind Suspense.
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
+      "Operations overview",
+    );
   });
 
-  it("renders every configured navigation destination", () => {
+  it("renders every configured navigation destination", async () => {
     for (const item of NAV_ITEMS) {
       const { unmount } = renderAt(item.path);
-      expect(h1()).toHaveTextContent(item.label);
+      if (item.path === "/dashboard") {
+        // Lazy feature route renders its own title (not the nav label).
+        expect(
+          await screen.findByRole("heading", { level: 1 }),
+        ).toHaveTextContent("Operations overview");
+      } else {
+        expect(h1()).toHaveTextContent(item.label);
+      }
       unmount();
     }
   });
@@ -76,7 +86,7 @@ describe("breadcrumbs", () => {
 describe("desktop sidebar persistence", () => {
   it("persists the collapse preference and updates the control's label", async () => {
     const user = userEvent.setup();
-    renderAt("/dashboard");
+    renderAt("/orders");
     const collapseBtn = screen.getByRole("button", {
       name: "Collapse sidebar",
     });
@@ -89,7 +99,7 @@ describe("desktop sidebar persistence", () => {
 
   it("falls back to expanded when the stored value is invalid", () => {
     localStorage.setItem(SIDEBAR_STORAGE_KEY, "garbage");
-    renderAt("/dashboard");
+    renderAt("/orders");
     expect(
       screen.getByRole("button", { name: "Collapse sidebar" }),
     ).toBeInTheDocument();
@@ -99,7 +109,7 @@ describe("desktop sidebar persistence", () => {
 describe("mobile navigation drawer", () => {
   it("opens from the header trigger and closes via the close control", async () => {
     const user = userEvent.setup();
-    renderAt("/dashboard");
+    renderAt("/orders");
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
     const dialog = screen.getByRole("dialog", { name: "Navigation" });
     expect(dialog).toBeInTheDocument();
@@ -111,7 +121,7 @@ describe("mobile navigation drawer", () => {
 
   it("closes on Escape and returns focus to the trigger", async () => {
     const user = userEvent.setup();
-    renderAt("/dashboard");
+    renderAt("/orders");
     const trigger = screen.getByRole("button", { name: "Open navigation" });
     await user.click(trigger);
     expect(
@@ -124,7 +134,7 @@ describe("mobile navigation drawer", () => {
 
   it("closes when a route is selected from the drawer", async () => {
     const user = userEvent.setup();
-    renderAt("/dashboard");
+    renderAt("/specimens");
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
     const dialog = screen.getByRole("dialog", { name: "Navigation" });
     await user.click(within(dialog).getByRole("link", { name: "Orders" }));

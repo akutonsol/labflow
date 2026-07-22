@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "../../components/layout/index.js";
 import { ModulePage } from "../../pages/ModulePage.js";
@@ -16,6 +16,40 @@ const FoundationPreview = lazy(() =>
     default: m.FoundationPreview,
   })),
 );
+
+/**
+ * The Operations Overview dashboard is a full buyer-facing feature (charts via
+ * Recharts, the data model, and TanStack Table). It is **code-split** so the
+ * main shell chunk and every non-dashboard route stay free of that weight; it
+ * loads only when `/dashboard` is visited.
+ */
+const OperationsDashboardPage = lazy(() =>
+  import("../../features/operations-dashboard/components/OperationsDashboardPage.js").then(
+    (m) => ({ default: m.OperationsDashboardPage }),
+  ),
+);
+
+/** Restrained in-shell fallback while a lazy feature route loads. */
+function ShellRouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-64 items-center justify-center text-sm text-fg-muted"
+    >
+      <span className="sr-only">Loading dashboard…</span>
+    </div>
+  );
+}
+
+/** Paths that render a real feature screen instead of the module placeholder. */
+const FEATURE_ROUTES: Record<string, ReactNode> = {
+  "/dashboard": (
+    <Suspense fallback={<ShellRouteFallback />}>
+      <OperationsDashboardPage />
+    </Suspense>
+  ),
+};
 
 /** Restrained, accessible fallback while the split chunk loads. */
 function RouteFallback() {
@@ -56,7 +90,7 @@ export function AppRoutes() {
           <Route
             key={item.path}
             path={item.path.slice(1)}
-            element={<ModulePage />}
+            element={FEATURE_ROUTES[item.path] ?? <ModulePage />}
           />
         ))}
         <Route path="*" element={<NotFound />} />

@@ -352,9 +352,61 @@ clock)` is a pure function of an injected `DashboardSource` (collections) and a
   timestamp comparison); attention lists expose `totalAvailable` alongside a
   documented `limit` (no silent truncation).
 
+## Operations Overview dashboard UI (Phase 2B)
+
+The first complete buyer-facing feature. It renders the Phase 2A model (over the
+rebalanced Northstar fixtures) as five KPI cards, three charts, and four
+attention panels, at `/dashboard`.
+
+```
+src/components/charts/            generic, domain-agnostic chart primitives
+  ChartPanel · ChartLegend · ChartTooltip · ChartEmptyState ·
+  AccessibleChartSummary · chartColors.ts (semantic var refs)
+src/features/operations-dashboard/
+  components/
+    OperationsDashboardPage.tsx   builds the model, composes the layout
+    DashboardDataContext.tsx      error boundary (safe, stack-free failure state)
+    DashboardKpiCard.tsx
+    TurnaroundTrendChart · SpecimensByDepartmentChart · WorkStatusChart
+    PriorityWorkQueue · RecentSpecimenActivity · EquipmentAttention ·
+    ExceptionAttentionFeed · AttentionPanel · format.ts
+  columns/priorityWorkQueueColumns.tsx
+  model/                          Phase 2A pure model (unchanged)
+```
+
+- **Model → view boundary.** `OperationsDashboardPage` calls the demo adapter
+  **once** (the only place that reaches demo data) and passes **narrow
+  view-model props** to presentational children. No child imports repositories,
+  `DEMO_DATASET`, or the aggregations; none recomputes a KPI or reads a clock.
+  Enforced by a source-scan test (`components/dashboard.test.tsx`). A buyer swaps
+  the data source by changing what the page builds (see `demoAdapter.ts`) — the
+  children are untouched.
+- **Generic charts, semantic colors.** Chart components live in
+  `src/components/charts/`, know nothing about the dashboard, and paint **only**
+  semantic CSS variables (`var(--lf-*)` via `chartColors.ts`) — never raw hex.
+  Category identity always comes from labels + a text legend, not color alone.
+- **Accessible charts.** Every chart's data is mirrored in a visually hidden
+  `AccessibleChartSummary` (a real `<table>`, the authoritative reading surface);
+  the SVG is `aria-hidden` and tooltips are supplemental. Recharts animation is
+  disabled (respects reduced motion; keeps rendering deterministic). The sr-only
+  summary is wrapped in a `sr-only` **div** (a table box ignores `width:1px`, so
+  wrapping prevents viewport overflow).
+- **No clinical derivation / no actions.** The UI only formats stored model
+  values; critical items use stored interpretation; there are no
+  acknowledge/resolve/verify/release controls, no refresh, no export, no
+  "live"/"real-time" language. Attention items are presentation-only.
+- **Route code-splitting.** `/dashboard` lazy-loads
+  `OperationsDashboardPage` behind `Suspense` (restrained in-shell fallback).
+  **Recharts loads only with the dashboard chunk**; TanStack Table sits in a
+  shared `data` chunk used by both `/dashboard` and `/foundation`; **Zod stays
+  absent from every browser chunk**; the main shell chunk is essentially
+  unchanged (+~0.9 kB for the route wiring). `/` still redirects to `/dashboard`
+  and the dashboard renders inside the AppShell with correct breadcrumbs.
+
 ## Out of scope (by design, for this phase)
 
-Charts and laboratory workflow screens are intentionally not implemented.
-Operational routes render intentional placeholders; the `preview/` screen (now at
-`/foundation`) validates the design foundation and the data primitives. The
-Phase 2A dashboard **model** exists but has no UI, charts, or route yet.
+Laboratory workflow feature screens (orders, specimens, results, QC, inventory,
+equipment, analytics) are intentionally not implemented — those routes still
+render the metadata-driven placeholder. `/dashboard` is the one live feature
+route; the `preview/` screen (`/foundation`) validates the design foundation and
+the data/chart primitives.

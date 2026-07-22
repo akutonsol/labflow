@@ -59,6 +59,7 @@ const ENTRIES = [
   resolve(SRC, "components/status/index.ts"),
   resolve(SRC, "components/display/index.ts"),
   resolve(SRC, "components/data/index.ts"),
+  resolve(SRC, "components/charts/index.ts"),
   resolve(SRC, "preview/FoundationPreview.tsx"),
 ];
 

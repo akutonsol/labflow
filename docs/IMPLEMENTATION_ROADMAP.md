@@ -69,8 +69,12 @@ primitives underpin everything.
   fictional story, so the **demo fixtures** (not the formulas) were re-authored
   to a busy-but-healthy profile with a deterministic operational-balance checker.
   See DEMO_DATA.md "Northstar's intended operational profile".
-- **2B — UI (next):** KPI row; three charts (Recharts); four attention panels;
-  responsive assembly — all consuming the 2A `OperationsDashboardModel`.
+- **2B — UI (done):** five KPI cards, three Recharts visualizations, and four
+  attention panels at a lazy-loaded `/dashboard`, consuming the 2A
+  `OperationsDashboardModel` through narrow view-model props. Generic chart
+  primitives live in `src/components/charts/`; Recharts is isolated to the
+  dashboard chunk; Zod stays out of the browser. See ARCHITECTURE.md
+  "Operations Overview dashboard UI".
 - High-risk: aggregation correctness (must match module lists) — mitigated in 2A
   by exact, unit-tested definitions and a Northstar integration test.
 

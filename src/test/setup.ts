@@ -39,6 +39,19 @@ if (typeof globalThis.window !== "undefined") {
   });
 }
 
+// jsdom has no ResizeObserver, which Recharts' ResponsiveContainer constructs.
+// Provide a no-op stub so charts mount in tests (they render at 0×0 and we assert
+// on their accessible text summaries/legends, not the SVG geometry).
+if (typeof globalThis.ResizeObserver === "undefined") {
+  class ResizeObserverStub {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  globalThis.ResizeObserver =
+    ResizeObserverStub as unknown as typeof ResizeObserver;
+}
+
 // Unmount React trees between tests to keep the jsdom DOM isolated.
 afterEach(() => {
   cleanup();
