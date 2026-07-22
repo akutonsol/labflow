@@ -58,6 +58,12 @@ export default tseslint.config(
       "src/features/orders/list/columns/**/*.{ts,tsx}",
       "src/features/orders/detail/components/**/*.{ts,tsx}",
       "src/features/orders/detail/columns/**/*.{ts,tsx}",
+      // Create-order UI stays Zod-free: it consumes the schema/resolver only
+      // through the model barrel (a relative import) and @hookform/resolvers,
+      // never `zod` or a schema module directly. The schema factory lives under
+      // model/ (formSchema.ts) — the sole in-feature Zod importer.
+      "src/features/orders/create/components/**/*.{ts,tsx}",
+      "src/features/orders/create/columns/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

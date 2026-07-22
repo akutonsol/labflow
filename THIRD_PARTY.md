@@ -14,18 +14,18 @@ and must be preserved when redistributing source.
 
 ## Runtime dependencies (bundled in production)
 
-| Package                    | Purpose                             | License     | Source                                             | Attribution                                                    | Bundled                      |
-| -------------------------- | ----------------------------------- | ----------- | -------------------------------------------------- | -------------------------------------------------------------- | ---------------------------- |
-| react                      | UI library                          | MIT         | https://github.com/facebook/react                  | Keep MIT license text                                          | Yes                          |
-| react-dom                  | React DOM renderer                  | MIT         | https://github.com/facebook/react                  | Keep MIT license text                                          | Yes                          |
-| react-router-dom           | Client-side routing                 | MIT         | https://github.com/remix-run/react-router          | Keep MIT license text                                          | Yes                          |
-| @tanstack/react-table      | Headless table state (DataTable)    | MIT         | https://github.com/TanStack/table                  | Keep MIT license text                                          | Yes (lazy /foundation chunk) |
-| recharts                   | Charting (dashboard visualizations) | MIT         | https://github.com/recharts/recharts               | Keep MIT license text                                          | Yes (lazy /dashboard chunk)  |
-| react-hook-form            | Form state                          | MIT         | https://github.com/react-hook-form/react-hook-form | Keep MIT license text                                          | If imported                  |
-| zod                        | Schema validation                   | MIT         | https://github.com/colinhacks/zod                  | Keep MIT license text                                          | If imported                  |
-| @hookform/resolvers        | RHF ↔ Zod bridge                    | MIT         | https://github.com/react-hook-form/resolvers       | Keep MIT license text                                          | If imported                  |
-| lucide-react               | Icon set                            | ISC         | https://github.com/lucide-icons/lucide             | Keep ISC license text                                          | Yes (tree-shaken)            |
-| @fontsource-variable/inter | Inter Variable font (self-hosted)   | SIL OFL-1.1 | https://github.com/fontsource/font-files           | **Keep OFL-1.1 license text; do not sell the font on its own** | Yes (woff2)                  |
+| Package                    | Purpose                                                  | License     | Source                                             | Attribution                                                    | Bundled                      |
+| -------------------------- | -------------------------------------------------------- | ----------- | -------------------------------------------------- | -------------------------------------------------------------- | ---------------------------- |
+| react                      | UI library                                               | MIT         | https://github.com/facebook/react                  | Keep MIT license text                                          | Yes                          |
+| react-dom                  | React DOM renderer                                       | MIT         | https://github.com/facebook/react                  | Keep MIT license text                                          | Yes                          |
+| react-router-dom           | Client-side routing                                      | MIT         | https://github.com/remix-run/react-router          | Keep MIT license text                                          | Yes                          |
+| @tanstack/react-table      | Headless table state (DataTable)                         | MIT         | https://github.com/TanStack/table                  | Keep MIT license text                                          | Yes (lazy /foundation chunk) |
+| recharts                   | Charting (dashboard visualizations)                      | MIT         | https://github.com/recharts/recharts               | Keep MIT license text                                          | Yes (lazy /dashboard chunk)  |
+| react-hook-form            | Form state (Create Order workflow)                       | MIT         | https://github.com/react-hook-form/react-hook-form | Keep MIT license text                                          | Yes (lazy /orders/new chunk) |
+| zod                        | Schema validation (Create Order + data-integrity checks) | MIT         | https://github.com/colinhacks/zod                  | Keep MIT license text                                          | Yes (lazy /orders/new chunk) |
+| @hookform/resolvers        | RHF ↔ Zod bridge (Create Order)                          | MIT         | https://github.com/react-hook-form/resolvers       | Keep MIT license text                                          | Yes (lazy /orders/new chunk) |
+| lucide-react               | Icon set                                                 | ISC         | https://github.com/lucide-icons/lucide             | Keep ISC license text                                          | Yes (tree-shaken)            |
+| @fontsource-variable/inter | Inter Variable font (self-hosted)                        | SIL OFL-1.1 | https://github.com/fontsource/font-files           | **Keep OFL-1.1 license text; do not sell the font on its own** | Yes (woff2)                  |
 
 > **Fonts:** Inter is licensed under the SIL Open Font License 1.1. It is
 > redistributable inside a product like LabFlow, but the OFL text must travel

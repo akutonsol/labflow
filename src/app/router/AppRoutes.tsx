@@ -51,6 +51,18 @@ const OrderDetailsPage = lazy(() =>
   ),
 );
 
+/**
+ * Create Order is an interactive, frontend-only demonstration workflow (React
+ * Hook Form + Zod). It is **code-split** so its form + validation weight (and
+ * Zod) load only when `/orders/new` is visited — never on the list, detail, or
+ * dashboard routes.
+ */
+const CreateOrderPage = lazy(() =>
+  import("../../features/orders/create/components/CreateOrderPage.js").then(
+    (m) => ({ default: m.CreateOrderPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -113,6 +125,15 @@ export function AppRoutes() {
       />
       <Route element={<AppShell />}>
         <Route index element={<Navigate to={DEFAULT_PATH} replace />} />
+        {/* Static create route ranks above the dynamic detail route. */}
+        <Route
+          path="orders/new"
+          element={
+            <Suspense fallback={<ShellRouteFallback label="Loading form…" />}>
+              <CreateOrderPage />
+            </Suspense>
+          }
+        />
         {/* Dynamic detail routes (more specific than their list route). */}
         <Route
           path="orders/:orderId"

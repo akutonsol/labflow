@@ -45,16 +45,17 @@ clinical-validation, or production-readiness claims**.
 These render, animate, and read realistically, but take **no** real action and
 are labeled honestly in the UI:
 
-| Item                                   | Behavior in template                                |
-| -------------------------------------- | --------------------------------------------------- |
-| Result verification / release controls | UI only; no clinical release occurs                 |
-| Critical-result acknowledgement        | UI only; no alerting occurs                         |
-| User / role management                 | edits local demo state only; no real accounts       |
-| Equipment maintenance actions          | UI only; no scheduling/servicing                    |
-| Inventory adjustments                  | edits local demo state only                         |
-| Sign-in & password recovery            | navigates; **no authentication**                    |
-| Report generation                      | renders a print-style preview only                  |
-| Search & notifications (header)        | search is "planned"; notifications show empty state |
+| Item                                   | Behavior in template                                                                                                                                                                                     |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create order (`/orders/new`, Phase 3C) | interactive 4-step form (RHF+Zod); completing it saves **nothing** — no dataset mutation, Orders-list entry, storage, or network. Does not even edit local demo state. Labeled "no order will be saved." |
+| Result verification / release controls | UI only; no clinical release occurs                                                                                                                                                                      |
+| Critical-result acknowledgement        | UI only; no alerting occurs                                                                                                                                                                              |
+| User / role management                 | edits local demo state only; no real accounts                                                                                                                                                            |
+| Equipment maintenance actions          | UI only; no scheduling/servicing                                                                                                                                                                         |
+| Inventory adjustments                  | edits local demo state only                                                                                                                                                                              |
+| Sign-in & password recovery            | navigates; **no authentication**                                                                                                                                                                         |
+| Report generation                      | renders a print-style preview only                                                                                                                                                                       |
+| Search & notifications (header)        | search is "planned"; notifications show empty state                                                                                                                                                      |
 
 ## Honesty rules for the product page & docs
 

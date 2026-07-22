@@ -387,6 +387,49 @@ it usably (`detail/model/activityCategories.ts`):
 - The filter is a labelled `role="group"` of `aria-pressed` toggle buttons — not
   a tablist (it filters one list; it does not navigate independent panels).
 
+## Create order (`/orders/new`)
+
+An interactive **presentation-only** workflow — a single React Hook Form across
+four steps (Patient & client → Tests → Collection details → Review) validated by
+Zod. Completing it **saves nothing**: no dataset mutation, no Orders-list entry,
+no repository write, no storage, no network request, and no invented order id.
+
+| Concern                           | File                                                                       |
+| --------------------------------- | -------------------------------------------------------------------------- |
+| Option lists (patients, tests, …) | `src/features/orders/create/model/buildCreateOrderOptions.ts`              |
+| Validation schema                 | `src/features/orders/create/model/formSchema.ts` (only Zod importer)       |
+| Review projection                 | `src/features/orders/create/model/review.ts`                               |
+| Demo adapter + defaults           | `src/features/orders/create/model/demoAdapter.ts`                          |
+| Form orchestration                | `src/features/orders/create/components/CreateOrderPage.tsx`                |
+| Steps + completion                | `src/features/orders/create/components/*Step.tsx`, `OrderDemoComplete.tsx` |
+| Reusable form primitives          | `src/components/forms/*`, `src/components/ui/Stepper/*`                    |
+
+- **Add or change a field:** extend `CreateOrderFormValues` (`model/types.ts`),
+  add its validation to the `createOrderFormSchema(options)` factory, add a neutral
+  default in `createOrderDefaults`, add the control to the relevant step, and list
+  its field name in `STEP_FIELDS` (and `FIELD_ID` for focus). The schema is the
+  single source of validation truth; steps never validate ad hoc.
+- **Keep Zod out of the UI:** only `model/formSchema.ts` imports `zod`. The page
+  imports the compiled schema through the model barrel and `@hookform/resolvers/zod`
+  — never `zod` or a schema module directly. ESLint enforces this on
+  `create/components/**` and `create/columns/**`.
+- **Reading validation results imperatively:** the orchestrator reads errors via
+  `getFieldState(name)` (live control state) inside handlers, because RHF's
+  `formState.errors` proxy only reflects the latest validation on the next render.
+  Inline field errors are read in the subscribed child render as normal.
+- **Replace the demonstration with a real submit:** reimplement `createOrderSource()`
+  in `create/model/demoAdapter.ts` to assemble options from your API, keep the pure
+  builder/schema/review, and replace the `onValid` handler in `CreateOrderPage`
+  (which currently only sets the completion review) with a `POST /orders` call —
+  then route to the created order instead of rendering `OrderDemoComplete`.
+
+> **Example prompt for an AI assistant:** _"Connect LabFlow's Create Order
+> workflow to `POST /orders`, validate the response, preserve the existing
+> four-step form and error handling, and replace the demonstration completion
+> screen with the created-order route."_ → edit `createOrderSource()` (for option
+> data) and the `onValid` handler in `CreateOrderPage.tsx`; leave the schema,
+> steps, review projection, stepper, and form primitives untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

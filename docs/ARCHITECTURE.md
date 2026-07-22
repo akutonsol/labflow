@@ -507,10 +507,75 @@ src/features/orders/detail/
   reuse the shared TanStack `data` chunk, load no Recharts, and keep Zod out of
   the browser. No editing/cancellation/creation/transition behavior exists.
 
+## Create order (Phase 3C)
+
+An interactive, **frontend-only** Create Order workflow at `/orders/new`: a
+single React Hook Form across four steps, Zod validation, and an honest
+completion state. It is the first screen that accepts input — and it deliberately
+persists **nothing**.
+
+```
+src/features/orders/create/
+  model/
+    types.ts               option/form/review contracts (Zod-free, entity types only)
+    buildCreateOrderOptions.ts  pure builder: patients/clients/providers/sites/tests/panels
+    formSchema.ts          the ONLY in-feature Zod importer (schema factory over options)
+    review.ts              buildOrderReview — resolves + groups selected tests by department
+    demoAdapter.ts         the ONLY create file that reaches DEMO_DATASET; neutral defaults
+    index.ts
+  components/
+    CreateOrderPage.tsx    orchestrator: one useForm, per-step trigger, focus + summary
+    CreateOrderStepper.tsx · PatientClientStep · TestSelectionStep ·
+    CollectionDetailsStep · ReviewOrderStep · OrderDemoComplete · SelectedTestsSummary
+  createOrderModel.test.ts · createOrder.test.tsx
+```
+
+- **Truthfulness boundary (the whole point).** Completing the workflow never
+  mutates `DEMO_DATASET`, adds to the Orders list, writes a repository, touches
+  local/session storage, sends a network request, or invents a persisted order
+  id. The Review step and the completion screen say so in plain language
+  ("Interactive demonstration — no order will be saved"; "Nothing was written to
+  the Orders list, no record was created, and no network request was made"). A
+  test asserts the Orders list still holds 28 orders and that `fetch`/
+  `Storage.setItem` are never called.
+- **Single form, four steps.** One `useForm` with `zodResolver`, `mode:
+"onTouched"`, and default `shouldUnregister: false` (unmounted-step values are
+  retained). `Next` runs `trigger(STEP_FIELDS[step])`; an invalid step renders a
+  focusable `FormErrorSummary` (each item links to its field), moves focus to the
+  first invalid control, and blocks advancement. The stepper only exposes
+  already-reached steps; future steps are inert. Submit exists solely on Review.
+- **Reading freshly-committed errors.** RHF's `formState.errors` proxy syncs on
+  the next render, so the orchestrator reads errors through `getFieldState(name)`
+  (live control state) inside its handlers — otherwise the summary/focus would
+  reflect the previous click. Inline field errors come from the subscribed child
+  render as usual.
+- **Options boundary + safe failure.** `buildDemoCreateOrderOptions()` builds the
+  option lists once at the page boundary; a missing organization/facility or a
+  broken relationship throws `CreateOrderOptionsError`, caught by the page's error
+  boundary (stack-free state). Clients with **no** referring provider are excluded
+  so the flow never dead-ends. Defaults are deterministic (date `DEMO_TODAY`, time
+  `09:30`, priority `routine`, destination = the single facility) — no wall clock.
+- **Privacy-conscious options.** A `PatientOption` carries only display name,
+  patient id, date of birth, and administrative sex — never contact, insurance,
+  identifiers, or history.
+- **Reusable form primitives.** Domain-agnostic `FormField` (label/description/
+  error + `aria-describedby`/`aria-invalid` wiring, required conveyed via a
+  described-by "Required" so the `<label>` text stays the field name), `TextInput`,
+  `Select`, `Textarea` (live char counter), `Checkbox`, and `FormErrorSummary`
+  live in `components/forms/`; a generic `Stepper` lives in `components/ui/`. None
+  know anything about Orders or import Zod.
+- **Code-split; Zod isolated.** `/orders/new` lazy-loads its own chunk — the
+  **only** browser chunk that carries Zod, React Hook Form, and
+  `@hookform/resolvers`. The list, detail, dashboard, and main shell chunks stay
+  free of all three (verified against the built bundle). Enforced by ESLint
+  (Zod-free UI/columns, the schema factory under `model/` excepted) and a
+  source-scan test.
+
 ## Out of scope (by design, for this phase)
 
 The remaining workflow screens (specimens, results, QC, inventory, equipment,
 analytics) are not implemented — those routes still render the metadata-driven
-placeholder. `/dashboard`, `/orders`, and `/orders/:orderId` are the live feature
-routes; the `preview/` screen (`/foundation`) validates the design foundation and
-the data/chart primitives.
+placeholder. `/dashboard`, `/orders`, `/orders/:orderId`, and `/orders/new` are
+the live feature routes; the `preview/` screen (`/foundation`) validates the
+design foundation and the data/chart primitives. Create Order is an interactive
+presentation only — it does not create, persist, or transmit an order.

@@ -95,6 +95,12 @@ primitives underpin everything.
 - **3B.1 — Activity usability (done):** presentation-only category filtering +
   progressive disclosure (latest 20, "show all N") on the Activity tab; the
   derived timeline model is unchanged and complete.
+- **3C — Create order (done):** an interactive, **presentation-only** four-step
+  workflow at a lazy `/orders/new` (React Hook Form + Zod), with reusable form
+  primitives (`components/forms/*`) and a generic `Stepper`. Completing it saves
+  nothing — no dataset mutation, Orders-list entry, storage, network request, or
+  invented id — and says so plainly. Zod/RHF are isolated to the create chunk. See
+  CUSTOMIZATION.md "Create order".
 
 ### Phase 4 — Specimens & accessioning
 

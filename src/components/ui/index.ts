@@ -19,6 +19,8 @@ export type {
 } from "./Menu/index.js";
 export { Tabs, TabPanel } from "./Tabs/Tabs.js";
 export type { TabsProps, TabPanelProps, TabDefinition } from "./Tabs/Tabs.js";
+export { Stepper } from "./Stepper/Stepper.js";
+export type { StepperProps, StepperStep } from "./Stepper/Stepper.js";
 export { DescriptionList } from "./DescriptionList/DescriptionList.js";
 export type {
   DescriptionListProps,
