@@ -53,8 +53,9 @@ so far: the **operations dashboard** (`/dashboard`), the **orders list**
 (`/orders`), **order details** (`/orders/:orderId`), the interactive
 presentation-only **create-order** workflow (`/orders/new`), the read-only
 **test catalog browser** (`/orders/test-catalog`), the read-only **specimen
-list** (`/specimens`), and the presentation-only **accessioning workspace**
-(`/specimens/accessioning`). The remaining operational routes render intentional
+list** (`/specimens`), the presentation-only **accessioning workspace**
+(`/specimens/accessioning`), and the read-only **specimen detail** record
+(`/specimens/:specimenId`). The remaining operational routes render intentional
 module placeholders. The standalone **design foundation preview** lives at
 `/foundation`.
 

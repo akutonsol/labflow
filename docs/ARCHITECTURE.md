@@ -748,19 +748,83 @@ src/features/specimens/accessioning/
   it reuses only the shared design primitives. Enforced by ESLint (Zod-free UI) and
   a source-scan test.
 - **Route precedence.** `specimens/accessioning` is a **static** child registered
-  above the dynamic routes; a future `specimens/:specimenId` (Phase 4C) MUST rank
+  above the dynamic routes; the dynamic `specimens/:specimenId` (Phase 4C) ranks
   after it so it is never captured. The specimen list header links here as its
   primary action.
 
+## Specimen detail (Phase 4C)
+
+A **read-only** specimen record at the dynamic route `/specimens/:specimenId`,
+with URL-driven tabs — the end of the Specimens module. Same `model → adapter →
+UI` boundary as the order detail.
+
+```
+src/features/specimens/detail/
+  model/
+    types.ts               view-model + lookup + source contracts (Zod-free)
+    buildSpecimenDetailModel.ts  resolves relations; found / not-found / throws
+    activity.ts            derives the timeline from stored timestamps
+    demoAdapter.ts         the ONLY detail file that reaches DEMO_DATASET
+    index.ts
+  components/
+    SpecimenDetailsPage.tsx   route param → lookup; header + tabs; safe states
+    SpecimenOverview · SpecimenTestsWork · SpecimenAliquots · SpecimenActivityTimeline
+  specimenDetailModel.test.ts · specimenDetail.test.tsx
+```
+
+- **Lookup contract.** `buildDemoSpecimenDetailLookup(specimenId)` returns a
+  discriminated `{ kind: "found", model } | { kind: "not-found", specimenId }`;
+  an unknown id falls to a feature-level **not-found** state (never a fabricated
+  specimen), and a **broken required relationship** of an existing specimen throws
+  `SpecimenDetailModelError`, caught by the page's error boundary (stack-free).
+  Optional relationships (aliquots, work items, results, equipment) are explicitly
+  optional and render coherent empty states.
+- **Privacy + result withholding.** Rows carry a fictional patient display name +
+  demo id only — never DOB, sex, MRN, contact, insurance, diagnosis, or history.
+  The model reads only result **workflow status** (and presence) — never a result
+  value, unit, reference range, or interpretation. Those are reserved for the
+  dedicated Results module.
+- **URL-driven tabs.** Overview / Tests & work / Aliquots / Activity via the
+  generic `Tabs` (`?tab=`, default `overview` omitted; invalid → overview; unrelated
+  params preserved; back/forward restores). One tablist; no nested tabs.
+- **Overview** — restrained sections (identity, order & patient, collection,
+  laboratory routing) over stored facts only; "Not recorded" for absent
+  timestamps. No derived acceptability, turnaround compliance, or lateness.
+- **Tests & work** — a compact semantic list (not a DataTable) of ordered tests
+  with stored work/result **status** badges, stored equipment name, and stored
+  operational exception; an honest "Not started" / "No result recorded" state
+  where absent. No values, no verify/release/rerun/equipment controls.
+- **Aliquots** — stored aliquots only (id, label, status, created, storage); a
+  polished empty state for the common no-aliquot case (no "Create aliquot").
+- **Activity timeline** — a deterministic, read-only list **derived from stored
+  timestamps** in `activity.ts` (specimen collected/received/accessioned/completed,
+  aliquot created, work queued/started/completed, result entered/verified/released).
+  An event is emitted **only** when its timestamp exists; nothing is invented (no
+  users, devices, scanners, locations, reasons); newest first with a stable
+  tie-break; no wall clock. Progressive disclosure (latest 12, "show all") keeps
+  rich specimens compact (the richest has 28 events); a **category filter is
+  omitted** (a single specimen has too few categories to warrant one). A visible
+  caveat states it is derived demonstration data, **not** an audit trail, immutable
+  history, compliance record, chain of custody, or real-time tracker. The timeline
+  is self-contained — it does **not** import Orders-feature internals.
+- **Entry points.** The specimen list's **Accession** cell is now a `<Link>` to
+  `/specimens/:specimenId` (the Order link is preserved; rows stay non-clickable);
+  the accessioning workspace's selected-specimen header gains a restrained "View
+  specimen details" link. No mutation action was added to either.
+- **Code-split; no Zod/RHF/Recharts/TanStack.** `/specimens/:specimenId`
+  lazy-loads its own chunk (verified against the built bundle) — the detail uses
+  custom semantic lists, not the DataTable. Enforced by ESLint (Zod-free UI) and a
+  source-scan test.
+
 ## Out of scope (by design, for this phase)
 
-The remaining workflow screens (results, QC, inventory, equipment, analytics),
-plus `/specimens/:specimenId` (specimen detail/timeline) and any real
-accessioning persistence, are not implemented — those routes still render the
-metadata-driven placeholder. `/dashboard`, `/orders`, `/orders/:orderId`,
-`/orders/new`, `/orders/test-catalog`, `/specimens`, and
-`/specimens/accessioning` are the live feature routes; the `preview/` screen
-(`/foundation`) validates the design foundation and the data/chart primitives.
-Create Order and the Accessioning workspace are interactive presentations only
-(they create, persist, and transmit nothing); the Test Catalog and Specimen list
-are read-only browsers (they mutate, configure, and persist nothing).
+The remaining workflow screens (work queues, results, QC, inventory, equipment,
+analytics) and any real specimen persistence are not implemented — those routes
+still render the metadata-driven placeholder. `/dashboard`, `/orders`,
+`/orders/:orderId`, `/orders/new`, `/orders/test-catalog`, `/specimens`,
+`/specimens/accessioning`, and `/specimens/:specimenId` are the live feature
+routes; the `preview/` screen (`/foundation`) validates the design foundation and
+the data/chart primitives. Create Order and the Accessioning workspace are
+interactive presentations only (they create, persist, and transmit nothing); the
+Test Catalog, Specimen list, and Specimen detail are read-only browsers (they
+mutate, configure, and persist nothing).

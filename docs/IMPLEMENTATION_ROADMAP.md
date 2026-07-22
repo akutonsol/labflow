@@ -127,6 +127,14 @@ primitives underpin everything.
   Completing it saves nothing (dataset byte-identical; no status/accession/aliquot/
   network/storage change, proven by a behavioral test). No Zod/RHF/Recharts/TanStack
   in its chunk. See CUSTOMIZATION.md "Accessioning workspace".
+- **4C — Specimen detail (done):** a **read-only** record at a lazy dynamic
+  `/specimens/:specimenId` with URL-driven tabs (Overview / Tests & work /
+  Aliquots / Activity, `?tab=`), a found/not-found/model-error contract, and a
+  deterministic derived activity timeline (stored timestamps only, newest-first,
+  progressive disclosure, no audit-trail claim). Result **values/ranges/
+  interpretation are withheld** (workflow status only). The specimen list Accession
+  and the accessioning panel now link here. No mutation; no Zod/RHF/Recharts/
+  TanStack in its chunk. See CUSTOMIZATION.md "Specimen detail".
 
 ### Phase 5 — Work queues
 

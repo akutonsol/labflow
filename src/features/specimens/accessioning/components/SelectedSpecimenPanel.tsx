@@ -148,6 +148,12 @@ export function SelectedSpecimenPanel({
           </div>
           <WorkflowStatusBadge workflow="specimen" status={row.status} />
         </div>
+        <Link
+          to={`/specimens/${row.specimenId}`}
+          className="w-fit rounded-sm text-sm font-medium text-brand-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          View specimen details
+        </Link>
         <DescriptionList
           columns={2}
           items={[

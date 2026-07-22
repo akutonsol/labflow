@@ -74,9 +74,15 @@ export const specimenColumns: ColumnDef<SpecimenListRow>[] = [
   {
     accessorKey: "accessionNumber",
     header: "Accession",
-    enableHiding: false, // essential (and not a link in 4A)
+    enableHiding: false, // essential
     cell: ({ row }) => (
-      <EntityIdentifier value={row.original.accessionNumber} />
+      <Link
+        to={`/specimens/${row.original.specimenId}`}
+        className={ORDER_LINK_CLASS}
+        aria-label={`View specimen ${row.original.accessionNumber}`}
+      >
+        <EntityIdentifier value={row.original.accessionNumber} />
+      </Link>
     ),
     meta: { visibilityLabel: "Accession", minWidth: "11rem" },
   },

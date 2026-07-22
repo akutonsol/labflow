@@ -132,18 +132,23 @@ describe("specimens page", () => {
     expect(bodyRows()).toHaveLength(10);
   });
 
-  it("33/34/35. accession is not a link; order links to detail; rows not clickable", () => {
+  it("33/34/35. accession links to specimen detail; order links to detail; rows not clickable", () => {
     renderSpecimens();
     const links = within(table()).getAllByRole("link");
     expect(links.length).toBeGreaterThan(0);
+    // Every link is an accession → /specimens/:id or an order → /orders/:id.
     for (const link of links) {
-      expect(link.getAttribute("href")).toMatch(/^\/orders\/ORD-DEMO-/);
-      expect(link.getAttribute("aria-label")).toMatch(/^View order /);
+      const href = link.getAttribute("href") ?? "";
+      const label = link.getAttribute("aria-label") ?? "";
+      expect(href).toMatch(/^\/(specimens\/SPC-DEMO-|orders\/ORD-DEMO-)/);
+      expect(label).toMatch(/^View (specimen|order) /);
     }
-    // Accession numbers are not links.
-    expect(
-      within(table()).queryByRole("link", { name: /ACC-DEMO-/ }),
-    ).toBeNull();
+    // The Accession is now a link to the specimen detail route (Phase 4C).
+    const acc = within(table()).getAllByRole("link", {
+      name: /^View specimen ACC-DEMO-/,
+    });
+    expect(acc.length).toBeGreaterThan(0);
+    expect(acc[0]!.getAttribute("href")).toMatch(/^\/specimens\/SPC-DEMO-/);
     for (const r of within(table()).getAllByRole("row"))
       expect(r.getAttribute("role")).not.toBe("button");
   });

@@ -590,6 +590,59 @@ or label print.
 > handler in `AccessioningPage`/`SelectedSpecimenPanel`; leave the builder,
 > filters, validator, queue, and privacy-conscious projection untouched.
 
+## Specimen detail (`/specimens/:specimenId`)
+
+A **read-only** specimen record with URL-driven tabs. It shows no result values
+and offers no specimen actions.
+
+| Concern               | File                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| Detail model + lookup | `src/features/specimens/detail/model/buildSpecimenDetailModel.ts`                                   |
+| Activity derivation   | `src/features/specimens/detail/model/activity.ts`                                                   |
+| Demo adapter          | `src/features/specimens/detail/model/demoAdapter.ts`                                                |
+| Page + `?tab=` state  | `src/features/specimens/detail/components/SpecimenDetailsPage.tsx`                                  |
+| Tab bodies            | `.../components/{SpecimenOverview,SpecimenTestsWork,SpecimenAliquots,SpecimenActivityTimeline}.tsx` |
+
+- **Route + tabs:** `/specimens/:specimenId` with `?tab=overview|tests|aliquots|activity`
+  (default `overview` omitted; invalid → overview; unrelated params preserved).
+  The static `specimens/accessioning` route is registered **above** this dynamic
+  route in `AppRoutes` — keep that ordering so accessioning is never captured.
+- **Relationship resolution:** `buildSpecimenDetailLookup(source, id)` resolves the
+  order, patient, site, facility, department, ordered tests → definitions, work
+  items, results, equipment, and aliquots. An unknown id returns
+  `{ kind: "not-found" }`; a broken **required** relationship throws
+  `SpecimenDetailModelError` (caught by the page boundary). Optional relationships
+  render empty states.
+- **Why result values are withheld:** the model reads only result **workflow
+  status** (and presence). Values, units, reference ranges, and interpretation
+  belong to the dedicated Results module and are deliberately not surfaced here.
+- **Activity derivation rules:** an event is emitted only when its stored timestamp
+  exists; nothing is inferred from an "ideal" workflow, and no users/devices/
+  scanners/locations/reasons are invented. Newest first, deterministic tie-break,
+  demo-clock parsing (no wall clock). It is **not** an audit trail — the UI says so.
+- **Add a field:** extend the relevant view-model type (`model/types.ts`), populate
+  it in `buildSpecimenDetailModel`, and surface it in the matching tab component.
+  Keep it read-only and privacy-conscious.
+- **Replace the demo data with an API:** reimplement `specimenDetailSource()` in
+  `detail/model/demoAdapter.ts` to assemble a `SpecimenDetailSource` from
+  `GET /specimens/:id` (and the related collections); keep calling
+  `buildSpecimenDetailLookup`. No component changes.
+- **Where future specimen actions belong / mutation-free rule:** the list and
+  detail components must stay **mutation-free**. A real accept/reject/recollect/
+  aliquot/transition capability belongs behind a separate, authorized service and
+  a dedicated action surface — never wired into these read-only views.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow specimen-details
+> feature to a real specimen API. Preserve the detail model, privacy-conscious
+> projection, canonical workflow vocabulary, accessible URL-driven tabs,
+> relationship error handling, and read-only activity presentation. Replace only
+> the demo adapter. Do not add specimen transitions, accessioning, rejection,
+> recollection, aliquot creation, barcode scanning, label printing, result values,
+> or audit-log claims unless each capability is separately specified, authorized,
+> secured, tested, and documented."_ → reimplement `specimenDetailSource()` in
+> `detail/model/demoAdapter.ts`; leave the builder, activity derivation, tabs, and
+> the privacy-conscious projection untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

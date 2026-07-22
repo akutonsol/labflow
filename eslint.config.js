@@ -76,6 +76,9 @@ export default tseslint.config(
       // the generic form primitives + a pure validator (no RHF/Zod). The adapter
       // (the sole data boundary) lives under model/ and is not here.
       "src/features/specimens/accessioning/components/**/*.{ts,tsx}",
+      // Specimen detail UI: read-only, presentational, Zod-free. The adapter
+      // (the sole data boundary) lives under model/ and is not here.
+      "src/features/specimens/detail/components/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

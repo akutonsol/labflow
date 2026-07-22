@@ -98,6 +98,18 @@ const AccessioningPage = lazy(() =>
   ),
 );
 
+/**
+ * Specimen details is a dynamic (`/specimens/:specimenId`) read-only lazy
+ * feature. It is code-split separately; it carries no Recharts, no Zod, and no
+ * RHF, and reuses the shared `data` chunk. Its route is registered AFTER the
+ * static `specimens/accessioning` route so that never resolves here.
+ */
+const SpecimenDetailsPage = lazy(() =>
+  import("../../features/specimens/detail/components/SpecimenDetailsPage.js").then(
+    (m) => ({ default: m.SpecimenDetailsPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -184,8 +196,8 @@ export function AppRoutes() {
             </Suspense>
           }
         />
-        {/* Static child of /specimens — MUST rank above a future
-            `specimens/:specimenId` (Phase 4C) so it is never captured by it. */}
+        {/* Static child of /specimens — MUST rank above the dynamic
+            `specimens/:specimenId` below so it is never captured by it. */}
         <Route
           path="specimens/accessioning"
           element={
@@ -196,7 +208,18 @@ export function AppRoutes() {
             </Suspense>
           }
         />
-        {/* Dynamic detail routes (more specific than their list route). */}
+        {/* Dynamic detail routes (more specific than their list route; ranked
+            after the static `specimens/accessioning` route above). */}
+        <Route
+          path="specimens/:specimenId"
+          element={
+            <Suspense
+              fallback={<ShellRouteFallback label="Loading specimen…" />}
+            >
+              <SpecimenDetailsPage />
+            </Suspense>
+          }
+        />
         <Route
           path="orders/:orderId"
           element={
