@@ -99,13 +99,20 @@ describe("QC overview — chart, attention, recent runs, lots", () => {
       expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
   });
 
-  it("shows the recent-runs table with stored measurement/status; no row links", () => {
+  it("shows the recent-runs table with stored measurement/status; run id links to detail", () => {
     renderQc();
     const table = screen.getByRole("table", { name: /Recent QC runs/i });
     // A stored measurement is shown (QC-DEMO-001 observed 92).
     expect(within(table).getByText("92", { exact: false })).toBeInTheDocument();
-    // Rows are not links.
-    expect(within(table).queryAllByRole("link")).toHaveLength(0);
+    // The run id is a descriptive link to its detail route; rows are not clickable.
+    const detailLinks = within(table)
+      .getAllByRole("link")
+      .filter((a) =>
+        a.getAttribute("href")?.startsWith("/quality-control/runs/"),
+      );
+    expect(detailLinks.length).toBeGreaterThan(0);
+    for (const tr of within(table).getAllByRole("row"))
+      expect(tr.closest("a")).toBeNull();
   });
 
   it("shows control-lot context with stored status + expiry (no days-remaining)", () => {

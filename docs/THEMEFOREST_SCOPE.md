@@ -33,6 +33,7 @@ clinical-validation, or production-readiness claims**.
 | Order report preview (read-only, print-optimized; browser print only)        | Built (Phase 6D) |
 | Quality control overview (read-only: stored-status distribution + filters)   | Built (Phase 7A) |
 | QC runs registry (read-only: stored runs, sortable table, search/filters)    | Built (Phase 7B) |
+| QC run detail (read-only: stored measurement/relationships/activity)         | Built (Phase 7C) |
 | Reusable UI patterns (tables, charts, badges, forms, dialogs, …)             | Phase 1          |
 | Coherent fictional dataset (fixtures + repositories)                         | Phase 1          |
 | Dashboards & analytics computed from fixtures                                | Phases 2, 10     |

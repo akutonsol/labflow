@@ -1267,6 +1267,55 @@ evaluates no control rules, and offers no QC/equipment/lot action.
 > `runs/model/demoAdapter.ts`; leave the shared status source, stored-only projection,
 > sorting/filter logic, and disclaimers untouched.
 
+## Quality Control Run Detail (`/quality-control/runs/:qcRunId`)
+
+A **read-only** detail of ONE stored fictional QC run. It explains the run and its
+relationships without calculating control rules, deriving acceptance, or offering any QC
+action.
+
+| Concern             | File                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| Lookup + builder    | `src/features/quality-control/detail/model/buildQualityControlRunDetailModel.ts`           |
+| Activity derivation | `src/features/quality-control/detail/model/activity.ts`                                    |
+| Demo adapter        | `src/features/quality-control/detail/model/demoAdapter.ts`                                 |
+| Page (+ not-found)  | `src/features/quality-control/detail/components/QualityControlRunDetailsPage.tsx`          |
+| Route               | `src/app/router/AppRoutes.tsx` (`/quality-control/runs/:qcRunId`, dynamic, after the list) |
+
+- **Route order + entry points.** Registered after the static `/quality-control/runs` and the
+  exact `/quality-control` so neither is captured. The Registry's run-id cell and the
+  Overview's attention + recent-run ids link here (rows/cards stay non-clickable). To add a
+  future per-run link elsewhere, point a `Link` at `/quality-control/runs/${runId}`.
+- **Lookup, never fabrication.** `buildQualityControlRunDetailLookup` returns `found` /
+  `not-found`; an unknown id renders "QC run not found" (no fabricated run). A broken required
+  relationship throws `QualityControlRunDetailModelError` (caught → "QC run details are
+  unavailable"). Test and reviewer are optional.
+- **Measurement independent of status.** `observedValue`/`targetDisplay` are copied verbatim
+  (target never parsed); the status badge is the stored status; the note states the template
+  does not calculate the status. Do not add a rule engine, mean/SD, or control limits.
+- **Review context.** Present only from a stored `reviewedById` (name + role + `reviewedAt`,
+  "Stored fictional review context"); otherwise "not represented". Never approver/authorizer/
+  signer/resolver; never inferred from `reviewedAt`; no review action.
+- **Activity.** `deriveQualityControlRunActivity` emits Scheduled/Started/Completed/Reviewed
+  **only** when the stored timestamp exists (Reviewed also requires `reviewedById`). It is a
+  presentation over stored timestamps — **not an audit log / chain of custody / compliance
+  record / real-time tracker** (the caveat is shown in the UI).
+- **Where real QC review/actions belong.** Reimplement `qualityControlRunDetailSource()` in
+  `detail/model/demoAdapter.ts` from governed endpoints; keep calling
+  `buildQualityControlRunDetailLookup`. QC rule evaluation, status derivation, review
+  acknowledgment, rerun, calibration, lot activation, and equipment lockout are separate
+  governed services — never this adapter or these components.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow QC Run Detail feature to
+> governed QC-run, control-lot, test, equipment, department, and review-context APIs. Preserve
+> canonical stored statuses, stored-only measurements and target display, explicit optional
+> relationships, accessible activity derived only from stored timestamps, and clear missing/
+> error states. Replace only the demo adapter. Do not calculate control rules, derive QC
+> status, infer reviewer actions, authorize patient testing, change equipment or lot state, or
+> add QC workflow actions unless separately specified, scientifically governed, authorized,
+> validated, secured, tested, monitored, and documented."_ → reimplement
+> `qualityControlRunDetailSource()` in `detail/model/demoAdapter.ts`; leave the lookup,
+> stored-only projection, activity derivation, and disclaimers untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

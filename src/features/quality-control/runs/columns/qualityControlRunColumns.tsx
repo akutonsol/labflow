@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { ColumnDef, Row } from "../../../../components/data/index.js";
 import { WorkflowStatusBadge } from "../../../../components/status/index.js";
 import {
@@ -7,6 +8,9 @@ import {
 import { QUALITY_CONTROL_STATUS_VALUES } from "../../../../domain/definitions.js";
 import { toEpochMinutes } from "../../../../demo/clock.js";
 import type { QcRunListRow } from "../model/types.js";
+
+const LINK =
+  "rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const dash = <span className="text-fg-subtle">—</span>;
 const notRecorded = <span className="text-fg-subtle">Not recorded</span>;
@@ -71,7 +75,13 @@ export const qualityControlRunColumns: ColumnDef<QcRunListRow>[] = [
     sortingFn: byRunId,
     cell: ({ row }) => (
       <span className="flex min-w-0 flex-col gap-0.5">
-        <EntityIdentifier value={row.original.runId} size="sm" />
+        <Link
+          to={`/quality-control/runs/${row.original.runId}`}
+          className={`${LINK} w-fit text-fg`}
+          aria-label={`View QC run ${row.original.runId} detail`}
+        >
+          <EntityIdentifier value={row.original.runId} size="sm" />
+        </Link>
         {row.original.isAttention ? (
           <span className="text-xs text-fg-subtle">Needs attention</span>
         ) : null}

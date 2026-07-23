@@ -107,6 +107,9 @@ export default tseslint.config(
       // Zod-free. The adapter (the sole data boundary) lives under model/.
       "src/features/quality-control/runs/components/**/*.{ts,tsx}",
       "src/features/quality-control/runs/columns/**/*.{ts,tsx}",
+      // Quality Control run detail UI: read-only, presentational, Zod-free. The
+      // adapter (the sole data boundary) lives under model/.
+      "src/features/quality-control/detail/components/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

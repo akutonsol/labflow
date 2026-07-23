@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { WorkflowStatusBadge } from "../../../../components/status/index.js";
 import {
   EntityIdentifier,
@@ -6,6 +7,9 @@ import {
 import { EmptyState } from "../../../../components/data/index.js";
 import { Button } from "../../../../components/ui/index.js";
 import type { QcRunRow } from "../model/types.js";
+
+const LINK =
+  "rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export interface RecentQualityControlRunsProps {
   runs: readonly QcRunRow[];
@@ -16,9 +20,9 @@ export interface RecentQualityControlRunsProps {
 /**
  * A compact, semantic table of QC runs (newest first). Stored fields only: run id,
  * test, control lot, equipment, department, stored measurement + unit (when
- * present), stored status, stored timestamp. **No links** (the QC Run Detail route
- * is not built yet — no broken identifiers), no clickable rows, and no action menu.
- * The whole dataset is small, so pagination is intentionally omitted.
+ * present), stored status, stored timestamp. The run id is a descriptive Link to
+ * the QC Run Detail route; rows themselves are **not** clickable and there is no
+ * action menu. The whole dataset is small, so pagination is intentionally omitted.
  */
 export function RecentQualityControlRuns({
   runs,
@@ -92,7 +96,13 @@ export function RecentQualityControlRuns({
                     ) : null}
                     <span className="text-fg">{r.testName ?? "QC run"}</span>
                   </span>
-                  <EntityIdentifier value={r.runId} size="sm" />
+                  <Link
+                    to={`/quality-control/runs/${r.runId}`}
+                    className={`${LINK} w-fit text-fg`}
+                    aria-label={`View QC run ${r.runId} detail`}
+                  >
+                    <EntityIdentifier value={r.runId} size="sm" />
+                  </Link>
                 </span>
               </th>
               <td className="px-3 py-2.5">

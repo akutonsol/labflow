@@ -303,6 +303,28 @@ priority&kind`; search excludes the result payload), a stored-status summary (si
   Code-split (~5.5 kB gzip), reuses the shared `data` (TanStack) chunk, no Recharts/RHF/Zod;
   the overview's `charts-` chunk is untouched. QC Run Detail and Control-Lot overview not yet
   built. See CUSTOMIZATION.md "Quality Control Runs Registry".
+- **7C — Quality Control Run Detail (done):** a **read-only** detail of ONE stored fictional
+  QC run at the dynamic, lazy `/quality-control/runs/:qcRunId`. It explains a run without
+  calculating control rules, deriving acceptance, or offering any QC action (the inventory's
+  "vs limits / Levey-Jennings" is deliberately narrowed — same route, no chart). A discriminated
+  `found`/`not-found` lookup renders "QC run not found" for an unknown id (never a fabricated
+  run); a broken required relationship throws `QualityControlRunDetailModelError` (caught →
+  "QC run details are unavailable"). Sections: **A** QC measurement (stored `observedValue`/
+  `targetDisplay`/status shown as independent facts — "does not calculate the status"; a test
+  proves an extreme value, impossible target, offline equipment, and expired lot all leave the
+  status unchanged); **D** review context (fictional reviewer name + role + `reviewedAt` from a
+  stored `reviewedById` only — never approver/authorizer/signer, never inferred from
+  `reviewedAt`; else "not represented"); **B** test + control lot (optional test → "Test not
+  specified"; stored lot status + **expiry date**, no days-remaining); **C** equipment + routing
+  (stored status, fictional model/serial, department/facility/organization — no inferred
+  connectivity/readiness). Activity is derived **only** from stored timestamps (Scheduled/
+  Started/Completed/Reviewed; Reviewed needs `reviewedById`+`reviewedAt`), ≤4 events, newest
+  first, with the visible caveat "It is not an audit log." Entry points: the Registry run-id
+  Link + the Overview attention/recent run-id Links (rows/cards stay non-clickable); the detail
+  header carries "Back to QC runs" + "Quality Control overview". **No** patient/order/specimen/
+  result/work-item data; no side effects (asserted). Code-split (~5 kB gzip), no TanStack/
+  Recharts/RHF/Zod. **Quality Control module complete** (7A · 7B · 7C). Control-Lot overview
+  (optional) not built. See CUSTOMIZATION.md "Quality Control Run Detail".
 
 ### Phase 8 — Inventory
 

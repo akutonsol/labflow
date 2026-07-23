@@ -182,6 +182,18 @@ const QualityControlRunsPage = lazy(() =>
   ),
 );
 
+/**
+ * QC Run Detail — a read-only detail of ONE stored fictional QC run at the dynamic
+ * `/quality-control/runs/:qcRunId`. **Code-split**; it reuses no TanStack/Recharts
+ * and carries no RHF/Zod. It is registered AFTER the static `/quality-control/runs`
+ * (and the exact `/quality-control`) so those never resolve here.
+ */
+const QualityControlRunDetailsPage = lazy(() =>
+  import("../../features/quality-control/detail/components/QualityControlRunDetailsPage.js").then(
+    (m) => ({ default: m.QualityControlRunDetailsPage }),
+  ),
+);
+
 const ResultsPage = lazy(() =>
   import("../../features/results/list/components/ResultsPage.js").then((m) => ({
     default: m.ResultsPage,
@@ -436,10 +448,10 @@ export function AppRoutes() {
           }
         />
         {/* QC Runs Registry — a STATIC child of /quality-control. Registered
-            BEFORE any future dynamic `/quality-control/:param` (and before the
-            future run-detail `/quality-control/runs/:qcRunId`) so `runs` is never
-            captured dynamically. The exact `/quality-control` overview is a
-            FEATURE_ROUTES entry rendered via the NAV_ITEMS map below. */}
+            BEFORE the dynamic run-detail `quality-control/runs/:qcRunId` and any
+            future dynamic `/quality-control/:param` so `runs` is never captured
+            dynamically. The exact `/quality-control` overview is a FEATURE_ROUTES
+            entry rendered via the NAV_ITEMS map below. */}
         <Route
           path="quality-control/runs"
           element={
@@ -447,6 +459,16 @@ export function AppRoutes() {
               fallback={<ShellRouteFallback label="Loading QC runs…" />}
             >
               <QualityControlRunsPage />
+            </Suspense>
+          }
+        />
+        {/* QC Run Detail — the dynamic 3-segment route, ranked AFTER the static
+            `quality-control/runs` above so that list is never captured here. */}
+        <Route
+          path="quality-control/runs/:qcRunId"
+          element={
+            <Suspense fallback={<ShellRouteFallback label="Loading QC run…" />}>
+              <QualityControlRunDetailsPage />
             </Suspense>
           }
         />

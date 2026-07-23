@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { TriangleAlert } from "lucide-react";
 import { WorkflowStatusBadge } from "../../../../components/status/index.js";
 import {
@@ -6,6 +7,9 @@ import {
 } from "../../../../components/display/index.js";
 import { EmptyState } from "../../../../components/data/index.js";
 import type { QcRunRow } from "../model/types.js";
+
+const LINK =
+  "rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export interface QualityControlAttentionProps {
   runs: readonly QcRunRow[];
@@ -64,7 +68,13 @@ export function QualityControlAttention({
                 />
               </div>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-fg-subtle">
-                <EntityIdentifier value={r.runId} size="sm" />
+                <Link
+                  to={`/quality-control/runs/${r.runId}`}
+                  className={`${LINK} text-fg`}
+                  aria-label={`View QC run ${r.runId} detail`}
+                >
+                  <EntityIdentifier value={r.runId} size="sm" />
+                </Link>
                 <span aria-hidden="true">·</span>
                 <span>
                   {r.lotNumber} · {r.equipmentName} · {r.departmentName}

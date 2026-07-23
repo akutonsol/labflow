@@ -1456,27 +1456,88 @@ src/features/quality-control/
   React Hook Form, and no Zod (the model layer is React-free and Zod-free, entity types
   imported type-only). The QC Overview's `charts-` chunk is untouched.
 
+## Quality Control Run Detail (Phase 7C)
+
+A **read-only** detail of ONE stored fictional QC run at the dynamic
+`/quality-control/runs/:qcRunId`. It explains a run and its relationships without
+calculating control rules, deriving acceptance, or offering any QC action. (The
+SCREEN_INVENTORY's aspirational "values vs. limits / Levey-Jennings" is deliberately
+narrowed by this phase — the same route, but stored data shown independently, no chart.)
+
+```
+src/features/quality-control/detail/
+  model/
+    types.ts                QcRunDetailModel + section types, lookup union, QualityControlRunDetailModelError
+    activity.ts             deriveQualityControlRunActivity (Scheduled/Started/Completed/Reviewed)
+    buildQualityControlRunDetailModel.ts  buildQualityControlRunDetailLookup(source, runId)
+    demoAdapter.ts          the ONLY detail file that reaches DEMO_DATASET
+    index.ts
+  components/
+    QualityControlRunDetailsPage.tsx  header + notice + sections + NotFound + error boundary
+    QualityControlRunOverview.tsx     A: QC measurement + D: review context
+    QualityControlRunRelationships.tsx  B: test + control lot · C: equipment + routing
+    QualityControlRunActivity.tsx     stored-timestamp activity (ordered list, not an audit log)
+```
+
+- **Lookup, not fabrication.** `buildQualityControlRunDetailLookup` returns a discriminated
+  `{ kind: "found" | "not-found" }` union — an unknown id renders a feature-level "QC run not
+  found" (never a fabricated run); a broken required relationship (equipment / control lot /
+  department / facility / organization) throws `QualityControlRunDetailModelError`, caught by
+  a stack-free error boundary. The optional test definition and optional reviewer stay optional.
+- **Stored measurement, independent of status.** Section A shows `observedValue` (or "Not
+  recorded"), `targetDisplay` verbatim (never parsed into bounds), the stored status badge,
+  and any stored warning — with the explicit note "The observed value, target context, and
+  status are stored independently. This template does not calculate the status." A test proves
+  an extreme `observedValue` (999999), an impossible target, an offline equipment status, and
+  an expired lot **all** leave the stored QC status unchanged.
+- **Stored review context (section D).** Present **only** when a stored `reviewedById` exists:
+  a fictional reviewer display name + role + `reviewedAt`, labelled "Stored fictional review
+  context." When absent → "Review context is not represented for this fictional QC run." The
+  reviewer is never called an approver/authorizer/signer/resolver and is never inferred from
+  `reviewedAt`; there is no review action.
+- **Relationships (sections B/C).** Test (code/name/unit or "Test not specified"); control lot
+  (number/name/id, stored status, stored **expiry date**, manufacturer — no computed
+  expiration state/suitability/days-remaining); equipment (name/id, stored status, fictional
+  model/manufacturer/serial — no inferred connectivity/readiness/utilization); department,
+  facility, organization. No patient/order/specimen/result/work-item data.
+- **Stored-timestamp activity.** `deriveQualityControlRunActivity` emits an event **only** when
+  its stored timestamp exists — Scheduled (`scheduledAt`), Started (`startedAt`), Completed
+  (`completedAt`), Reviewed (`reviewedAt` **and** `reviewedById`, with reviewer attribution).
+  At most four events → newest-first, stable key tie-break, no wall clock, no inferred missing
+  events, no event for warning text without a timestamp. Rendered as a semantic `<ol>` with a
+  visible caveat: "Activity is derived from stored timestamps in the fictional dataset. It is
+  not an audit log." (Not immutable history, chain of custody, compliance record, or real-time.)
+- **Entry points + route order.** Registered AFTER the static `/quality-control/runs` (and the
+  exact `/quality-control`) so neither is captured dynamically. The Registry's QC-run id is now
+  a descriptive `Link` to the detail (rows stay non-clickable); the Overview's attention-panel
+  and recent-runs run ids link to the detail (cards/rows stay non-clickable). The detail header
+  carries navigation-only "Back to QC runs" + "Quality Control overview" links.
+- **Code-split; no TanStack/Recharts/RHF/Zod.** `/quality-control/runs/:qcRunId` lazy-loads its
+  own chunk (~5 kB gzip), carries no data-table/chart/form library, and the model layer is
+  React-free and Zod-free (entity types imported type-only). Entry links add negligible size.
+
 ## Out of scope (by design, for this phase)
 
-The other workflow modules (QC **run detail**, control-lot overview, inventory, equipment, analytics) and any real persistence
+The other workflow modules (QC **control-lot overview**, inventory, equipment, analytics) and any real persistence
 are not implemented — those routes still render the metadata-driven placeholder.
 `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`, `/orders/test-catalog`,
 `/specimens`, `/specimens/accessioning`, `/specimens/:specimenId`, `/work-queues`,
 `/work-queues/:departmentId`, `/work-queues/items/:workItemId`, `/results`,
 `/results/items/:workItemId`, `/results/critical`, `/results/reports/:orderId`,
-`/quality-control`, and `/quality-control/runs` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
+`/quality-control`, `/quality-control/runs`, and `/quality-control/runs/:qcRunId` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
 foundation and the data/chart primitives. Create Order, the Accessioning workspace, the
 Result Entry Workbench, and the Critical Results acknowledgment demo are interactive
 presentations only (they create, persist, and transmit nothing); the Test Catalog,
 Specimen list, Specimen detail, unified Work queue, Department work queue, Work-item
-detail, Results Registry, Critical Results workspace, Report Preview, QC Overview, and QC
-Runs Registry are read-only browsers (they mutate, configure, and persist nothing — the
+detail, Results Registry, Critical Results workspace, Report Preview, QC Overview, QC
+Runs Registry, and QC Run Detail are read-only browsers (they mutate, configure, and persist nothing — the
 Report Preview only opens the browser's print dialog). The Work Queues module is complete
 (5A · 5B · 5C); **the Results module is complete** (6A registry · 6B workbench · 6C critical
-· 6D report preview); **the Quality Control module has the read-only overview + runs
-registry** (7A overview · 7B runs). Real result,
-critical-value, and QC actions (verification, release, amendment, acknowledgement,
-notification, escalation, report generation/signing/delivery, QC approval/rejection/rerun,
-Westgard evaluation, control-limit calculation, calibration, lot activation, equipment
-lockout) belong behind separate, clinically-governed, authorized, secured, **monitored**
-services and their own action surfaces — never wired into these screens.
+· 6D report preview); **the Quality Control module has the read-only overview + runs registry
+
+- run detail** (7A overview · 7B runs · 7C run detail). Real result,
+  critical-value, and QC actions (verification, release, amendment, acknowledgement,
+  notification, escalation, report generation/signing/delivery, QC approval/rejection/rerun,
+  Westgard evaluation, control-limit calculation, calibration, lot activation, equipment
+  lockout) belong behind separate, clinically-governed, authorized, secured, **monitored**
+  services and their own action surfaces — never wired into these screens.

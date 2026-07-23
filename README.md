@@ -63,10 +63,11 @@ list** (`/specimens`), the presentation-only **accessioning workspace**
 (`/results/items/:workItemId`), the read-only **critical results workspace**
 (`/results/critical`), the read-only, print-optimized **order report preview**
 (`/results/reports/:orderId`), the read-only **quality control overview**
-(`/quality-control`), and the read-only **QC runs registry**
-(`/quality-control/runs`). The remaining operational routes render intentional
-module placeholders. The standalone **design foundation preview** lives at
-`/foundation`.
+(`/quality-control`), the read-only **QC runs registry**
+(`/quality-control/runs`), and the read-only **QC run detail**
+(`/quality-control/runs/:qcRunId`). The remaining operational routes render
+intentional module placeholders. The standalone **design foundation preview**
+lives at `/foundation`.
 
 ## Scripts
 

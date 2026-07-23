@@ -91,14 +91,26 @@ describe("QC runs registry — route & shell", () => {
 });
 
 describe("QC runs registry — table", () => {
-  it("renders all 8 stored runs with an accessible caption; rows are not links", () => {
+  it("renders all 8 stored runs; the run id links to detail; rows are not clickable", () => {
     renderRuns();
     expect(
       screen.getByRole("table", { name: /Quality-control runs registry/i }),
     ).toBeInTheDocument();
     expect(bodyRunIds().length).toBe(8);
-    // No detail route exists yet (Phase 7C) — the table exposes no links.
-    expect(within(table()).queryAllByRole("link")).toHaveLength(0);
+    // The QC run id is a descriptive Link to its detail route (one per row).
+    const detailLinks = within(table())
+      .getAllByRole("link")
+      .filter((a) =>
+        a.getAttribute("href")?.startsWith("/quality-control/runs/"),
+      );
+    expect(detailLinks.length).toBe(8);
+    expect(detailLinks[0]).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/quality-control\/runs\/QC-DEMO-\d+$/),
+    );
+    // Rows themselves are not wrapped in a link (only the id cell links).
+    for (const tr of within(table()).getAllByRole("row"))
+      expect(tr.closest("a")).toBeNull();
   });
 
   it("shows a stored measurement + verbatim target; an optional-test row is safe", () => {
