@@ -1071,6 +1071,84 @@ monitors, notifies, acknowledges, records, and persists nothing.
 > `critical/model/demoAdapter.ts` and wire a governed acknowledgment service at the
 > completion boundary; leave membership, filters, selection, and projection untouched.
 
+## Order Result Report Preview (`/results/reports/:orderId`)
+
+An **order-centered**, read-only, print-optimized preview that arranges stored fictional
+results in a report layout. It generates, signs, delivers, persists, and validates
+nothing; printing uses the browser's own dialog.
+
+| Concern                | File                                                           |
+| ---------------------- | -------------------------------------------------------------- |
+| Model (order-centered) | `src/features/results/report/model/buildReportPreviewModel.ts` |
+| Reference-range safety | `src/features/results/report/model/referenceContext.ts`        |
+| Demo adapter           | `src/features/results/report/model/demoAdapter.ts`             |
+| Page + toolbar         | `src/features/results/report/components/ReportPreviewPage.tsx` |
+| Printable document     | `src/features/results/report/components/ReportDocument.tsx`    |
+| Print CSS              | `src/styles/app.css` (`@media print`)                          |
+| Route ordering         | `src/app/router/AppRoutes.tsx`                                 |
+
+- **Order-centered model.** The route identity is the order id (no redundant query
+  state). `buildReportPreviewLookup` resolves the order, patient, client/provider,
+  destination facility (+ stored address), and the order's results (via ordered test →
+  order), grouped by their **stored specimen** relationship. Deterministic order:
+  specimens by accession, rows by test code then id (no wall clock). A broken required
+  relationship throws `ReportPreviewModelError`; an unknown order returns `{ kind:
+"not-found" }`.
+- **Stored Report vs derived preview.** `model.source` is `stored-report` (a stored
+  `Report` exists → its id/status/timestamps are shown, "Stored fictional report
+  metadata"), `derived-preview` (results but no Report → "Presentation preview assembled
+  from fictional result records" + "no Report record exists / none was generated"; **no
+  id/status/timestamp is fabricated**), or `empty` (no results → honest empty state). The
+  preview is never described as generated/finalized/official/signed/released.
+- **Grouping rules.** One `ReportSpecimenSection` per stored specimen; every result must
+  resolve to a stored specimen (else a model error — never silently grouped). This is a
+  presentation layout, **not** a chain-of-custody record.
+- **Reference-range safety.** `safeReferenceRangeDisplay` shows a stored range only when
+  demographically neutral (`applicabilitySex: "any"`, no age bounds), else "Reference
+  range not displayed" — the same rule as the Registry/Workbench/Critical.
+- **Unreleased/amended.** Unreleased (pending/preliminary/awaiting-review) results show
+  their exact stored status + a section notice; they are never hidden or implied
+  finalized. Amended reports use stored status/version only (no invented history).
+- **Privacy projection.** A fictional patient display name + demo id only — never DOB,
+  sex, MRN, address, phone/email, insurance, diagnosis, history, or the order's
+  `clinicalNote`. Client name + provider name/credentials + stored facility address are
+  shown; no contacts.
+- **Forbidden signatures/accreditation.** The header/footer invent no signature line,
+  authorized-by/electronic-signature claim, accreditation/CLIA/license numbers,
+  certification seal, QR/barcode, or verification code, and make no delivery/recipient
+  claim.
+- **Print behavior + CSS.** The toolbar's "Print preview" calls `window.print()` only on
+  a click (disabled when there is nothing to print). Scoped `@media print` rules in
+  `app.css` use the "hide everything, then reveal `.report-print-root`" technique to
+  print only the document (shell/header/toolbar hidden) without touching any shell
+  component; they keep the specimen heading with its table, repeat table headers, and
+  avoid splitting a row. Meaning never relies on background color, so monochrome print
+  is readable. **No PDF/print library, no file generation, no download** — the browser's
+  dialog is the only print path.
+- **No-file-generation boundary.** LabFlow never creates, stores, downloads, emails, or
+  delivers a report file, and never writes to storage/network on this route (proven by a
+  behavioral test that also asserts `window.print` fires exactly once after activation).
+- **Where real report services belong.** Reimplement `reportPreviewSource()` in
+  `report/model/demoAdapter.ts` from governed order/result/report endpoints; keep calling
+  `buildReportPreviewLookup`. Real report **generation, signing/authorization, PDF
+  rendering, and delivery** are separate governed services — never this adapter or these
+  components.
+- **Route ordering.** `/results/reports/:orderId` is registered after `results/critical`
+  and `results/items/:workItemId`, and before any future dynamic `/results/:param`.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow Report Preview to governed
+> order, result, and report APIs. Preserve the order-centered relationship model,
+> stored-vs-derived report distinction, privacy-conscious patient projection, ResultValue
+> union, stored interpretation/status display, reference-range withholding,
+> unreleased-result labeling, accessible tables, and permanent demonstration watermark
+> until real clinical governance is established. Replace only the demo adapter. Do not add
+> report signing, authorization, PDF generation, delivery, accreditation claims, or
+> sensitive patient fields unless separately specified, legally and clinically governed,
+> authorized, secured, tested, monitored, and documented."_ → reimplement
+> `reportPreviewSource()` in `report/model/demoAdapter.ts`; wire real report
+> generation/signing/delivery as separate governed services; leave the grouping model,
+> reference-range rule, watermark, and disclaimers untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

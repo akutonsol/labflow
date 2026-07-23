@@ -69,7 +69,8 @@ describe("workbench — route & collision safety", () => {
       await crit.findByRole("heading", { level: 1, name: "Critical results" }),
     ).toBeInTheDocument();
     crit.unmount();
-    // /results/reports/:orderId has no route yet → the not-found page.
+    // /results/reports/:orderId is the Report Preview (Phase 6D) — NOT the
+    // workbench. For an unknown order id it shows its own feature not-found.
     render(
       <ThemeModeProvider>
         <MemoryRouter initialEntries={["/results/reports/ORD-DEMO-0001"]}>
@@ -78,7 +79,10 @@ describe("workbench — route & collision safety", () => {
       </ThemeModeProvider>,
     );
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Page not found" }),
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Report preview not found",
+      }),
     ).toBeInTheDocument();
   });
 

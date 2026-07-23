@@ -74,7 +74,8 @@ describe("critical workspace — route & collision safety", () => {
       /·/,
     );
     wb.unmount();
-    // /results/reports/:orderId is not captured (no route yet → not found).
+    // /results/reports/:orderId is the Report Preview (Phase 6D); an unknown
+    // order id shows its own feature not-found (never the workbench or critical).
     render(
       <ThemeModeProvider>
         <MemoryRouter initialEntries={["/results/reports/ORD-DEMO-0001"]}>
@@ -83,7 +84,10 @@ describe("critical workspace — route & collision safety", () => {
       </ThemeModeProvider>,
     );
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Page not found" }),
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Report preview not found",
+      }),
     ).toBeInTheDocument();
   });
 

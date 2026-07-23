@@ -16,3 +16,7 @@ export {
   CriticalResultsPage,
   type CriticalResultsPageProps,
 } from "./critical/components/CriticalResultsPage.js";
+export {
+  ReportPreviewPage,
+  type ReportPreviewPageProps,
+} from "./report/components/ReportPreviewPage.js";

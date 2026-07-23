@@ -188,6 +188,20 @@ const CriticalResultsPage = lazy(() =>
   ),
 );
 
+/**
+ * The Order Result Report Preview is a read-only, print-optimized preview at the
+ * order-centered `/results/reports/:orderId`. It is **code-split**; it reuses the
+ * shared `data` chunk and carries no Recharts, no RHF, no Zod, and no PDF/print
+ * library (it uses the browser's own print dialog). As a `/results/reports/…` route
+ * it is registered after the static `/results/critical` and the dynamic
+ * `/results/items/:workItemId`, and before any future dynamic `/results/:param`.
+ */
+const ReportPreviewPage = lazy(() =>
+  import("../../features/results/report/components/ReportPreviewPage.js").then(
+    (m) => ({ default: m.ReportPreviewPage }),
+  ),
+);
+
 /** Restrained in-shell fallback while a lazy feature route loads. */
 function ShellRouteFallback({ label }: { label: string }) {
   return (
@@ -357,6 +371,19 @@ export function AppRoutes() {
               }
             >
               <ResultWorkbenchPage />
+            </Suspense>
+          }
+        />
+        {/* Order Result Report Preview — the order-centered `/results/reports/…`
+            route. Ranked after the static `results/critical` and the 3-segment
+            `results/items/:workItemId`, and before any future `/results/:param`. */}
+        <Route
+          path="results/reports/:orderId"
+          element={
+            <Suspense
+              fallback={<ShellRouteFallback label="Loading report preview…" />}
+            >
+              <ReportPreviewPage />
             </Suspense>
           }
         />

@@ -191,6 +191,12 @@ function WorkbenchFound({ model }: { model: ResultWorkbenchModel }) {
               View critical workspace
             </Link>
           ) : null}
+          <Link
+            to={`/results/reports/${model.context.orderId}`}
+            className={BACK_LINK}
+          >
+            View report preview
+          </Link>
         </div>
 
         <PageHeader

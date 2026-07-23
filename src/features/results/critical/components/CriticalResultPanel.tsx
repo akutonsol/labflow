@@ -151,6 +151,12 @@ export function CriticalResultPanel({ row }: CriticalResultPanelProps) {
             unit={row.valueUnit ?? undefined}
           />
         </div>
+        <Link
+          to={`/results/reports/${row.orderId}`}
+          className={`${LINK} w-fit`}
+        >
+          View report preview
+        </Link>
         <DescriptionList
           columns={2}
           items={[

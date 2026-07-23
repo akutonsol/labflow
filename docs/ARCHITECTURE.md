@@ -1241,23 +1241,103 @@ src/features/results/critical/
   (~6.5 kB gzip), reuses the shared `data` + `forms` chunks, and carries no React Hook
   Form, no Zod, and no Recharts (verified against the built bundle).
 
+## Order Result Report Preview (Phase 6D)
+
+An **order-centered**, read-only, print-optimized preview at `/results/reports/:orderId`
+that arranges stored fictional results in a report layout. It generates, signs,
+authorizes, delivers, persists, and validates **nothing** — printing uses the browser's
+own dialog only after a button press.
+
+```
+src/features/results/report/
+  model/
+    types.ts               view model + stored-vs-derived source kind + source
+    buildReportPreviewModel.ts  order → specimen-grouped rows; stored Report or derived
+    referenceContext.ts    the shared reference-range withholding rule
+    demoAdapter.ts         the ONLY report file that reaches DEMO_DATASET
+    index.ts
+  components/
+    ReportPreviewPage.tsx  page h1 + toolbar + document; not-found + error boundary
+    ReportPreviewToolbar.tsx  Back / View order / Print preview (browser dialog only)
+    ReportDocument.tsx     the printable `.report-print-root` (header→sections→footer)
+    ReportHeader.tsx · ReportPatientOrder.tsx · ReportSpecimenSection.tsx
+    ReportResultTable.tsx · ReportFooter.tsx
+```
+
+- **Stored Report vs derived preview (truthful).** The dataset has 10 stored `Report`s
+  (9 released, 1 amended) across 10 of the 28 orders. The model resolves one of three
+  honest states: `stored-report` (a `Report` exists → its stored id/status/timestamps
+  are shown, labelled "Stored fictional report metadata"); `derived-preview` (the order
+  has results but no `Report` → a visual preview is assembled, labelled "Presentation
+  preview assembled from fictional result records" with an explicit "no Report record
+  exists / none was generated" note); `empty` (no results → "No result records are
+  available for this fictional order."). A missing `Report` **never** fabricates an
+  id/status/timestamp; the preview is never called generated/finalized/official/signed/
+  released.
+- **Route order + collision safety.** `/results/reports/:orderId` is registered after
+  the static `results/critical` and the 3-segment `results/items/:workItemId`, and
+  before any future `/results/:param`. Tests assert the preview renders, critical/
+  workbench/registry stay distinct, and an unknown order id shows a feature-level
+  "Report preview not found" (no fabricated order/report).
+- **Order-centered model + grouping.** Results are the order's (via ordered test →
+  order), grouped by their **stored specimen** relationship (a missing required specimen/
+  order/patient/facility throws `ReportPreviewModelError`). Deterministic order:
+  specimens by accession, rows by test code then id — no wall clock. Value,
+  interpretation, and status are copied from storage; the reference range uses the same
+  neutral-only withholding rule (`referenceContext.ts`).
+- **Privacy projection.** A fictional patient display name + demo id only — never DOB,
+  sex, MRN, address, phone/email, insurance, diagnosis, history, or the order's
+  `clinicalNote`. Client name, referring-provider name + credentials, and the stored
+  presentation-safe facility address are shown; no contacts.
+- **Header/watermark + footer.** The header shows the Northstar org/facility + stored
+  address, "Laboratory Result Preview", a permanent **DEMONSTRATION — NOT FOR CLINICAL
+  USE** watermark, the order number, and stored report id/status/released when present —
+  and invents no accreditation/CLIA/license numbers, medical-director signature,
+  certification seals, QR/barcodes, or verification codes. The footer carries the
+  fictional-data + not-for-clinical-use disclaimers and "interpretation labels are
+  stored, not calculated" — with no signature line or authorized-by/delivery claim.
+- **Unreleased/amended.** Unreleased (pending/preliminary/awaiting-review) results show
+  their exact stored status and a section notice ("This preview includes fictional
+  records that are not stored as released."); they are never hidden or implied finalized.
+  Amended reports use only stored status/version — no invented amendment history.
+- **Print behavior + CSS.** The toolbar's "Print preview" calls `window.print()` only on
+  direct activation (disabled when there is nothing to print) — no auto-print, no PDF
+  library, no download, no file creation. Scoped `@media print` rules in `app.css` hide
+  the whole app shell + page header + toolbar and print only `.report-print-root`
+  (the classic hide-all-then-reveal technique — no shell component is touched), keep the
+  specimen heading with its table, repeat table headers across pages, and avoid splitting
+  a row. Meaning never relies on background color (badges carry text + a glyph), so
+  monochrome print stays readable.
+- **No side effects — enforced behaviorally.** A test drives navigation + a print click
+  and asserts `window.print` is called exactly once (never on render), the dataset is
+  byte-identical, results stay 56, reports stay 10, and `fetch`/`localStorage.setItem`/
+  `sessionStorage.setItem`/the `Notification` constructor/`Notification.requestPermission`/
+  `navigator.sendBeacon` are never invoked (reversible spies).
+- **Entry points.** A restrained "Report preview" link in the Registry Order cell, and a
+  "View report preview" nav link in the Workbench, Critical detail, all → this route.
+  Wording stays "Report preview" (not "final report") since a stored Report may not exist.
+- **Code-split; no PDF/print/RHF/Zod/Recharts.** `/results/reports/:orderId` lazy-loads
+  its own chunk (~5.2 kB gzip), reuses the shared `data` chunk, and carries no PDF or
+  print library, no React Hook Form, no Zod, and no Recharts (verified against the bundle).
+
 ## Out of scope (by design, for this phase)
 
-The remaining Results screen (Released-Report Preview, `/results/reports/:orderId`), the
-other workflow modules (QC, inventory, equipment, analytics), and any real persistence
+The other workflow modules (QC, inventory, equipment, analytics) and any real persistence
 are not implemented — those routes still render the metadata-driven placeholder.
 `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`, `/orders/test-catalog`,
 `/specimens`, `/specimens/accessioning`, `/specimens/:specimenId`, `/work-queues`,
 `/work-queues/:departmentId`, `/work-queues/items/:workItemId`, `/results`,
-`/results/items/:workItemId`, and `/results/critical` are the live feature routes; the
-`preview/` screen (`/foundation`) validates the design foundation and the data/chart
-primitives. Create Order, the Accessioning workspace, the Result Entry Workbench, and
-the Critical Results acknowledgment demo are interactive presentations only (they
-create, persist, and transmit nothing); the Test Catalog, Specimen list, Specimen
-detail, unified Work queue, Department work queue, Work-item detail, Results Registry,
-and Critical Results workspace are read-only browsers (they mutate, configure, and
-persist nothing). The Work Queues module is complete (5A · 5B · 5C). Real result and
-critical-value actions (verification, release, amendment, acknowledgement, notification,
-escalation, report generation/delivery) belong behind separate, clinically-governed,
-authorized, secured, **monitored** services and their own action surfaces — never wired
-into these screens.
+`/results/items/:workItemId`, `/results/critical`, and `/results/reports/:orderId` are
+the live feature routes; the `preview/` screen (`/foundation`) validates the design
+foundation and the data/chart primitives. Create Order, the Accessioning workspace, the
+Result Entry Workbench, and the Critical Results acknowledgment demo are interactive
+presentations only (they create, persist, and transmit nothing); the Test Catalog,
+Specimen list, Specimen detail, unified Work queue, Department work queue, Work-item
+detail, Results Registry, Critical Results workspace, and Report Preview are read-only
+browsers (they mutate, configure, and persist nothing — the Report Preview only opens the
+browser's print dialog). The Work Queues module is complete (5A · 5B · 5C); **the Results
+module is complete** (6A registry · 6B workbench · 6C critical · 6D report preview). Real
+result and critical-value actions (verification, release, amendment, acknowledgement,
+notification, escalation, report generation/signing/delivery) belong behind separate,
+clinically-governed, authorized, secured, **monitored** services and their own action
+surfaces — never wired into these screens.

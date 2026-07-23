@@ -97,6 +97,9 @@ export default tseslint.config(
       // demo, Zod-free. Its local form uses the generic form primitives + a pure
       // validator (no RHF/Zod). The adapter (the sole data boundary) is under model/.
       "src/features/results/critical/components/**/*.{ts,tsx}",
+      // Report Preview UI: read-only, print-optimized, Zod-free. The adapter (the
+      // sole data boundary) lives under model/ and is not here.
+      "src/features/results/report/components/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

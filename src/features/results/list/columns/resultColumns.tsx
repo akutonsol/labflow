@@ -169,6 +169,13 @@ export const resultColumns: ColumnDef<ResultRow>[] = [
           <EntityIdentifier value={row.original.orderNumber} size="sm" />
         </Link>
         <PriorityBadge priority={row.original.priority} />
+        <Link
+          to={`/results/reports/${row.original.orderId}`}
+          className={`${LINK} text-xs text-fg-subtle`}
+          aria-label={`Report preview for order ${row.original.orderNumber}`}
+        >
+          Report preview
+        </Link>
       </span>
     ),
     meta: { visibilityLabel: "Order", minWidth: "10rem" },

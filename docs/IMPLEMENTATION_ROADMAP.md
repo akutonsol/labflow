@@ -235,6 +235,24 @@ priority&kind`; search excludes the result payload), a stored-status summary (si
   Registry + Workbench link here (nav-only). Route-ordered before `results/items/…`.
   Code-split (~6.5 kB gzip), reuses the shared `data` + `forms` chunks. Released-Report
   Preview not yet built. See CUSTOMIZATION.md "Critical Results workspace".
+- **6D — Order Result Report Preview (done):** an order-centered, read-only,
+  print-optimized preview at the lazy `/results/reports/:orderId`. It groups an order's
+  stored results by specimen and shows one of three **truthful** states: stored `Report`
+  metadata (10 orders have one), a labelled derived preview (order has results but no
+  Report — none is fabricated), or an honest empty state (no results). A permanent
+  DEMONSTRATION — NOT FOR CLINICAL USE watermark + fictional-data/not-for-clinical-use
+  disclaimers; privacy-conscious patient projection (no DOB/sex/MRN/contact/diagnosis/
+  clinicalNote); stored value/interpretation/status; neutral reference range (else
+  withheld); unreleased results shown honestly with a section notice; no signature/
+  accreditation/CLIA/license/QR/barcode. "Print preview" opens the browser's own dialog
+  only on click (no auto-print, no PDF/download/file). Scoped `@media print` CSS in
+  `app.css` prints only the report document (shell/toolbar hidden). A behavioral test
+  proves `window.print` fires exactly once after activation, never on render, and that
+  the dataset stays byte-identical with no fetch/storage/Notification/sendBeacon.
+  Registry/Workbench/Critical link here (nav-only, "Report preview"). Route-ordered after
+  `results/critical` + `results/items/…`. Code-split (~5.2 kB gzip), reuses the shared
+  `data` chunk, no PDF/print/RHF/Zod/Recharts. **Results module complete.** See
+  CUSTOMIZATION.md "Order Result Report Preview".
 
 ### Phase 7 — Quality control & equipment
 

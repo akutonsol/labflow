@@ -144,3 +144,48 @@
     outline-offset: 2px;
   }
 }
+
+/*
+ * Print styles for the Report Preview (`/results/reports/:orderId`).
+ *
+ * Only the report document (`.report-print-root`) is printed — the app shell
+ * (sidebar, header, mobile nav), breadcrumbs, the page header, and the report
+ * toolbar are all hidden. The classic "hide everything, then reveal the document
+ * subtree" technique keeps this scoped to the printed element without touching any
+ * shell component; the document is pulled to the top of the page so it prints from
+ * page one. Meaning never relies on background colors (badges carry text + a glyph),
+ * so monochrome print stays readable. Long reports paginate naturally: the specimen
+ * heading is kept with the start of its table and table headers repeat on each page.
+ */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .report-print-root,
+  .report-print-root * {
+    visibility: visible;
+  }
+
+  .report-print-root {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Keep a specimen heading attached to the start of its table. */
+  .report-specimen-heading {
+    break-after: avoid;
+  }
+
+  /* Repeat table headers across printed pages; don't split a row. */
+  .report-result-table thead {
+    display: table-header-group;
+  }
+
+  .report-result-row {
+    break-inside: avoid;
+  }
+}
