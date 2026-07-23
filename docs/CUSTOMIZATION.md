@@ -1427,6 +1427,63 @@ maintenance action.
 > and documented."_ → reimplement `equipmentDetailSource()` in `detail/model/demoAdapter.ts`; leave
 > the lookup, stored-only projection, maintenance activity, and disclaimers untouched.
 
+## Inventory Registry (`/inventory`)
+
+A **read-only** registry of the stored fictional inventory items with placement, stored status,
+stored quantity, and stored reagent-lot context. It calculates no replenishment/low-stock/expiry/
+days-of-supply/value and performs no purchasing or stock action.
+
+| Concern                 | File                                                                       |
+| ----------------------- | -------------------------------------------------------------------------- |
+| Model (item-centered)   | `src/features/inventory/list/model/buildInventoryListModel.ts`             |
+| Filters + URL + summary | `src/features/inventory/list/model/filters.ts`                             |
+| Demo adapter            | `src/features/inventory/list/model/demoAdapter.ts`                         |
+| Columns (+ sorting)     | `src/features/inventory/list/columns/inventoryColumns.tsx`                 |
+| Page                    | `src/features/inventory/list/components/InventoryPage.tsx`                 |
+| Route                   | `src/app/router/AppRoutes.tsx` (`/inventory`; item/lot detail added later) |
+
+- **Status copied, never derived.** Item status is the stored `InventoryStatus` (in-stock /
+  low-stock / expiring / expired / out-of-stock / quarantined) — never inferred from quantity,
+  reorder level, lot expiry, lot status, the wall clock, or the number of lots.
+  `INVENTORY_ATTENTION_STATUSES` = every non-in-stock status. Do not add low-stock/expiry derivation.
+- **Quantity + expiration are stored, shown independently.** Quantity and reorder level are never
+  subtracted, thresholded, or turned into a reorder amount; the nearest expiration is the stored
+  earliest lot `expiresAt` date shown as-is (never expired/expiring/days-remaining, never compared to
+  `Date.now`/`DEMO_TODAY`). The shared status badge surfaces the canonical status _description_ (e.g.
+  "Below reorder point.") — that is stored status metadata, not a per-item computation.
+- **Relationships.** Facility is required (a broken link throws `InventoryListModelError`); the
+  department is optional (central stock stores none → `null`). Reagent-lot count/status distribution
+  and manufacturer context come from the item's stored `reagentLotIds` (manufacturers = distinct
+  manufacturers of the item's stored lots, never invented by name/code matching). No patient/order/
+  specimen/work/result-value data.
+- **Table.** Reuses the shared `DataTable`. Inventory item + Status pinned; Manufacturer + Latest
+  received/opened hidden by default. Quantity + lot count sort numerically; status by the canonical
+  order; dates by stored epoch; each with a stable id tie-break. Default order is attention-first
+  display ordering — **not** a purchasing priority. Rows are non-clickable and the id/name is **not**
+  a link until the future item/lot detail exists — that is where the future per-item/lot link belongs.
+- **Filters + URL.** Search matches identity + placement + the item's stored lot manufacturers only
+  (never patient/result data). Params: `q`/`status`/`category`/`department`/`facility`/`supplier`/
+  `lots`; invalid values fall back; Clear preserves unrelated params. **Identifiers:** demo codes/lot
+  numbers are simple alphanumerics; when connecting real data, URL-encode supplier-catalog and
+  lot-identifier search values (they may hold `/`, spaces, or reserved characters) and treat them as
+  opaque identifiers.
+- **Where real inventory services belong.** Reimplement `inventoryListSource()` in
+  `list/model/demoAdapter.ts` from governed endpoints; keep calling `buildInventoryListModel`.
+  Purchasing/reorder, receiving, quantity adjustment, transfer, discard, lot activation/quarantine/
+  release, barcode scanning, and low-stock/expiry/days-of-supply/value computation are separate
+  governed services — never this adapter or these components.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow Inventory Registry to governed
+> inventory-item, reagent-lot, facility, department, supplier, and catalog APIs. Preserve canonical
+> stored statuses, accessible URL filters, stable display ordering, stored-only quantity and
+> expiration context, explicit optional relationships, and reusable DataTable behavior. Replace only
+> the demo adapter. Do not derive low-stock or expiry status, calculate reorder quantities, determine
+> lot suitability, scan inventory, or add purchasing/adjustment/transfer actions unless separately
+> specified, operationally governed, authorized, secured, validated, tested, monitored, and
+> documented."_ → reimplement `inventoryListSource()` in `list/model/demoAdapter.ts`; leave the
+> stored-status rule, attention set, quantity/expiration boundary, sorting/filter logic, and
+> disclaimers untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

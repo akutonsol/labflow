@@ -371,6 +371,31 @@ STATUSES`/`ACTIVE_WORK_ITEM_STATUSES`/`QC_ATTENTION_STATUSES` were extracted to 
 ### Phase 8 — Inventory
 
 - Commits: Inventory Overview; Reagents & Supplies (expiry/low-stock filters); Lot Details.
+- High-risk: an inventory surface must never look like it calculates replenishment, low-stock,
+  or expiry, or offers purchasing/stock actions — status/quantities/dates are stored, never
+  computed, and there are no reorder/receive/adjust/transfer/scan/lot-state controls.
+- **9A — Inventory Registry (done):** a **read-only** registry at the lazy `/inventory` listing the
+  18 stored fictional inventory items on the shared accessible DataTable (the SCREEN_INVENTORY's
+  aspirational "stock health" Overview is deliberately narrowed to a read-only registry — same route,
+  no derived metrics). Item status is the stored `InventoryStatus` shown verbatim — **never** derived
+  from quantity, reorder level, lot expiry, lot status, the wall clock, or lot count; the attention
+  set is every non-in-stock status (5 items). Quantity + reorder level are shown independently (never
+  subtracted or turned into a below-reorder flag); the nearest expiration is the stored earliest lot
+  date shown as-is (no expired/expiring/days-remaining, no clock comparison) — a test proves an
+  extreme quantity below a huge reorder level and an ancient lot expiry leave the stored status
+  unchanged and synthesize no derived field. Reagent-lot count/status distribution + manufacturer
+  context come from the item's stored `reagentLotIds`. Facility required (broken → throws
+  `InventoryListModelError`); **department optional** (two central items store none). 9 columns
+  (Inventory item + Status pinned; Manufacturer + received hidden by default); quantity/lot sort
+  numerically, status by canonical order, dates by stored epoch, all with a stable id tie-break;
+  **default order = attention-first display ordering, not a purchasing priority**; rows non-clickable
+  and the id/name is not a link (detail not built). URL-synced search + filters (`q`/`status`/
+  `category`/`department`/`facility`/`supplier`/`lots`). **No** patient/order/specimen/work/
+  result-value data; **no** purchasing/stock action; no side effects. The `/inventory` placeholder is
+  replaced; the shell breadcrumb-placeholder test moved to `/clients`. Code-split (~5 kB gzip), reuses
+  the shared `data` (TanStack) chunk, no Recharts/RHF/Zod/barcode. Reagents & Supplies
+  (`/inventory/items`) and Lot Details (`/inventory/lots/:lotId`) not yet built. See CUSTOMIZATION.md
+  "Inventory Registry".
 
 ### Phase 9 — Clients / providers / sites
 

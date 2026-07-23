@@ -70,11 +70,11 @@ QM (Quality Mgr), Inv (Inventory), Admin. V1: **R** required · **O** optional �
 
 ## 8. Inventory — Phase 8
 
-| Screen              | Route                    | Persona | V1  | Purpose & main info                       | Interactions                     | Patterns                                         | Data            |
-| ------------------- | ------------------------ | ------- | --- | ----------------------------------------- | -------------------------------- | ------------------------------------------------ | --------------- |
-| Inventory Overview  | `/inventory`             | Inv     | R   | Stock health, low/expiring attention      | drill, filter                    | KPI card, data table, status badge               | inventory, lots |
-| Reagents & Supplies | `/inventory/items`       | Inv     | R   | Item list; expiration & low-stock filters | filter (expiring/low), open item | data table, filter bar, status badge, pagination | inventory items |
-| Lot Details         | `/inventory/lots/:lotId` | Inv     | R   | Lot: quantity, expiry, usage              | presentation-only adjust         | entity header, metadata grid, status badge       | reagent lots    |
+| Screen                        | Route                    | Persona | V1  | Purpose & main info                                                                                                                          | Interactions                                                                                                                                        | Patterns                                                                    | Data                                                                                                |
+| ----------------------------- | ------------------------ | ------- | --- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Inventory Registry (Overview) | `/inventory`             | Inv     | R   | Read-only registry of stored items: status, quantity, placement, reagent-lot context (**built** — no stock-health/replenishment/expiry calc) | search + filter (status · category · department · facility · manufacturer · lots), sort, column visibility, URL-synced; no drill (Detail not built) | data table, filter bar, status badge, column visibility, empty/error states | inventory items, reagent lots, departments, facilities (no patient/order/specimen/work/result data) |
+| Reagents & Supplies           | `/inventory/items`       | Inv     | R   | Item list; expiration & low-stock filters                                                                                                    | filter (expiring/low), open item                                                                                                                    | data table, filter bar, status badge, pagination                            | inventory items                                                                                     |
+| Lot Details                   | `/inventory/lots/:lotId` | Inv     | R   | Lot: quantity, expiry, usage                                                                                                                 | presentation-only adjust                                                                                                                            | entity header, metadata grid, status badge                                  | reagent lots                                                                                        |
 
 ## 9. Clients & providers — Phase 9
 
@@ -145,7 +145,7 @@ demonstrated within every screen and collected as a reference section on
 /quality-control/nonconformance Nonconformance Log            (deferred)
 /equipment                    Equipment List                   (built)
 /equipment/:equipmentId       Equipment Details (tabs: overview | maintenance)  (built)
-/inventory                    Inventory Overview
+/inventory                    Inventory Registry (Overview)    (built)
 /inventory/items              Reagents & Supplies
 /inventory/lots/:lotId        Lot Details
 /clients                      Client List

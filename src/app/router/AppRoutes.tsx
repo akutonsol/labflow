@@ -221,6 +221,20 @@ const EquipmentDetailsPage = lazy(() =>
   ),
 );
 
+/**
+ * The Inventory Registry is a read-only feature at `/inventory`. It is
+ * **code-split** so its weight loads only when visited; it reuses the shared `data`
+ * (TanStack) chunk and carries no Recharts, no RHF, and no Zod. Future Inventory
+ * screens (`/inventory/items` Reagents & Supplies, and the dynamic
+ * `/inventory/lots/:lotId` Lot Details) are not built here — when added, the static
+ * `/inventory` and `/inventory/items` stay above the dynamic `/inventory/lots/:lotId`.
+ */
+const InventoryPage = lazy(() =>
+  import("../../features/inventory/list/components/InventoryPage.js").then(
+    (m) => ({ default: m.InventoryPage }),
+  ),
+);
+
 const ResultsPage = lazy(() =>
   import("../../features/results/list/components/ResultsPage.js").then((m) => ({
     default: m.ResultsPage,
@@ -319,6 +333,11 @@ const FEATURE_ROUTES: Record<string, ReactNode> = {
   "/equipment": (
     <Suspense fallback={<ShellRouteFallback label="Loading equipment…" />}>
       <EquipmentPage />
+    </Suspense>
+  ),
+  "/inventory": (
+    <Suspense fallback={<ShellRouteFallback label="Loading inventory…" />}>
+      <InventoryPage />
     </Suspense>
   ),
 };

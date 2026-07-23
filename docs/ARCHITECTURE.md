@@ -1652,28 +1652,101 @@ src/features/equipment/
   own chunk (~5 kB gzip), carries no data-table/chart/form/telemetry library, and the model layer is
   React-free and Zod-free (entity types imported type-only). The two entry links add negligible size.
 
+## Inventory Registry (Phase 9A)
+
+A **read-only** registry at `/inventory` that lists the stored fictional inventory items with
+their placement, stored status, stored quantity, and **stored** reagent-lot context. It
+**calculates no replenishment, low-stock, reorder need, days of supply, expiry state, lot
+suitability, consumption, or inventory value** — the notice says as much. (The SCREEN_INVENTORY's
+aspirational "stock health / KPI" Overview is deliberately narrowed by this phase to a read-only
+registry — the same route, no derived metrics; the established 7A/8A pattern.)
+
+```
+src/features/inventory/list/
+  model/
+    types.ts                InventoryListRow, InventoryFilters, InventorySummary, InventoryListModelError,
+                            INVENTORY_ATTENTION_STATUSES
+    buildInventoryListModel.ts  items → facility (required) + department (optional) + reagent lots (stored)
+    filters.ts              AND filters (incl. category/supplier/lots context), URL parse/validate/serialize, stored summary
+    demoAdapter.ts          the ONLY inventory file that reaches DEMO_DATASET
+    index.ts
+  columns/
+    inventoryColumns.tsx    9 columns; numeric quantity/lot sorts + canonical status sort
+  components/
+    InventoryPage.tsx       page h1 + notice + summary + filter bar + table; error boundary
+    InventorySummary.tsx    one-line stored-status counts (+ attention/lots overlaps)
+    InventoryFilterBar.tsx  Search · Status · Category · Department · Facility · Manufacturer · Reagent lots
+    InventoryTable.tsx      composes the shared DataTable + both empty states
+```
+
+- **Status copied, never derived.** Each row's `InventoryStatus` (in-stock / low-stock / expiring /
+  expired / out-of-stock / quarantined) comes straight from storage via `INVENTORY_STATUS_METADATA`
+  — never inferred from quantity, reorder level, lot expiry, lot status, the wall clock, or the
+  number of lots. `INVENTORY_ATTENTION_STATUSES` is every non-`in-stock` status. A test proves that
+  an item with quantity 0 far below a huge reorder level (and an ancient lot expiry) keeps its stored
+  `in-stock` status and synthesizes no `belowReorder`/`lowStock`/`reorderAmount`/`daysOfSupply` field.
+- **Quantity + expiration safety.** Quantity and reorder level are shown **independently** (never
+  subtracted, thresholded, or turned into a reorder amount). The nearest expiration is the **stored**
+  earliest lot `expiresAt` date, shown as a date — never an expired/expiring urgency conclusion and
+  never compared to `Date.now`/`DEMO_TODAY`. A stored status such as `low-stock`/`expired`/
+  `quarantined` displays verbatim (the shared badge also surfaces the canonical status _description_
+  — e.g. "Below reorder point." — which is stored status metadata, not a per-item computation).
+- **Relationship-derived context.** Facility is required (a broken link throws
+  `InventoryListModelError`); the **department is optional** (facility-level central stock stores
+  none → `null`). Reagent-lot count, stored lot-status distribution, and manufacturer context come
+  from the item's stored `reagentLotIds` (manufacturers are the distinct manufacturers of the item's
+  stored lots — a stored relationship, never invented by name/code matching). No patient/order/
+  specimen/work/result-value data is projected.
+- **Accessible DataTable.** Reuses the shared TanStack `DataTable`: 9 columns (Inventory item,
+  Category, Status, Quantity, Storage, Manufacturer, Reagent lots, Nearest expiration, Latest
+  received/opened). Inventory item + Status are pinned (non-hideable); Manufacturer + Latest
+  received/opened start hidden. Quantity + lot count sort numerically; Status sorts by the canonical
+  `INVENTORY_STATUS_VALUES` order; dates sort by stored epoch (missing pushed last/first
+  predictably); every sort has a stable item-id tie-break. **Default order** = attention-first, then
+  canonical status order, then name, then id — a **display ordering, not a purchasing priority**
+  (documented). Rows are non-clickable and the id/name is **not** a link (the future
+  `/inventory/lots/:lotId` / item detail is not built). No action column, checkboxes, row menus, or
+  reorder/receive/adjust/transfer/discard/quarantine/scan controls.
+- **Filters + URL state.** Search (id/name/code/category/storage/department/facility + the item's
+  stored lot manufacturers — never patient/result data), Status, Category, Department, Facility,
+  Manufacturer, Reagent lots (has-lots/no-lots) — AND semantics; URL is the source of truth
+  (`q`/`status`/`category`/`department`/`facility`/`supplier`/`lots`); invalid params fall back;
+  defaults omitted; Clear preserves unrelated params; a filter change resets to page one.
+  **Identifier note:** demo item codes/lot numbers are simple alphanumerics; a real deployment should
+  URL-encode supplier-catalog and lot-identifier search values (they may hold `/`, spaces, or
+  reserved characters) and treat them as opaque identifiers, never as a patient/result key.
+- **Route + shell.** `/inventory` replaces the metadata placeholder as a lazy `FEATURE_ROUTES` entry.
+  The future Reagents & Supplies (`/inventory/items`, static) and Lot Details
+  (`/inventory/lots/:lotId`, dynamic) are not built; when added the static routes stay above the
+  dynamic lot route. The shell breadcrumb-placeholder test moved from `/inventory` to `/clients`.
+- **Code-split; no Recharts/RHF/Zod/barcode.** `/inventory` lazy-loads its own chunk (~5 kB gzip),
+  reuses the shared `data` (TanStack) chunk, and carries no Recharts, React Hook Form, Zod, or any
+  barcode/inventory library (the model layer is React-free and Zod-free, entity types type-only).
+
 ## Out of scope (by design, for this phase)
 
-The other workflow modules (QC **control-lot overview**, inventory, analytics) and any real persistence
+The other workflow modules (QC **control-lot overview**, Inventory **item/lot detail**, analytics) and any real persistence
 are not implemented — those routes still render the metadata-driven placeholder.
 `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`, `/orders/test-catalog`,
 `/specimens`, `/specimens/accessioning`, `/specimens/:specimenId`, `/work-queues`,
 `/work-queues/:departmentId`, `/work-queues/items/:workItemId`, `/results`,
 `/results/items/:workItemId`, `/results/critical`, `/results/reports/:orderId`,
-`/quality-control`, `/quality-control/runs`, `/quality-control/runs/:qcRunId`, `/equipment`, and `/equipment/:equipmentId` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
+`/quality-control`, `/quality-control/runs`, `/quality-control/runs/:qcRunId`, `/equipment`, `/equipment/:equipmentId`, and `/inventory` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
 foundation and the data/chart primitives. Create Order, the Accessioning workspace, the
 Result Entry Workbench, and the Critical Results acknowledgment demo are interactive
 presentations only (they create, persist, and transmit nothing); the Test Catalog,
 Specimen list, Specimen detail, unified Work queue, Department work queue, Work-item
 detail, Results Registry, Critical Results workspace, Report Preview, QC Overview, QC
-Runs Registry, QC Run Detail, the Equipment Registry, and the Equipment Detail are read-only browsers (they mutate, configure, and persist nothing — the
+Runs Registry, QC Run Detail, the Equipment Registry, the Equipment Detail, and the Inventory Registry are read-only browsers (they mutate, configure, and persist nothing — the
 Report Preview only opens the browser's print dialog). The Work Queues module is complete
 (5A · 5B · 5C); **the Results module is complete** (6A registry · 6B workbench · 6C critical
 · 6D report preview); **the Quality Control module is complete** (7A overview · 7B runs · 7C
-run detail); **the Equipment module is complete** (8A registry · 8B detail). Real result,
-critical-value, QC, and equipment actions (verification, release, amendment, acknowledgement,
+run detail); **the Equipment module is complete** (8A registry · 8B detail); **the Inventory
+module begins with the read-only registry** (9A). Real result,
+critical-value, QC, equipment, and inventory actions (verification, release, amendment, acknowledgement,
 notification, escalation, report generation/signing/delivery, QC approval/rejection/rerun,
 Westgard evaluation, control-limit calculation, calibration, lot activation, instrument
-connect/disconnect/restart/lockout, maintenance scheduling, and readiness/uptime/utilization
-computation) belong behind separate, operationally- and clinically-governed, authorized,
+connect/disconnect/restart/lockout, maintenance scheduling, readiness/uptime/utilization
+computation, and inventory purchasing/receiving/adjustment/transfer/reorder/lot-state changes and
+low-stock/expiry/days-of-supply calculation) belong behind separate, operationally- and clinically-governed, authorized,
 secured, **monitored** services and their own action surfaces — never wired into these screens.
