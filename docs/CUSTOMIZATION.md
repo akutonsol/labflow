@@ -1212,6 +1212,61 @@ under-review}` (`QC_ATTENTION_STATUSES`) — never inferred from the value, targ
 > services; leave the stored-status model, attention rule, distribution chart, and disclaimers
 > untouched.
 
+## Quality Control Runs Registry (`/quality-control/runs`)
+
+A **read-only** registry listing **all** stored fictional QC runs with their stored
+workflow context, built on the shared accessible DataTable. It calculates no QC outcomes,
+evaluates no control rules, and offers no QC/equipment/lot action.
+
+| Concern                 | File                                                                                |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| Canonical status source | `src/features/quality-control/shared/qcStatus.ts`                                   |
+| Model (run-centered)    | `src/features/quality-control/runs/model/buildQualityControlRunsModel.ts`           |
+| Filters + URL + summary | `src/features/quality-control/runs/model/filters.ts`                                |
+| Demo adapter            | `src/features/quality-control/runs/model/demoAdapter.ts`                            |
+| Columns (+ sorting)     | `src/features/quality-control/runs/columns/qualityControlRunColumns.tsx`            |
+| Page                    | `src/features/quality-control/runs/components/QualityControlRunsPage.tsx`           |
+| Route                   | `src/app/router/AppRoutes.tsx` (`/quality-control/runs`, static; detail link later) |
+
+- **Canonical status, shared not duplicated.** `QC_ATTENTION_STATUSES` and the lifecycle
+  order live once in `quality-control/shared/qcStatus.ts`. The overview and the registry both
+  consume it — do **not** re-declare the attention set. Attention is a stored-status fact, so
+  the registry's Attention filter and summary never derive it from a measurement.
+- **Stored-only measurements + target.** `observedValue` and `targetDisplay` are copied
+  verbatim; the target is a **display string** shown as-is and never parsed into numeric
+  bounds. Do not add a rule engine, mean/SD, or control limits here.
+- **Relationships.** Equipment, department, control lot, facility, and organization are
+  required (a broken link throws `QualityControlRunsModelError`). The test definition is
+  optional (absent → "Test not specified", never a fabricated code). The reviewer is optional
+  staff — projected as **name + role only** when a stored `reviewedById` resolves, never
+  inferred from `reviewedAt`, and never with contact/bio. No patient/order/specimen/result/
+  work-item data is projected.
+- **Table.** Reuses the shared `DataTable`. QC run + Status are pinned; Department + Timing
+  start hidden (column visibility, local only). Observed values sort numerically, Status by
+  the canonical lifecycle order, timing by stored epoch — each with a stable run-id tie-break.
+  Rows are not clickable and the run id is **not** a link until the detail route
+  (`/quality-control/runs/:qcRunId`) exists — that is where the future per-run link belongs
+  (wrap the QC-run cell's `EntityIdentifier` in a `Link` to that route once built).
+- **Filters + URL.** Search matches ids + relationship context + stored presentation-safe
+  warning text only (never result/patient data). Params: `q`/`status`/`department`/`test`/
+  `equipment`/`lot`/`attention`; invalid values fall back; Clear preserves unrelated params.
+- **Where real QC services belong.** Reimplement `qualityControlRunsSource()` in
+  `runs/model/demoAdapter.ts` from governed endpoints; keep calling
+  `buildQualityControlRunsModel`. QC **rule evaluation, control-limit calculation, approval/
+  rejection/rerun, review acknowledgment, calibration, lot activation, and equipment lockout**
+  are separate governed services — never this adapter or these components.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow QC Runs Registry to governed
+> QC-run, control-lot, test, equipment, and department APIs. Preserve canonical stored
+> statuses, stored-only measurements and target context, accessible URL filters, stable
+> ordering, optional relationship handling, and reusable DataTable behavior. Replace only the
+> demo adapter. Do not calculate control limits, evaluate QC rules, derive attention from
+> measurements, authorize patient testing, change equipment or lot state, or add QC workflow
+> actions unless separately specified, scientifically governed, authorized, validated,
+> secured, tested, monitored, and documented."_ → reimplement `qualityControlRunsSource()` in
+> `runs/model/demoAdapter.ts`; leave the shared status source, stored-only projection,
+> sorting/filter logic, and disclaimers untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

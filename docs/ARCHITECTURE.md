@@ -1386,24 +1386,95 @@ STATUSES`) — a test proves an extreme injected `observedValue` (999999) change
   reuses the shared `data` and `charts-` chunks, and carries no React Hook Form or Zod
   (the model layer is React-free and Zod-free, entity types imported type-only).
 
+## Quality Control Runs Registry (Phase 7B)
+
+A **read-only** registry at `/quality-control/runs` that lists **all** stored fictional QC
+runs with their stored workflow context. Like the overview it calculates **no** control
+limits/means/SDs, evaluates **no** Westgard/QC rules, and offers **no** QC/equipment/lot
+action — every status, measurement, target, and warning is authored, stored data.
+
+```
+src/features/quality-control/
+  shared/                     canonical QC status helpers (overview + runs share one source)
+    qcStatus.ts               QC_ATTENTION_STATUSES, isAttentionStatus, QC_STATUS_SORT_ORDER, qcStatusRank
+    index.ts
+  runs/
+    model/
+      types.ts                QcRunListRow, QcRunsFilters, QcRunsSummary, QualityControlRunsModelError
+      buildQualityControlRunsModel.ts  runs → equipment/department/lot (required) + test/reviewer (optional)
+      filters.ts              AND filters (incl. attention), URL parse/validate/serialize, stored-status summary
+      demoAdapter.ts          the ONLY runs file that reaches DEMO_DATASET
+      index.ts
+    columns/
+      qualityControlRunColumns.tsx  10 columns; numeric observed-value + lifecycle status sorts
+    components/
+      QualityControlRunsPage.tsx    page h1 + notice + summary + filter bar + table; error boundary
+      QualityControlRunsSummary.tsx one-line stored-status counts (+ attention overlap)
+      QualityControlRunsFilterBar.tsx  Search · QC status · Attention · Department · Test · Equipment · Control lot
+      QualityControlRunsTable.tsx   composes the shared DataTable + both empty states
+```
+
+- **Shared status source, not duplicated.** `QC_ATTENTION_STATUSES` and the canonical
+  lifecycle order live once in `quality-control/shared/qcStatus.ts`; the overview re-exports
+  the attention set from there and the registry imports it directly, so the stored
+  `{warning, failed, under-review}` rule has a single definition. Attention membership is
+  copied from stored status only — a test proves an extreme injected `observedValue`
+  (999999) changes neither status nor attention.
+- **Stored-only projection.** `observedValue` and `targetDisplay` are copied verbatim; the
+  target is a display string and is **never** parsed into numeric bounds (no `targetLow`/
+  `mean`/`controlLimit`/`standardDeviation` fields are synthesized). Lot/equipment statuses
+  and the lot **expiry date** are stored values, never compared to the wall clock.
+- **Required vs optional relationships.** Each run resolves its equipment, department,
+  control lot, facility, and organization (**required** — a broken link throws
+  `QualityControlRunsModelError`), its test definition (**optional** — absent → `null`,
+  rendered "Test not specified", never a fabricated code), and its reviewer (**optional
+  staff** — projected as name + role **only** when a stored `reviewedById` resolves, never
+  inferred from `reviewedAt`). No patient/order/specimen/result/work-item data is projected.
+- **Accessible DataTable.** Reuses the shared TanStack `DataTable`: 10 columns (QC run,
+  Test, Observed value, Target context, Status, Control lot, Equipment, Department, Warning/
+  review, Timing). QC run + Status are pinned (non-hideable); Department + Timing start
+  hidden and are available through column visibility. Observed values sort **numerically**
+  (missing pushed last); Status sorts by the canonical lifecycle order; timing sorts by the
+  stored timestamp parsed to epoch (never the formatted string); every sort has a stable
+  run-id tie-break. Default order is newest-first. Rows are **not** clickable and the run id
+  is **not** a link (the detail route `/quality-control/runs/:qcRunId` is not built yet).
+  No action column, checkboxes, row menus, or batch selection. With only 8 runs, pagination
+  naturally collapses to one page (no manufactured paging).
+- **Filters + URL state.** Search (ids + relationship context + stored presentation-safe
+  warning text only — never result/patient/order/specimen data), QC status, Attention
+  (needs-attention / no-attention), Department, Test, Equipment, Control lot — AND semantics,
+  URL is the source of truth (`q`/`status`/`department`/`test`/`equipment`/`lot`/
+  `attention`), invalid params fall back, defaults omitted, Clear preserves unrelated params,
+  and a filter change resets the table to page one.
+- **Route order + entry points.** The static `/quality-control/runs` is registered before
+  any future dynamic `/quality-control/:param` and the future run-detail
+  `/quality-control/runs/:qcRunId`. The overview header gains a navigation-only "View QC
+  runs" action; the registry header carries a "Back to Quality Control" link. The overview's
+  chart/summary/filters/attention/recent-runs/control-lot sections are unchanged.
+- **Code-split; no Recharts/RHF/Zod.** `/quality-control/runs` lazy-loads its own chunk
+  (~5.5 kB gzip), reuses the shared `data` (TanStack) chunk, and carries no Recharts, no
+  React Hook Form, and no Zod (the model layer is React-free and Zod-free, entity types
+  imported type-only). The QC Overview's `charts-` chunk is untouched.
+
 ## Out of scope (by design, for this phase)
 
-The other workflow modules (QC **run detail/list**, inventory, equipment, analytics) and any real persistence
+The other workflow modules (QC **run detail**, control-lot overview, inventory, equipment, analytics) and any real persistence
 are not implemented — those routes still render the metadata-driven placeholder.
 `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`, `/orders/test-catalog`,
 `/specimens`, `/specimens/accessioning`, `/specimens/:specimenId`, `/work-queues`,
 `/work-queues/:departmentId`, `/work-queues/items/:workItemId`, `/results`,
-`/results/items/:workItemId`, `/results/critical`, `/results/reports/:orderId`, and
-`/quality-control` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
+`/results/items/:workItemId`, `/results/critical`, `/results/reports/:orderId`,
+`/quality-control`, and `/quality-control/runs` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
 foundation and the data/chart primitives. Create Order, the Accessioning workspace, the
 Result Entry Workbench, and the Critical Results acknowledgment demo are interactive
 presentations only (they create, persist, and transmit nothing); the Test Catalog,
 Specimen list, Specimen detail, unified Work queue, Department work queue, Work-item
-detail, Results Registry, Critical Results workspace, Report Preview, and QC Overview are
-read-only browsers (they mutate, configure, and persist nothing — the Report Preview only
-opens the browser's print dialog). The Work Queues module is complete (5A · 5B · 5C); **the
-Results module is complete** (6A registry · 6B workbench · 6C critical · 6D report preview);
-**the Quality Control module begins with the read-only overview** (7A). Real result,
+detail, Results Registry, Critical Results workspace, Report Preview, QC Overview, and QC
+Runs Registry are read-only browsers (they mutate, configure, and persist nothing — the
+Report Preview only opens the browser's print dialog). The Work Queues module is complete
+(5A · 5B · 5C); **the Results module is complete** (6A registry · 6B workbench · 6C critical
+· 6D report preview); **the Quality Control module has the read-only overview + runs
+registry** (7A overview · 7B runs). Real result,
 critical-value, and QC actions (verification, release, amendment, acknowledgement,
 notification, escalation, report generation/signing/delivery, QC approval/rejection/rerun,
 Westgard evaluation, control-limit calculation, calibration, lot activation, equipment

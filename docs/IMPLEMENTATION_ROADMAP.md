@@ -281,6 +281,28 @@ priority&kind`; search excludes the result payload), a stored-status summary (si
   projects `null` when absent. Code-split (~5.4 kB gzip), reuses the shared `data` +
   `charts-` chunks, no RHF/Zod. QC Runs, Run Details, and Control-Lot detail not yet
   built. See CUSTOMIZATION.md "Quality Control Overview".
+- **7B — Quality Control Runs Registry (done):** a **read-only** registry at the lazy,
+  static `/quality-control/runs` listing **all** stored fictional QC runs on the shared
+  accessible DataTable. Status/measurements/target/warnings are stored data shown verbatim
+  — **no** control-limit/mean/SD calculation, Westgard/QC-rule evaluation, or QC/equipment/
+  lot action; the target string is never parsed into bounds (a test proves an extreme
+  `observedValue` changes neither status nor attention). `QC_ATTENTION_STATUSES` + the
+  lifecycle order were extracted to `quality-control/shared/` so the overview and registry
+  share one canonical source (no duplication). 10 columns (QC run + Status pinned;
+  Department + Timing hidden by default); observed values sort **numerically**, status by
+  lifecycle order, timing by stored epoch, all with a stable run-id tie-break; newest-first
+  default; rows non-clickable and the run id is **not** a link (detail route not built).
+  URL-synced search + filters (`q`/`status`/`department`/`test`/`equipment`/`lot`/
+  `attention`, AND, invalid→fallback, Clear preserves unrelated params). Required equipment/
+  department/lot/facility/organization links throw `QualityControlRunsModelError`; the test
+  definition and the reviewer (staff name + role, only from a stored `reviewedById`, never
+  from `reviewedAt`) stay optional. **No** patient/order/specimen/result/work-item data;
+  no side effects (fetch/localStorage spied, dataset byte-identical). Entry points: the
+  overview header's navigation-only "View QC runs" action + the registry's "Back to Quality
+  Control" link (the overview's chart/summary/filters/attention/recent-runs/lots unchanged).
+  Code-split (~5.5 kB gzip), reuses the shared `data` (TanStack) chunk, no Recharts/RHF/Zod;
+  the overview's `charts-` chunk is untouched. QC Run Detail and Control-Lot overview not yet
+  built. See CUSTOMIZATION.md "Quality Control Runs Registry".
 
 ### Phase 8 — Inventory
 

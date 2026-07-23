@@ -103,6 +103,10 @@ export default tseslint.config(
       // Quality Control overview UI: read-only, Zod-free (a status-distribution
       // chart + tables). The adapter (the sole data boundary) is under model/.
       "src/features/quality-control/overview/components/**/*.{ts,tsx}",
+      // Quality Control runs registry UI + columns: read-only, presentational,
+      // Zod-free. The adapter (the sole data boundary) lives under model/.
+      "src/features/quality-control/runs/components/**/*.{ts,tsx}",
+      "src/features/quality-control/runs/columns/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

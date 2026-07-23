@@ -158,13 +158,27 @@ const WorkItemDetailsPage = lazy(() =>
  * The Quality Control overview is a read-only feature at `/quality-control`. It is
  * **code-split** so its weight (a stored-status distribution chart via the shared
  * Recharts chart infrastructure) loads only when visited; it carries no RHF and no
- * Zod. Future QC screens (`/quality-control/runs`, `/quality-control/runs/:qcRunId`,
- * `/quality-control/controls`) are not built here — when added, static children MUST
- * be registered before any dynamic `/quality-control/:param`.
+ * Zod. The static QC Runs Registry (`/quality-control/runs`, below) is registered
+ * before any future dynamic `/quality-control/:param`; the future run-detail route
+ * (`/quality-control/runs/:qcRunId`) must be registered after this static route so
+ * `runs` is never captured dynamically.
  */
 const QualityControlOverviewPage = lazy(() =>
   import("../../features/quality-control/overview/components/QualityControlOverviewPage.js").then(
     (m) => ({ default: m.QualityControlOverviewPage }),
+  ),
+);
+
+/**
+ * The QC Runs Registry — a read-only list of all stored fictional QC runs at the
+ * static `/quality-control/runs`. **Code-split**; it reuses the shared DataTable /
+ * TanStack `data` chunk and carries no Recharts, no RHF, and no Zod. As a static
+ * child it is registered BEFORE any future dynamic `/quality-control/:param`, and
+ * before the future run-detail route `/quality-control/runs/:qcRunId`.
+ */
+const QualityControlRunsPage = lazy(() =>
+  import("../../features/quality-control/runs/components/QualityControlRunsPage.js").then(
+    (m) => ({ default: m.QualityControlRunsPage }),
   ),
 );
 
@@ -418,6 +432,21 @@ export function AppRoutes() {
               }
             >
               <DepartmentQueuePage />
+            </Suspense>
+          }
+        />
+        {/* QC Runs Registry — a STATIC child of /quality-control. Registered
+            BEFORE any future dynamic `/quality-control/:param` (and before the
+            future run-detail `/quality-control/runs/:qcRunId`) so `runs` is never
+            captured dynamically. The exact `/quality-control` overview is a
+            FEATURE_ROUTES entry rendered via the NAV_ITEMS map below. */}
+        <Route
+          path="quality-control/runs"
+          element={
+            <Suspense
+              fallback={<ShellRouteFallback label="Loading QC runs…" />}
+            >
+              <QualityControlRunsPage />
             </Suspense>
           }
         />

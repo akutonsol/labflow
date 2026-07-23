@@ -29,14 +29,14 @@ export type { QualityControlStatus } from "../../../../domain/definitions.js";
 /**
  * The stored QC statuses that receive **attention** treatment. Membership is by
  * stored status ONLY (never derived from a measured value, target, limit,
- * equipment state, lot expiry, elapsed time, or trend direction).
+ * equipment state, lot expiry, elapsed time, or trend direction). The canonical
+ * definition lives in `quality-control/shared` so the overview and the runs
+ * registry share one source; it is re-exported here for the overview's consumers.
  */
-export const QC_ATTENTION_STATUSES = [
-  "warning",
-  "failed",
-  "under-review",
-] as const;
-export type QcAttentionStatus = (typeof QC_ATTENTION_STATUSES)[number];
+export {
+  QC_ATTENTION_STATUSES,
+  type QcAttentionStatus,
+} from "../../shared/qcStatus.js";
 
 /** One QC run row. Presentation-ready; stored fields only. */
 export interface QcRunRow {
