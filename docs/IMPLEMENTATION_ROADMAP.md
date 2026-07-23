@@ -325,6 +325,27 @@ priority&kind`; search excludes the result payload), a stored-status summary (si
   result/work-item data; no side effects (asserted). Code-split (~5 kB gzip), no TanStack/
   Recharts/RHF/Zod. **Quality Control module complete** (7A · 7B · 7C). Control-Lot overview
   (optional) not built. See CUSTOMIZATION.md "Quality Control Run Detail".
+- **8A — Equipment Registry (done):** a **read-only** registry at the lazy `/equipment` listing
+  the 8 stored fictional instruments on the shared accessible DataTable. Status is the stored
+  `EquipmentStatus` shown verbatim — **never** derived from maintenance dates, QC, work counts,
+  the wall clock, or missing data; the attention set (offline/warning/maintenance) mirrors the
+  Operations Dashboard's canonical definition (a model test guards the drift). Maintenance context
+  is stored-only (record count + latest record type/**stored** status/date — a stored `overdue` is
+  shown verbatim); there is **no** overdue/due-soon/days-until calculation and no date is compared
+  to the clock (a test proves an ancient service date leaves status unchanged and synthesizes no
+  overdue field). QC-run and work-item counts (active = non-terminal, non-blocked canonical
+  statuses) come from stored relationships — counts, not utilization. 9 columns (Equipment + Status
+  pinned; Facility + Last serviced hidden by default); counts sort numerically, status by canonical
+  order, dates by stored epoch, all with a stable id tie-break; **default order = attention-first
+  display ordering, not a readiness priority**; rows non-clickable and the id is not a link (detail
+  not built). URL-synced search + filters (`q`/`status`/`department`/`facility`/`manufacturer`/
+  `maintenance`/`qc`). Required department/facility/organization links throw
+  `EquipmentListModelError`. **No** patient/order/specimen/result-value data; **no** instrument
+  control (connect/restart/calibrate/service/schedule/lockout); no side effects (fetch/localStorage
+  spied, dataset byte-identical). The `/equipment` placeholder is replaced; the shell
+  breadcrumb-placeholder test moved to `/inventory`. Code-split (~5 kB gzip), reuses the shared
+  `data` (TanStack) chunk, no Recharts/RHF/Zod/telemetry. Equipment Detail (+ maintenance tab) not
+  yet built. See CUSTOMIZATION.md "Equipment Registry".
 
 ### Phase 8 — Inventory
 

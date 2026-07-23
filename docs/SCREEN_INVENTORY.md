@@ -63,10 +63,10 @@ QM (Quality Mgr), Inv (Inventory), Admin. V1: **R** required · **O** optional �
 
 ## 7. Equipment — Phase 7
 
-| Screen                                | Route                     | Persona | V1  | Purpose & main info                          | Interactions                         | Patterns                                     | Data                   |
-| ------------------------------------- | ------------------------- | ------- | --- | -------------------------------------------- | ------------------------------------ | -------------------------------------------- | ---------------------- |
-| Equipment List                        | `/equipment`              | Sup, QM | R   | Instruments: status, dept, next service      | filter/sort, open                    | data table, filter bar, status badge         | equipment              |
-| Equipment Details (+ Maintenance tab) | `/equipment/:equipmentId` | Sup, QM | R   | Instrument detail + maintenance schedule tab | presentation-only maintenance action | entity header, metadata grid, tabs, timeline | equipment, maintenance |
+| Screen                                | Route                     | Persona | V1  | Purpose & main info                                                                                                                                 | Interactions                                                                                                                                         | Patterns                                                                    | Data                                                                                                                 |
+| ------------------------------------- | ------------------------- | ------- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Equipment List                        | `/equipment`              | Sup, QM | R   | Read-only registry of stored equipment: status, placement, model/serial, stored maintenance/QC/work context (**built** — no connectivity/readiness) | search + filter (status · department · facility · manufacturer · maintenance · QC), sort, column visibility, URL-synced; no drill (Detail not built) | data table, filter bar, status badge, column visibility, empty/error states | equipment, maintenance records, QC runs, work items, departments, facilities (no patient/order/specimen/result data) |
+| Equipment Details (+ Maintenance tab) | `/equipment/:equipmentId` | Sup, QM | R   | Instrument detail + maintenance schedule tab                                                                                                        | presentation-only maintenance action                                                                                                                 | entity header, metadata grid, tabs, timeline                                | equipment, maintenance                                                                                               |
 
 ## 8. Inventory — Phase 8
 
@@ -143,7 +143,7 @@ demonstrated within every screen and collected as a reference section on
 /quality-control/runs/:qcRunId QC Run Details                  (built)
 /quality-control/controls     Control-Lot Overview            (optional)
 /quality-control/nonconformance Nonconformance Log            (deferred)
-/equipment                    Equipment List
+/equipment                    Equipment List                   (built)
 /equipment/:equipmentId       Equipment Details (tabs: overview | maintenance)
 /inventory                    Inventory Overview
 /inventory/items              Reagents & Supplies

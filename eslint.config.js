@@ -110,6 +110,10 @@ export default tseslint.config(
       // Quality Control run detail UI: read-only, presentational, Zod-free. The
       // adapter (the sole data boundary) lives under model/.
       "src/features/quality-control/detail/components/**/*.{ts,tsx}",
+      // Equipment registry UI + columns: read-only, presentational, Zod-free. The
+      // adapter (the sole data boundary) lives under model/.
+      "src/features/equipment/list/components/**/*.{ts,tsx}",
+      "src/features/equipment/list/columns/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

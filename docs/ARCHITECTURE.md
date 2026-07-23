@@ -1516,28 +1516,98 @@ src/features/quality-control/detail/
   own chunk (~5 kB gzip), carries no data-table/chart/form library, and the model layer is
   React-free and Zod-free (entity types imported type-only). Entry links add negligible size.
 
+## Equipment Registry (Phase 8A)
+
+A **read-only** registry at `/equipment` that lists the stored fictional laboratory equipment
+with its placement, stored status, and **stored** maintenance / QC / work relationships. It
+**connects to no instrument, monitors nothing, changes no state, and calculates no readiness/
+uptime/utilization** — the notice says as much.
+
+```
+src/features/equipment/list/
+  model/
+    types.ts                EquipmentListRow, EquipmentFilters, EquipmentSummary, EquipmentListModelError,
+                            EQUIPMENT_ATTENTION_STATUSES, ACTIVE_WORK_ITEM_STATUSES
+    buildEquipmentListModel.ts  equipment → department/facility (required) + maintenance/QC/work (stored counts)
+    filters.ts              AND filters (incl. maintenance/QC context), URL parse/validate/serialize, stored summary
+    demoAdapter.ts          the ONLY equipment file that reaches DEMO_DATASET
+    index.ts
+  columns/
+    equipmentColumns.tsx    9 columns; numeric count sorts + canonical status sort
+  components/
+    EquipmentPage.tsx       page h1 + notice + summary + filter bar + table; error boundary
+    EquipmentSummary.tsx    one-line stored-status counts (+ attention/maintenance/QC overlaps)
+    EquipmentFilterBar.tsx  Search · Status · Department · Facility · Manufacturer · Maintenance · QC
+    EquipmentTable.tsx      composes the shared DataTable + both empty states
+```
+
+- **Status copied, never derived.** Each row's `EquipmentStatus` comes straight from storage via
+  `EQUIPMENT_STATUS_METADATA` — never inferred from maintenance dates, QC runs, work counts, the
+  wall clock, install date, or missing data. `EQUIPMENT_ATTENTION_STATUSES` (`offline`/`warning`/
+  `maintenance`) mirrors the Operations Dashboard's canonical equipment-attention set; a model
+  test asserts the two flag the exact same instruments (drift guard). Online equipment is never
+  called "available"/"ready"/"safe".
+- **Stored-only maintenance context.** The maintenance column shows the stored record **count** and
+  the latest record (by stored date) — its type + **stored** status (a stored `overdue` status is
+  shown verbatim) + stored date. There is **no** overdue/due-soon/days-until/next-service
+  calculation and **no** comparison to the current time. A test proves an ancient service date
+  leaves the equipment status unchanged and synthesizes no `overdue`/`dueSoon`/`daysUntilService`
+  field. (The frozen dataset stores no install/commission date, so a stored `lastMaintenanceAt`
+  drives the optional "Last serviced" column instead — "Not recorded" when absent.)
+- **Relationship-derived counts.** QC-run count and QC-represented flag come from stored QC-run
+  relationships; work-item count + active count come from stored work items (active =
+  `ACTIVE_WORK_ITEM_STATUSES` = the non-terminal, non-`blocked` canonical statuses). These are
+  counts, **not** workload/utilization/capacity figures. Required department/facility/organization
+  links throw `EquipmentListModelError`; maintenance/QC/work relationships may be empty. No
+  patient/order/specimen/result-value data is projected.
+- **Accessible DataTable.** Reuses the shared TanStack `DataTable`: 9 columns (Equipment, Model,
+  Status, Department, Facility, Maintenance context, QC context, Work context, Last serviced).
+  Equipment + Status are pinned (non-hideable); Facility + Last serviced start hidden. Counts sort
+  numerically; Status sorts by the canonical `EQUIPMENT_STATUS_VALUES` order; dates sort by stored
+  epoch (never the formatted string); every sort has a stable equipment-id tie-break. **Default
+  order** = attention-first, then canonical status order, then name, then id — a **display
+  ordering, not a readiness prioritization** (documented). Rows are non-clickable and the id is
+  **not** a link (the `/equipment/:equipmentId` detail is not built). No action column, checkboxes,
+  row menus, or connect/restart/calibrate/service controls.
+- **Filters + URL state.** Search (id/name/manufacturer/model/serial/department/facility — never
+  patient/result data), Status, Department, Facility, Manufacturer, Maintenance (has-records/
+  no-records), QC (represented/not-represented) — AND semantics; URL is the source of truth
+  (`q`/`status`/`department`/`facility`/`manufacturer`/`maintenance`/`qc`); invalid params fall
+  back; defaults omitted; Clear preserves unrelated params; a filter change resets to page one.
+  **Serial-number note:** the demo serials are simple alphanumerics; a real deployment should
+  URL-encode serial-number search values (they may contain `/`, spaces, or reserved characters)
+  and treat them as opaque identifiers, never as a patient/result key.
+- **Route + shell.** `/equipment` replaces the metadata placeholder as a lazy `FEATURE_ROUTES`
+  entry (rendered via the NAV_ITEMS map). The future Equipment Detail (`/equipment/:equipmentId`,
+  with a maintenance tab) is not built; when added it becomes a dynamic route after the static
+  `/equipment`. The shell breadcrumb-placeholder test moved from `/equipment` to `/inventory`.
+- **Code-split; no Recharts/RHF/Zod/telemetry.** `/equipment` lazy-loads its own chunk (~5 kB
+  gzip), reuses the shared `data` (TanStack) chunk, and carries no Recharts, React Hook Form, Zod,
+  or any instrument/telemetry library (the model layer is React-free and Zod-free, entity types
+  imported type-only).
+
 ## Out of scope (by design, for this phase)
 
-The other workflow modules (QC **control-lot overview**, inventory, equipment, analytics) and any real persistence
+The other workflow modules (QC **control-lot overview**, Equipment **detail**, inventory, analytics) and any real persistence
 are not implemented — those routes still render the metadata-driven placeholder.
 `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`, `/orders/test-catalog`,
 `/specimens`, `/specimens/accessioning`, `/specimens/:specimenId`, `/work-queues`,
 `/work-queues/:departmentId`, `/work-queues/items/:workItemId`, `/results`,
 `/results/items/:workItemId`, `/results/critical`, `/results/reports/:orderId`,
-`/quality-control`, `/quality-control/runs`, and `/quality-control/runs/:qcRunId` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
+`/quality-control`, `/quality-control/runs`, `/quality-control/runs/:qcRunId`, and `/equipment` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
 foundation and the data/chart primitives. Create Order, the Accessioning workspace, the
 Result Entry Workbench, and the Critical Results acknowledgment demo are interactive
 presentations only (they create, persist, and transmit nothing); the Test Catalog,
 Specimen list, Specimen detail, unified Work queue, Department work queue, Work-item
 detail, Results Registry, Critical Results workspace, Report Preview, QC Overview, QC
-Runs Registry, and QC Run Detail are read-only browsers (they mutate, configure, and persist nothing — the
+Runs Registry, QC Run Detail, and the Equipment Registry are read-only browsers (they mutate, configure, and persist nothing — the
 Report Preview only opens the browser's print dialog). The Work Queues module is complete
 (5A · 5B · 5C); **the Results module is complete** (6A registry · 6B workbench · 6C critical
-· 6D report preview); **the Quality Control module has the read-only overview + runs registry
-
-- run detail** (7A overview · 7B runs · 7C run detail). Real result,
-  critical-value, and QC actions (verification, release, amendment, acknowledgement,
-  notification, escalation, report generation/signing/delivery, QC approval/rejection/rerun,
-  Westgard evaluation, control-limit calculation, calibration, lot activation, equipment
-  lockout) belong behind separate, clinically-governed, authorized, secured, **monitored**
-  services and their own action surfaces — never wired into these screens.
+· 6D report preview); **the Quality Control module is complete** (7A overview · 7B runs · 7C
+run detail); **the Equipment module begins with the read-only registry** (8A). Real result,
+critical-value, QC, and equipment actions (verification, release, amendment, acknowledgement,
+notification, escalation, report generation/signing/delivery, QC approval/rejection/rerun,
+Westgard evaluation, control-limit calculation, calibration, lot activation, instrument
+connect/disconnect/restart/lockout, maintenance scheduling, and readiness/uptime/utilization
+computation) belong behind separate, operationally- and clinically-governed, authorized,
+secured, **monitored** services and their own action surfaces — never wired into these screens.

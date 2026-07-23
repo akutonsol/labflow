@@ -1316,6 +1316,63 @@ action.
 > `qualityControlRunDetailSource()` in `detail/model/demoAdapter.ts`; leave the lookup,
 > stored-only projection, activity derivation, and disclaimers untouched.
 
+## Equipment Registry (`/equipment`)
+
+A **read-only** registry of the stored fictional laboratory equipment with placement, stored
+status, and stored maintenance / QC / work context. It connects to no instrument, changes no
+state, and calculates no readiness/uptime/utilization.
+
+| Concern                    | File                                                                   |
+| -------------------------- | ---------------------------------------------------------------------- |
+| Model (equipment-centered) | `src/features/equipment/list/model/buildEquipmentListModel.ts`         |
+| Filters + URL + summary    | `src/features/equipment/list/model/filters.ts`                         |
+| Demo adapter               | `src/features/equipment/list/model/demoAdapter.ts`                     |
+| Columns (+ sorting)        | `src/features/equipment/list/columns/equipmentColumns.tsx`             |
+| Page                       | `src/features/equipment/list/components/EquipmentPage.tsx`             |
+| Route                      | `src/app/router/AppRoutes.tsx` (`/equipment`; detail link added later) |
+
+- **Status copied, never derived.** Equipment status is the stored `EquipmentStatus` — never
+  inferred from maintenance dates, QC, work counts, the wall clock, or missing data. The
+  attention set (`EQUIPMENT_ATTENTION_STATUSES` = offline/warning/maintenance) mirrors the
+  Operations Dashboard's canonical definition; a model test guards against drift. Do not label
+  online equipment "available"/"ready"/"safe", and do not add readiness scoring.
+- **Stored-only maintenance dates.** The maintenance column shows the stored record count + the
+  latest record's type + **stored** status (a stored `overdue` is shown verbatim) + stored date.
+  Do **not** compute overdue/due-soon/days-until/next-service or compare any date to
+  `Date.now`/`DEMO_TODAY`. (The dataset stores no install/commission date, so the optional "Last
+  serviced" column uses the stored `Equipment.lastMaintenanceAt`.)
+- **Relationship-derived counts.** QC-run and work-item counts come from stored relationships
+  (active work = `ACTIVE_WORK_ITEM_STATUSES`). They are counts, not utilization/workload. No
+  patient/order/specimen/result-value data is projected. Required department/facility/
+  organization links throw `EquipmentListModelError`.
+- **Table.** Reuses the shared `DataTable`. Equipment + Status pinned; Facility + Last serviced
+  hidden by default (column visibility, local only). Counts sort numerically; status by the
+  canonical order; dates by stored epoch; each with a stable id tie-break. Default order is
+  attention-first display ordering — **not** a readiness priority. Rows are non-clickable and the
+  id is **not** a link until the detail route (`/equipment/:equipmentId`) exists — that is where
+  the future per-equipment link belongs (wrap the Equipment cell's id in a `Link`).
+- **Filters + URL.** Search matches identity + placement only (never patient/result data).
+  Params: `q`/`status`/`department`/`facility`/`manufacturer`/`maintenance`/`qc`; invalid values
+  fall back; Clear preserves unrelated params. **Serial numbers:** demo serials are simple
+  alphanumerics; when connecting real data, URL-encode serial-number search values (they may hold
+  `/`, spaces, or reserved characters) and treat them as opaque identifiers.
+- **Where real instrument services belong.** Reimplement `equipmentListSource()` in
+  `list/model/demoAdapter.ts` from governed endpoints; keep calling `buildEquipmentListModel`.
+  Instrument **connect/disconnect/restart/lockout, calibration, maintenance scheduling, status
+  changes, telemetry, and readiness/uptime/utilization computation** are separate governed
+  services — never this adapter or these components.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow Equipment Registry to governed
+> equipment, facility, department, maintenance, QC-run, and work-item APIs. Preserve canonical
+> stored statuses, accessible URL filters, stable display ordering, stored-only maintenance
+> dates, relationship-derived counts, and reusable DataTable behavior. Replace only the demo
+> adapter. Do not infer readiness, calculate uptime or overdue maintenance, connect to
+> instruments, change equipment state, or add calibration/control actions unless separately
+> specified, operationally governed, authorized, secured, validated, tested, monitored, and
+> documented."_ → reimplement `equipmentListSource()` in `list/model/demoAdapter.ts`; leave the
+> stored-status rule, attention set, count derivation, sorting/filter logic, and disclaimers
+> untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

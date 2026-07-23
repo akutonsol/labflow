@@ -194,6 +194,20 @@ const QualityControlRunDetailsPage = lazy(() =>
   ),
 );
 
+/**
+ * The Equipment Registry is a read-only feature at `/equipment`. It is
+ * **code-split** so its weight loads only when visited; it reuses the shared
+ * `data` (TanStack) chunk and carries no Recharts, no RHF, and no Zod. A future
+ * Equipment Detail (`/equipment/:equipmentId`, with a maintenance tab) is not built
+ * here — when added, the static `/equipment` list stays above any dynamic
+ * `/equipment/:param`, and the detail is registered as its own dynamic route.
+ */
+const EquipmentPage = lazy(() =>
+  import("../../features/equipment/list/components/EquipmentPage.js").then(
+    (m) => ({ default: m.EquipmentPage }),
+  ),
+);
+
 const ResultsPage = lazy(() =>
   import("../../features/results/list/components/ResultsPage.js").then((m) => ({
     default: m.ResultsPage,
@@ -287,6 +301,11 @@ const FEATURE_ROUTES: Record<string, ReactNode> = {
       fallback={<ShellRouteFallback label="Loading quality control…" />}
     >
       <QualityControlOverviewPage />
+    </Suspense>
+  ),
+  "/equipment": (
+    <Suspense fallback={<ShellRouteFallback label="Loading equipment…" />}>
+      <EquipmentPage />
     </Suspense>
   ),
 };
