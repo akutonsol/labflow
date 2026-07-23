@@ -61,8 +61,9 @@ list** (`/specimens`), the presentation-only **accessioning workspace**
 (`/work-queues/items/:workItemId`), the read-only **results registry**
 (`/results`), the presentation-only **result entry workbench**
 (`/results/items/:workItemId`), the read-only **critical results workspace**
-(`/results/critical`), and the read-only, print-optimized **order report preview**
-(`/results/reports/:orderId`). The remaining operational routes render intentional
+(`/results/critical`), the read-only, print-optimized **order report preview**
+(`/results/reports/:orderId`), and the read-only **quality control overview**
+(`/quality-control`). The remaining operational routes render intentional
 module placeholders. The standalone **design foundation preview** lives at
 `/foundation`.
 

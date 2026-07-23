@@ -1149,6 +1149,69 @@ nothing; printing uses the browser's own dialog.
 > generation/signing/delivery as separate governed services; leave the grouping model,
 > reference-range rule, watermark, and disclaimers untouched.
 
+## Quality Control Overview (`/quality-control`)
+
+A **read-only** QC operations overview that presents stored fictional QC runs with their
+control-lot and equipment context. It calculates no control limits/means/SDs, evaluates no
+Westgard/QC rules, and offers no QC/equipment action — status and warnings are stored data
+shown verbatim.
+
+| Concern                   | File                                                                              |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| Model (run-centered)      | `src/features/quality-control/overview/model/buildQualityControlOverviewModel.ts` |
+| Filters + URL + summary   | `src/features/quality-control/overview/model/filters.ts`                          |
+| Demo adapter              | `src/features/quality-control/overview/model/demoAdapter.ts`                      |
+| Page                      | `src/features/quality-control/overview/components/QualityControlOverviewPage.tsx` |
+| Status distribution chart | `src/features/quality-control/overview/components/QualityControlStatusChart.tsx`  |
+| Recent-runs table         | `src/features/quality-control/overview/components/RecentQualityControlRuns.tsx`   |
+| Route                     | `src/app/router/AppRoutes.tsx` (`/quality-control`)                               |
+
+- **Status/attention are stored, never calculated.** Each run's `status` and `warningText`
+  come straight from storage; `buildQualityControlOverviewModel` renders them via
+  `QUALITY_CONTROL_STATUS_METADATA` and synthesizes no `mean`/`controlLimit`/
+  `standardDeviation`. Attention membership is exactly the stored set `{warning, failed,
+under-review}` (`QC_ATTENTION_STATUSES`) — never inferred from the value, target, or range.
+  Do **not** add a rule engine here; QC evaluation is a separate governed service.
+- **Chart is a distribution, not a fabricated trend.** The demo data stores one measured
+  point per test/lot series and a `targetDisplay` _string_ (no numeric limits), so a
+  Levey-Jennings/trend plot has no honest source. The chart is a stored-status distribution
+  donut on the shared `components/charts` infra, with a note that it does not calculate
+  limits/evaluate rules/plot a trend and a full table fallback. If you connect real QC data
+  **with** stored numeric measurements and limits, that is when a governed trend chart may
+  replace it — do not fabricate one from `targetDisplay`.
+- **Required vs optional relationships.** Every run must resolve to its equipment,
+  department, and control lot (a broken link throws `QualityControlOverviewModelError`); the
+  test definition is optional (absence → `null`, never a fabricated code). Newest-first order
+  uses stored timestamps via `toEpochMinutes` — no wall clock.
+- **Filters + URL.** Department/status/test/equipment/lot, AND semantics, options from
+  present values only, state round-tripped through the URL (invalid → `all`, Clear preserves
+  unrelated params). A filtered-empty state is distinct from the source-empty state.
+- **Control-lot context is stored, not derived.** Lots show their stored `InventoryStatus`
+  (e.g. "In stock", "Expiring soon") and **expiry date** — never a wall-clock "days
+  remaining"/"expires in" or activation-readiness judgement.
+- **Privacy projection.** QC runs, control lots, equipment, departments, and tests only — no
+  patient/order/specimen/result data (asserted against the DOM and the serialized model). No
+  pass rate / compliance score / quality score.
+- **Where real QC services belong.** Reimplement `qualityControlOverviewSource()` in
+  `overview/model/demoAdapter.ts` from governed QC endpoints; keep calling
+  `buildQualityControlOverviewModel`. QC **rule evaluation, control-limit calculation,
+  approval/rejection/rerun, review acknowledgment, calibration, lot activation, and equipment
+  lockout** are separate governed services — never this adapter or these components.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow QC Overview to a governed
+> quality-control API. Preserve the read-only presentation: keep status and warnings as
+> stored data (never calculate control limits, means, SDs, or evaluate Westgard/QC rules),
+> keep attention membership driven by stored status only, keep the stored-status distribution
+> chart honest (do not fabricate a measurement trend without stored numeric measurements and
+> limits), keep control-lot expiry as a stored date, and project no patient/order/specimen/
+> result data. Replace only the demo adapter. Do not add QC approval/rejection/rerun, review
+> acknowledgment, calibration, lot activation, equipment lockout, or any rule engine unless
+> that capability is separately specified, clinically governed, authorized, secured, tested,
+> monitored, and documented."_ → reimplement `qualityControlOverviewSource()` in
+> `overview/model/demoAdapter.ts`; wire real QC evaluation and actions as separate governed
+> services; leave the stored-status model, attention rule, distribution chart, and disclaimers
+> untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

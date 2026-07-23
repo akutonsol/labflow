@@ -1320,24 +1320,92 @@ src/features/results/report/
   its own chunk (~5.2 kB gzip), reuses the shared `data` chunk, and carries no PDF or
   print library, no React Hook Form, no Zod, and no Recharts (verified against the bundle).
 
+## Quality Control Overview (Phase 7A)
+
+A **read-only** QC operations overview at `/quality-control` that presents stored fictional
+QC runs with their control-lot and equipment context. It calculates **no** control limits,
+means, or SDs, evaluates **no** Westgard/QC rules, and offers **no** approve/reject/rerun/
+acknowledge/calibrate/lockout action — every status and warning is authored, stored data
+shown verbatim.
+
+```
+src/features/quality-control/overview/
+  model/
+    types.ts                view model, filters, summary, QualityControlOverviewModelError
+    buildQualityControlOverviewModel.ts  runs → equipment/department/lot (required) + test (optional)
+    filters.ts              AND filters, URL parse/validate/serialize, stored-status summary
+    demoAdapter.ts          the ONLY QC file that reaches DEMO_DATASET
+    index.ts
+  components/
+    QualityControlOverviewPage.tsx  page h1 + notice + summary + filters + grid + lots + table
+    QualityControlSummary.tsx       one-line stored-status counts (+ attention overlap, lots)
+    QualityControlFilters.tsx       Department · QC status · Test · Equipment · Control lot
+    QualityControlStatusChart.tsx   stored-status distribution donut (reuses shared chart infra)
+    QualityControlAttention.tsx     runs whose STORED status ∈ {warning, failed, under-review}
+    QualityControlLots.tsx          control lots represented — stored status + expiry date
+    RecentQualityControlRuns.tsx    semantic table; no row links (Run Detail not built)
+```
+
+- **Status copied, never calculated.** Each run's `status` (and `warningText`) is read
+  straight from storage and rendered via `QUALITY_CONTROL_STATUS_METADATA`. Attention
+  membership is exactly the stored set `{warning, failed, under-review}` (`QC_ATTENTION_
+STATUSES`) — a test proves an extreme injected `observedValue` (999999) changes neither
+  status nor attention, and the row synthesizes no `mean`/`controlLimit`/`standardDeviation`
+  field. The domain itself stores QC status/warnings ("no Westgard rules and no clinical QC
+  calculations in V1"), so the UI has nothing to compute.
+- **Distribution, not a fabricated trend.** The dataset has one measured point per test/lot
+  series and a `targetDisplay` _string_ (not numeric limits), so a Levey-Jennings/trend plot
+  is **not** supported by stored data. Per the scope rule ("do not fabricate — replace with a
+  useful stored-data distribution"), the chart is a stored-QC-status **distribution donut**
+  built on the shared `components/charts` infra (`ChartPanel`/`AccessibleChartSummary`/
+  `ChartLegend`/`ChartTooltip`/`CHART_VAR`, Recharts `PieChart`, `isAnimationActive={false}`),
+  with an honest note that it does not calculate limits, evaluate rules, or plot a trend, and
+  a full table fallback. Adding this pulled Recharts into a **shared `charts-` chunk** that
+  the dashboard and QC now both reference (the dashboard chunk shrank accordingly).
+- **Required vs optional relationships.** Every run resolves to its equipment, department,
+  and control lot (**required** — a broken link throws `QualityControlOverviewModelError`)
+  and its test definition (**optional** — absence projects `null`, never a fabricated code).
+  Newest-first ordering uses `toEpochMinutes(completedAt ?? startedAt ?? scheduledAt)` with a
+  stable run-id tie-break — no wall clock.
+- **Filters + URL state.** Department · QC status · Test · Equipment · Control lot, AND
+  semantics, options built from present values only. State round-trips through the URL
+  (`department`/`status`/`test`/`equipment`/`lot`); invalid params fall back to `all`; Clear
+  preserves unrelated params; a filtered-empty state is distinct from the source-empty state.
+- **Control-lot context — stored, not derived.** The lots section shows each lot's stored
+  status (e.g. "In stock", "Expiring soon" — a stored `InventoryStatus`, not a computed
+  judgement) and its **expiry date** — never a wall-clock "days remaining", "expires in", or
+  activation-readiness derivation.
+- **Privacy projection.** QC runs, control lots, equipment, departments, and tests only —
+  **no** patient, order, specimen, or result data. Tests assert the rendered DOM and the
+  serialized model contain no `PT-/ORD-/SPC-/ACC-/RES-DEMO-` id, no DOB/sex/MRN/diagnosis,
+  no `Westgard`, and no `pass rate`/`compliance score`/`quality score`.
+- **No side effects.** A test renders the page with `fetch` and `localStorage.setItem`
+  spied (reversible) and asserts neither is called, the dataset is byte-identical, and no
+  approve/reject/rerun/acknowledge/disable/authorize/calibrate control exists.
+- **Code-split; no RHF/Zod.** `/quality-control` lazy-loads its own chunk (~5.4 kB gzip),
+  reuses the shared `data` and `charts-` chunks, and carries no React Hook Form or Zod
+  (the model layer is React-free and Zod-free, entity types imported type-only).
+
 ## Out of scope (by design, for this phase)
 
-The other workflow modules (QC, inventory, equipment, analytics) and any real persistence
+The other workflow modules (QC **run detail/list**, inventory, equipment, analytics) and any real persistence
 are not implemented — those routes still render the metadata-driven placeholder.
 `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`, `/orders/test-catalog`,
 `/specimens`, `/specimens/accessioning`, `/specimens/:specimenId`, `/work-queues`,
 `/work-queues/:departmentId`, `/work-queues/items/:workItemId`, `/results`,
-`/results/items/:workItemId`, `/results/critical`, and `/results/reports/:orderId` are
-the live feature routes; the `preview/` screen (`/foundation`) validates the design
+`/results/items/:workItemId`, `/results/critical`, `/results/reports/:orderId`, and
+`/quality-control` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
 foundation and the data/chart primitives. Create Order, the Accessioning workspace, the
 Result Entry Workbench, and the Critical Results acknowledgment demo are interactive
 presentations only (they create, persist, and transmit nothing); the Test Catalog,
 Specimen list, Specimen detail, unified Work queue, Department work queue, Work-item
-detail, Results Registry, Critical Results workspace, and Report Preview are read-only
-browsers (they mutate, configure, and persist nothing — the Report Preview only opens the
-browser's print dialog). The Work Queues module is complete (5A · 5B · 5C); **the Results
-module is complete** (6A registry · 6B workbench · 6C critical · 6D report preview). Real
-result and critical-value actions (verification, release, amendment, acknowledgement,
-notification, escalation, report generation/signing/delivery) belong behind separate,
-clinically-governed, authorized, secured, **monitored** services and their own action
-surfaces — never wired into these screens.
+detail, Results Registry, Critical Results workspace, Report Preview, and QC Overview are
+read-only browsers (they mutate, configure, and persist nothing — the Report Preview only
+opens the browser's print dialog). The Work Queues module is complete (5A · 5B · 5C); **the
+Results module is complete** (6A registry · 6B workbench · 6C critical · 6D report preview);
+**the Quality Control module begins with the read-only overview** (7A). Real result,
+critical-value, and QC actions (verification, release, amendment, acknowledgement,
+notification, escalation, report generation/signing/delivery, QC approval/rejection/rerun,
+Westgard evaluation, control-limit calculation, calibration, lot activation, equipment
+lockout) belong behind separate, clinically-governed, authorized, secured, **monitored**
+services and their own action surfaces — never wired into these screens.

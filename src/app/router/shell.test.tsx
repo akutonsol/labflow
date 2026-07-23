@@ -42,6 +42,7 @@ describe("routing", () => {
       "/specimens": "Specimens",
       "/work-queues": "Work queues",
       "/results": "Results",
+      "/quality-control": "Quality control",
     };
     for (const item of NAV_ITEMS) {
       const { unmount } = renderAt(item.path);
@@ -84,9 +85,11 @@ describe("active navigation", () => {
 
 describe("breadcrumbs", () => {
   it("marks the current page and does not link it", () => {
-    renderAt("/quality-control");
+    // Use a route that still renders the metadata-driven placeholder (its
+    // breadcrumb comes from the nav label). /quality-control is now a real feature.
+    renderAt("/equipment");
     const bc = screen.getByRole("navigation", { name: "Breadcrumb" });
-    const current = within(bc).getByText("Quality Control");
+    const current = within(bc).getByText("Equipment");
     expect(current).toHaveAttribute("aria-current", "page");
     expect(current.tagName).not.toBe("A");
     expect(within(bc).getByText("Quality")).not.toHaveAttribute("aria-current");

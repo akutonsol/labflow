@@ -154,6 +154,20 @@ const WorkItemDetailsPage = lazy(() =>
  * added in this phase — when added, static children MUST be registered before any
  * dynamic `/results/:resultId`.
  */
+/**
+ * The Quality Control overview is a read-only feature at `/quality-control`. It is
+ * **code-split** so its weight (a stored-status distribution chart via the shared
+ * Recharts chart infrastructure) loads only when visited; it carries no RHF and no
+ * Zod. Future QC screens (`/quality-control/runs`, `/quality-control/runs/:qcRunId`,
+ * `/quality-control/controls`) are not built here — when added, static children MUST
+ * be registered before any dynamic `/quality-control/:param`.
+ */
+const QualityControlOverviewPage = lazy(() =>
+  import("../../features/quality-control/overview/components/QualityControlOverviewPage.js").then(
+    (m) => ({ default: m.QualityControlOverviewPage }),
+  ),
+);
+
 const ResultsPage = lazy(() =>
   import("../../features/results/list/components/ResultsPage.js").then((m) => ({
     default: m.ResultsPage,
@@ -240,6 +254,13 @@ const FEATURE_ROUTES: Record<string, ReactNode> = {
   "/results": (
     <Suspense fallback={<ShellRouteFallback label="Loading results…" />}>
       <ResultsPage />
+    </Suspense>
+  ),
+  "/quality-control": (
+    <Suspense
+      fallback={<ShellRouteFallback label="Loading quality control…" />}
+    >
+      <QualityControlOverviewPage />
     </Suspense>
   ),
 };

@@ -258,6 +258,29 @@ priority&kind`; search excludes the result payload), a stored-status summary (si
 
 - Commits: QC Overview; QC Runs; QC Run Details (Levey-Jennings); Control-Lot
   (optional); Equipment List; Equipment Details + Maintenance tab.
+- High-risk: a QC surface must never look like it evaluates control rules or gates
+  patient testing — status/warnings are stored, never calculated, and there are no
+  approve/reject/rerun/acknowledge/calibrate/lockout actions.
+- **7A — Quality Control Overview (done):** a **read-only** QC operations overview at
+  the lazy `/quality-control` that presents stored fictional QC runs with their
+  control-lot and equipment context. It calculates **no** control limits/means/SDs,
+  evaluates **no** Westgard/QC rules, and offers **no** QC/equipment action — every
+  status and `warningText` is authored, stored data shown verbatim (a test proves an
+  extreme injected `observedValue` changes neither status nor attention). Attention
+  membership is exactly the stored set `{warning, failed, under-review}`. Because the
+  data has one measured point per series and a `targetDisplay` _string_ (not numeric
+  limits), a trend/Levey-Jennings plot is not supported — the chart is instead a
+  stored-QC-status **distribution donut** (shared `charts-` chunk, honest note, table
+  fallback), never a fabricated trend. URL-synced filters (department/status/test/
+  equipment/lot, AND, invalid→`all`, Clear preserves unrelated params); a stored-status
+  summary; a control-lot section with stored status + **expiry date** (no wall-clock
+  "days remaining"); a recent-runs table with **no** row links (Run Detail not built).
+  **No** patient/order/specimen/result data (asserted against DOM + serialized model);
+  no side effects (fetch/localStorage spied, dataset byte-identical). Required links
+  (equipment/department/lot) throw `QualityControlOverviewModelError`; the optional test
+  projects `null` when absent. Code-split (~5.4 kB gzip), reuses the shared `data` +
+  `charts-` chunks, no RHF/Zod. QC Runs, Run Details, and Control-Lot detail not yet
+  built. See CUSTOMIZATION.md "Quality Control Overview".
 
 ### Phase 8 — Inventory
 

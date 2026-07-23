@@ -31,6 +31,7 @@ clinical-validation, or production-readiness claims**.
 | Result entry workbench (interactive presentation-only draft demo)            | Built (Phase 6B) |
 | Critical results workspace (read-only master-detail + presentation-only ack) | Built (Phase 6C) |
 | Order report preview (read-only, print-optimized; browser print only)        | Built (Phase 6D) |
+| Quality control overview (read-only: stored-status distribution + filters)   | Built (Phase 7A) |
 | Reusable UI patterns (tables, charts, badges, forms, dialogs, …)             | Phase 1          |
 | Coherent fictional dataset (fixtures + repositories)                         | Phase 1          |
 | Dashboards & analytics computed from fixtures                                | Phases 2, 10     |

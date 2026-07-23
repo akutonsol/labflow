@@ -100,6 +100,9 @@ export default tseslint.config(
       // Report Preview UI: read-only, print-optimized, Zod-free. The adapter (the
       // sole data boundary) lives under model/ and is not here.
       "src/features/results/report/components/**/*.{ts,tsx}",
+      // Quality Control overview UI: read-only, Zod-free (a status-distribution
+      // chart + tables). The adapter (the sole data boundary) is under model/.
+      "src/features/quality-control/overview/components/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [
