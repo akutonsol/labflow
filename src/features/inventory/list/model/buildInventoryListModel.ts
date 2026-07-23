@@ -16,33 +16,17 @@ import {
 import type { InventoryCategory } from "../../../../domain/index.js";
 import { toEpochMinutes } from "../../../../demo/clock.js";
 import {
+  isInventoryAttentionStatus,
+  INVENTORY_STATUS_ORDER as STATUS_ORDER,
+  INVENTORY_CATEGORY_LABELS as CATEGORY_LABELS,
+} from "../../shared/index.js";
+import {
   InventoryListModelError,
-  INVENTORY_ATTENTION_STATUSES,
   type InventoryListModel,
   type InventoryListRow,
   type InventoryListSource,
   type LotStatusCount,
 } from "./types.js";
-
-const ATTENTION_SET = new Set<InventoryStatus>(INVENTORY_ATTENTION_STATUSES);
-
-/** Buyer-readable labels for stored inventory categories (display text only). */
-const CATEGORY_LABELS: Record<InventoryCategory, string> = {
-  reagent: "Reagent",
-  consumable: "Consumable",
-  control: "Control",
-  calibrator: "Calibrator",
-};
-
-/** Canonical inventory status display order (for sorting only). */
-const STATUS_ORDER: readonly InventoryStatus[] = [
-  "in-stock",
-  "low-stock",
-  "expiring",
-  "expired",
-  "out-of-stock",
-  "quarantined",
-];
 
 function indexById<T extends { readonly id: string }>(
   items: readonly T[],
@@ -97,7 +81,7 @@ export function buildInventoryListModel(
     ).filter((s) => s.count > 0);
 
     const lotAttentionCount = lots.filter((l) =>
-      ATTENTION_SET.has(l.status),
+      isInventoryAttentionStatus(l.status),
     ).length;
 
     // Nearest stored expiration = earliest lot `expiresAt` (a stored date).
@@ -147,7 +131,7 @@ export function buildInventoryListModel(
       status: item.status,
       statusLabel: statusMeta.label,
       statusTone: statusMeta.tone,
-      isAttention: ATTENTION_SET.has(item.status),
+      isAttention: isInventoryAttentionStatus(item.status),
       quantityOnHand: item.quantityOnHand,
       reorderLevel: item.reorderLevel,
       unitOfMeasure: item.unitOfMeasure,

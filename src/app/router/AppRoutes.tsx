@@ -235,6 +235,18 @@ const InventoryPage = lazy(() =>
   ),
 );
 
+/**
+ * The Reagents & Supplies Browser is a read-only master-detail feature at the static
+ * `/inventory/items`. **Code-split**; it reuses no TanStack/Recharts and carries no
+ * RHF/Zod. As a static child it is registered BEFORE any future dynamic
+ * `/inventory/lots/:lotId` (Lot Details) so those paths are never captured here.
+ */
+const InventoryItemsPage = lazy(() =>
+  import("../../features/inventory/items/components/InventoryItemsPage.js").then(
+    (m) => ({ default: m.InventoryItemsPage }),
+  ),
+);
+
 const ResultsPage = lazy(() =>
   import("../../features/results/list/components/ResultsPage.js").then((m) => ({
     default: m.ResultsPage,
@@ -533,6 +545,20 @@ export function AppRoutes() {
               fallback={<ShellRouteFallback label="Loading equipment…" />}
             >
               <EquipmentDetailsPage />
+            </Suspense>
+          }
+        />
+        {/* Reagents & Supplies Browser — a STATIC child of /inventory. Registered
+            BEFORE any future dynamic `/inventory/lots/:lotId` so those paths are
+            never captured here. The exact `/inventory` registry is a FEATURE_ROUTES
+            entry rendered via the NAV_ITEMS map below. */}
+        <Route
+          path="inventory/items"
+          element={
+            <Suspense
+              fallback={<ShellRouteFallback label="Loading reagents…" />}
+            >
+              <InventoryItemsPage />
             </Suspense>
           }
         />

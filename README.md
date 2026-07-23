@@ -67,7 +67,8 @@ list** (`/specimens`), the presentation-only **accessioning workspace**
 (`/quality-control/runs`), the read-only **QC run detail**
 (`/quality-control/runs/:qcRunId`), the read-only **equipment registry**
 (`/equipment`), the read-only **equipment detail** (`/equipment/:equipmentId`),
-and the read-only **inventory registry** (`/inventory`).
+the read-only **inventory registry** (`/inventory`), and the read-only
+**reagents & supplies browser** (`/inventory/items`).
 The remaining operational routes render intentional module placeholders. The
 standalone **design foundation preview** lives at `/foundation`.
 

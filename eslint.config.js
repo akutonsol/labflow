@@ -121,6 +121,9 @@ export default tseslint.config(
       // adapter (the sole data boundary) lives under model/.
       "src/features/inventory/list/components/**/*.{ts,tsx}",
       "src/features/inventory/list/columns/**/*.{ts,tsx}",
+      // Reagents & Supplies browser UI: read-only, presentational, Zod-free. The
+      // adapter (the sole data boundary) lives under model/.
+      "src/features/inventory/items/components/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

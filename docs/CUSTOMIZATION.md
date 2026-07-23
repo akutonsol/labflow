@@ -1484,6 +1484,55 @@ days-of-supply/value and performs no purchasing or stock action.
 > stored-status rule, attention set, quantity/expiration boundary, sorting/filter logic, and
 > disclaimers untouched.
 
+## Reagents & Supplies Browser (`/inventory/items`)
+
+A **read-only master-detail** browser of the stored fictional inventory items + reagent lots. It
+**complements** the operational `/inventory` registry rather than duplicating it: the registry is a
+dense sortable/paginated table for scanning all stock; this browser is a select-an-item experience
+emphasizing one item's identity, storage, and stored reagent-lot relationships. No stock calculation
+or purchasing/stock action.
+
+| Concern                   | File                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| Shared status source      | `src/features/inventory/shared/inventoryStatus.ts`                            |
+| Model (item + lots)       | `src/features/inventory/items/model/buildInventoryItemsModel.ts`              |
+| Filters + URL + selection | `src/features/inventory/items/model/filters.ts`                               |
+| Demo adapter              | `src/features/inventory/items/model/demoAdapter.ts`                           |
+| Page (master-detail)      | `src/features/inventory/items/components/InventoryItemsPage.tsx`              |
+| Route                     | `src/app/router/AppRoutes.tsx` (`/inventory/items`, static; lot detail later) |
+
+- **Registry vs Browser.** Keep `/inventory` as the dense operational table and `/inventory/items` as
+  the master-detail browser; do not merge them. The registry links here via "Browse reagents &
+  supplies"; the browser links back via "Back to Inventory".
+- **URL selection + tabs.** The selection is `?item=INV-DEMO-…` (resolved against the full item set so
+  it survives filter changes; an unknown id clears it — never fabricated). The detail's
+  `?tab=overview` (default, omitted) / `?tab=lots` drives the shared `Tabs` (invalid → Overview;
+  unrelated params preserved; back/forward restores). Browser entries are real `<button aria-current>`
+  with descriptive names + a visible "Selected" marker (never color alone).
+- **Stored-only, never derived.** Item + lot statuses, quantity, reorder level, and unit are copied
+  verbatim; lots are ordered by canonical status → stored expiry → id; the earliest expiration is the
+  stored earliest-lot date. Do **not** derive low-stock/expiry/reorder/suitability/usable-quantity/
+  value or compare any date to `Date.now`/`DEMO_TODAY`. The department is optional — an item with none
+  renders "Central stock". Manufacturer context comes only through the item's stored `reagentLotIds`.
+- **Lots tab.** Non-clickable cards; lot ids are **not** links until the `/inventory/lots/:lotId`
+  detail exists — that is where the future per-lot link belongs. No activate/quarantine/release/
+  receive/consume/transfer/discard/adjust/print/scan controls.
+- **Where real inventory services belong.** Reimplement `inventoryItemsSource()` in
+  `items/model/demoAdapter.ts` from governed endpoints; keep calling `buildInventoryItemsModel`.
+  Purchasing/reorder, receiving, adjustment, transfer, discard, lot activation/quarantine/release,
+  scanning, and low-stock/expiry/suitability computation are separate governed services — never this
+  adapter or these components.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow Reagents & Supplies Browser to
+> governed inventory-item, reagent-lot, facility, department, manufacturer, and catalog APIs. Preserve
+> accessible URL-driven selection and tabs, canonical stored statuses, central-stock handling,
+> stored-only quantities and dates, explicit optional relationships, and clear empty/error states.
+> Replace only the demo adapter. Do not derive stock or expiry status, calculate replenishment or lot
+> suitability, scan inventory, or add receiving/purchasing/adjustment/transfer actions unless
+> separately specified, operationally governed, authorized, secured, validated, tested, monitored, and
+> documented."_ → reimplement `inventoryItemsSource()` in `items/model/demoAdapter.ts`; leave the
+> shared status source, stored-only projection, selection/tab logic, and disclaimers untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:

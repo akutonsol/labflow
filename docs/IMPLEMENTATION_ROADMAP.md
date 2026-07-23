@@ -396,6 +396,29 @@ STATUSES`/`ACTIVE_WORK_ITEM_STATUSES`/`QC_ATTENTION_STATUSES` were extracted to 
   the shared `data` (TanStack) chunk, no Recharts/RHF/Zod/barcode. Reagents & Supplies
   (`/inventory/items`) and Lot Details (`/inventory/lots/:lotId`) not yet built. See CUSTOMIZATION.md
   "Inventory Registry".
+- **9B — Reagents & Supplies Browser (done):** a **read-only master-detail** browser at the static,
+  lazy `/inventory/items` that **complements** the operational `/inventory` registry (a dense table)
+  with a select-an-item experience emphasizing one item's identity, storage, and stored reagent-lot
+  relationships. `INVENTORY_ATTENTION_STATUSES`/`INVENTORY_STATUS_ORDER`/`INVENTORY_CATEGORY_LABELS`
+  were extracted to `inventory/shared` (the registry re-exports/imports them). Left = a list of
+  selectable item buttons (`aria-current` + "Selected" marker, attention-first display order); right =
+  the selected item with URL-driven **Overview** / **Reagent lots** tabs. Selection is `?item=`
+  (resolved against the full set so it survives filter changes; unknown → cleared, never fabricated);
+  tab is `?tab=lots` (invalid → Overview). Overview shows identity + quantity context ("Quantity,
+  reorder level, and status are stored independently. This template does not calculate replenishment.")
+  - storage ("Central stock" when the department is absent) + a stored lot summary. Reagent lots lists
+    every stored lot (status/manufacturer/quantity/received/opened/expiry, ordered by canonical status →
+    stored expiry → id) as non-clickable cards with **no** lot links (Lot Details not built) and **no**
+    activate/quarantine/release/receive/consume/transfer/discard/adjust/print/scan controls. Item + lot
+    statuses/quantities/dates are copied verbatim — a test proves an extreme quantity below reorder and
+    an ancient lot expiry leave both statuses unchanged; no `Date.now`/`DEMO_TODAY` comparison. Facility
+    required (broken → `InventoryItemsModelError`); department optional. **No** patient/order/specimen/
+    work/result-value data; no side effects. Filters: search + category + status + department + lots
+    (one/multiple/no); Clear preserves the selection + unrelated params. Registry gains a "Browse
+    reagents & supplies" link; the browser carries "Back to Inventory". Code-split (~5 kB gzip); it uses
+    a plain selectable list + shared `Tabs`/`DescriptionList`, **not** the TanStack DataTable, and no
+    Recharts/RHF/Zod/barcode. Lot Details (`/inventory/lots/:lotId`) not yet built. See CUSTOMIZATION.md
+    "Reagents & Supplies Browser".
 
 ### Phase 9 — Clients / providers / sites
 

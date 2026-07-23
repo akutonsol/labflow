@@ -24,19 +24,14 @@ import type {
 } from "../../../../domain/index.js";
 
 /**
- * Stored inventory statuses that receive **attention** treatment — every canonical
- * status other than `in-stock`. Membership is by stored status ONLY (never derived
- * from quantity, reorder level, lot expiry, lot status, or the wall clock).
+ * The stored inventory-attention set is the canonical shared definition from
+ * `inventory/shared` (every non-`in-stock` status); it is re-exported here for the
+ * registry's consumers. Membership is by stored status ONLY.
  */
-export const INVENTORY_ATTENTION_STATUSES = [
-  "low-stock",
-  "expiring",
-  "expired",
-  "out-of-stock",
-  "quarantined",
-] as const;
-export type InventoryAttentionStatus =
-  (typeof INVENTORY_ATTENTION_STATUSES)[number];
+export {
+  INVENTORY_ATTENTION_STATUSES,
+  type InventoryAttentionStatus,
+} from "../../shared/index.js";
 
 /** One stored-status count for a distribution (reagent-lot statuses). */
 export interface LotStatusCount {
