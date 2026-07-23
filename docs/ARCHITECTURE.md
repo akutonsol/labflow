@@ -1586,25 +1586,91 @@ src/features/equipment/list/
   or any instrument/telemetry library (the model layer is React-free and Zod-free, entity types
   imported type-only).
 
+## Equipment Detail (Phase 8B)
+
+A **read-only** detail of ONE stored fictional equipment item at the dynamic
+`/equipment/:equipmentId`, with two URL-driven tabs (**Overview**, **Maintenance**). It connects
+to no instrument, monitors no telemetry, calculates no readiness/uptime/utilization, and performs
+no maintenance action.
+
+```
+src/features/equipment/
+  shared/                     canonical status helpers (registry + detail share one source)
+    equipmentStatus.ts        EQUIPMENT_ATTENTION_STATUSES, ACTIVE_WORK_ITEM_STATUSES, QC_ATTENTION_STATUSES, order + helpers
+    index.ts
+  detail/
+    model/
+      types.ts                EquipmentDetailModel + section types, lookup union, EquipmentDetailModelError, EQUIPMENT_DETAIL_TABS
+      buildEquipmentDetailModel.ts  buildEquipmentDetailLookup(source, id) → equipment + placement (req) + maintenance/QC/work (stored)
+      maintenanceActivity.ts  deriveMaintenanceActivity (Scheduled/Completed from stored dates)
+      demoAdapter.ts          the ONLY detail file that reaches DEMO_DATASET
+      index.ts
+    components/
+      EquipmentDetailsPage.tsx  header + notice + URL tabs + NotFound + error boundary
+      EquipmentOverview.tsx     identity · placement · maintenance context · QC context · work context
+      EquipmentMaintenance.tsx  stored maintenance record list + MaintenanceTimeline
+      MaintenanceTimeline.tsx   derived stored-date activity (not an audit log)
+```
+
+- **Shared status source.** `EQUIPMENT_ATTENTION_STATUSES` / `ACTIVE_WORK_ITEM_STATUSES` /
+  `QC_ATTENTION_STATUSES` were extracted to `equipment/shared/`; the registry re-exports the first
+  two from there, and the detail imports all three — one canonical source per feature (the QC
+  attention set is duplicated from Quality Control rather than imported, to keep the features
+  decoupled). Membership is by stored status only.
+- **Lookup, not fabrication.** `buildEquipmentDetailLookup` returns a `found`/`not-found` union — an
+  unknown id renders "Equipment not found" (never a fabricated item); a broken required relationship
+  (department / facility / organization) throws `EquipmentDetailModelError`, caught by a stack-free
+  error boundary. Maintenance/QC/work collections may be empty.
+- **Overview tab.** Identity (id/name/manufacturer/model/serial/stored status), placement (org/
+  facility/department), maintenance context (record count + **stored** `lastMaintenanceAt`/
+  `nextMaintenanceAt` shown verbatim — never a due/overdue conclusion — + a "View maintenance" tab
+  switch), QC context (stored run count + stored-status distribution + attention count + latest
+  stored run timestamp), work context (stored count + stored-status distribution + active count).
+  **No** uptime/downtime/utilization/readiness/availability/connection-health/compliance/failure
+  figure. `lastCommunicationAt` is intentionally **not** surfaced (no live-status indicator).
+- **Maintenance tab.** Every stored `MaintenanceRecord` for the equipment (newest first, stable id
+  tie-break): type, **stored** status (labelled "Stored status"; a stored `overdue` shown verbatim),
+  scheduled/completed/next-due dates, notes, and the performer (name + role) **only** from a stored
+  `performedById`/`performedByDisplay`. Plus a `MaintenanceTimeline`: events derived **only** from
+  stored dates — **Scheduled** (`scheduledAt`) and **Completed** (`completedAt`); the schema stores
+  no start timestamp so **no "Started" event is invented** (documented). Latest first, no wall clock,
+  no `overdue` event derived from dates, with a visible "not an audit log or live service record"
+  caveat. No schedule/start/complete/cancel/reschedule/assign/calibrate/upload/edit action.
+- **Date/status independence.** Equipment status and each maintenance status are copied
+  independently — a test proves an ancient scheduled date derives no overdue state, a maintenance
+  `overdue` status leaves the equipment status unchanged, and `lastMaintenanceAt`/`nextMaintenanceAt`
+  are the stored equipment fields (never recomputed from records or compared to the clock).
+- **Tabs + URL.** `?tab=overview` (default, omitted) / `?tab=maintenance`; invalid → Overview;
+  unrelated params preserved; back/forward restores; one tablist, ARIA/keyboard via the shared `Tabs`.
+- **Entry points + route order.** Registered AFTER the static `/equipment` (a FEATURE_ROUTES entry)
+  so the list is never captured. The Registry's equipment name is now a descriptive `Link` to the
+  detail (rows stay non-clickable). Two **optional** navigation-only links were added where equipment
+  already appears — the QC Run Detail equipment and the Work-item Detail assigned equipment now link
+  to `/equipment/:equipmentId` (route strings only; no cross-feature imports, no model/truthfulness
+  changes). The detail header carries a "Back to Equipment" link.
+- **Code-split; no TanStack/Recharts/RHF/Zod/telemetry.** `/equipment/:equipmentId` lazy-loads its
+  own chunk (~5 kB gzip), carries no data-table/chart/form/telemetry library, and the model layer is
+  React-free and Zod-free (entity types imported type-only). The two entry links add negligible size.
+
 ## Out of scope (by design, for this phase)
 
-The other workflow modules (QC **control-lot overview**, Equipment **detail**, inventory, analytics) and any real persistence
+The other workflow modules (QC **control-lot overview**, inventory, analytics) and any real persistence
 are not implemented — those routes still render the metadata-driven placeholder.
 `/dashboard`, `/orders`, `/orders/:orderId`, `/orders/new`, `/orders/test-catalog`,
 `/specimens`, `/specimens/accessioning`, `/specimens/:specimenId`, `/work-queues`,
 `/work-queues/:departmentId`, `/work-queues/items/:workItemId`, `/results`,
 `/results/items/:workItemId`, `/results/critical`, `/results/reports/:orderId`,
-`/quality-control`, `/quality-control/runs`, `/quality-control/runs/:qcRunId`, and `/equipment` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
+`/quality-control`, `/quality-control/runs`, `/quality-control/runs/:qcRunId`, `/equipment`, and `/equipment/:equipmentId` are the live feature routes; the `preview/` screen (`/foundation`) validates the design
 foundation and the data/chart primitives. Create Order, the Accessioning workspace, the
 Result Entry Workbench, and the Critical Results acknowledgment demo are interactive
 presentations only (they create, persist, and transmit nothing); the Test Catalog,
 Specimen list, Specimen detail, unified Work queue, Department work queue, Work-item
 detail, Results Registry, Critical Results workspace, Report Preview, QC Overview, QC
-Runs Registry, QC Run Detail, and the Equipment Registry are read-only browsers (they mutate, configure, and persist nothing — the
+Runs Registry, QC Run Detail, the Equipment Registry, and the Equipment Detail are read-only browsers (they mutate, configure, and persist nothing — the
 Report Preview only opens the browser's print dialog). The Work Queues module is complete
 (5A · 5B · 5C); **the Results module is complete** (6A registry · 6B workbench · 6C critical
 · 6D report preview); **the Quality Control module is complete** (7A overview · 7B runs · 7C
-run detail); **the Equipment module begins with the read-only registry** (8A). Real result,
+run detail); **the Equipment module is complete** (8A registry · 8B detail). Real result,
 critical-value, QC, and equipment actions (verification, release, amendment, acknowledgement,
 notification, escalation, report generation/signing/delivery, QC approval/rejection/rerun,
 Westgard evaluation, control-limit calculation, calibration, lot activation, instrument

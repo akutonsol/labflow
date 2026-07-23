@@ -27,30 +27,16 @@ import type {
 } from "../../../../domain/index.js";
 
 /**
- * Stored equipment statuses that receive **attention** treatment. Mirrors the
- * canonical definition used by the Operations Dashboard's equipment-attention
- * panel (`offline` / `warning` / `maintenance`); a model test guards against drift.
- * Membership is by stored status ONLY — never derived from dates, QC, or work.
+ * The stored equipment-attention set and the active work-item set are the canonical
+ * `quality-control`-style shared definitions from `equipment/shared`; they are
+ * re-exported here for the registry's consumers. Membership is by stored status
+ * ONLY — never derived from dates, QC, work, or the wall clock.
  */
-export const EQUIPMENT_ATTENTION_STATUSES = [
-  "offline",
-  "warning",
-  "maintenance",
-] as const;
-export type EquipmentAttentionStatus =
-  (typeof EQUIPMENT_ATTENTION_STATUSES)[number];
-
-/**
- * Canonical stored work-item statuses treated as **active** (in the live pipeline):
- * non-terminal and not the `blocked` hold. Used ONLY to count related active work —
- * never to calculate workload, utilization, or capacity.
- */
-export const ACTIVE_WORK_ITEM_STATUSES = [
-  "queued",
-  "assigned",
-  "in-progress",
-  "awaiting-review",
-] as const;
+export {
+  EQUIPMENT_ATTENTION_STATUSES,
+  ACTIVE_WORK_ITEM_STATUSES,
+  type EquipmentAttentionStatus,
+} from "../../shared/index.js";
 
 /** The latest stored maintenance record for an equipment (stored fields only). */
 export interface EquipmentMaintenanceSummary {

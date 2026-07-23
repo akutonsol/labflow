@@ -114,6 +114,9 @@ export default tseslint.config(
       // adapter (the sole data boundary) lives under model/.
       "src/features/equipment/list/components/**/*.{ts,tsx}",
       "src/features/equipment/list/columns/**/*.{ts,tsx}",
+      // Equipment detail UI: read-only, presentational, Zod-free. The adapter (the
+      // sole data boundary) lives under model/.
+      "src/features/equipment/detail/components/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

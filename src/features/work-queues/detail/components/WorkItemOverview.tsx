@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { DescriptionList } from "../../../../components/ui/index.js";
 import { WorkflowStatusBadge } from "../../../../components/status/index.js";
 import {
@@ -124,7 +125,17 @@ export function WorkItemOverview({ model }: { model: WorkItemDetailModel }) {
               term: "Assigned equipment",
               children: assignment.equipmentName ? (
                 <span className="flex flex-col gap-1">
-                  <span>{assignment.equipmentName}</span>
+                  {assignment.equipmentId ? (
+                    <Link
+                      to={`/equipment/${assignment.equipmentId}`}
+                      className="w-fit rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-label={`View ${assignment.equipmentName} equipment detail`}
+                    >
+                      {assignment.equipmentName}
+                    </Link>
+                  ) : (
+                    <span>{assignment.equipmentName}</span>
+                  )}
                   {assignment.equipmentModel ? (
                     <span className="text-xs text-fg-subtle">
                       {assignment.equipmentModel}

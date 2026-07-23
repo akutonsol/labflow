@@ -5,12 +5,16 @@ import {
   EntityIdentifier,
   DateTimeText,
 } from "../../../../components/display/index.js";
+import { Link } from "react-router-dom";
 import {
   EQUIPMENT_STATUS_VALUES,
   type SemanticTone,
 } from "../../../../domain/definitions.js";
 import { toEpochMinutes } from "../../../../demo/clock.js";
 import type { EquipmentListRow } from "../model/types.js";
+
+const CELL_LINK =
+  "rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Maintenance status tones are never `critical`; narrow for the generic Badge. */
 type BadgeTone = Exclude<SemanticTone, "critical">;
@@ -87,7 +91,13 @@ export const equipmentColumns: ColumnDef<EquipmentListRow>[] = [
     sortingFn: nameSort,
     cell: ({ row }) => (
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-fg">{row.original.name}</span>
+        <Link
+          to={`/equipment/${row.original.equipmentId}`}
+          className={`${CELL_LINK} truncate text-fg`}
+          aria-label={`View ${row.original.name} detail`}
+        >
+          {row.original.name}
+        </Link>
         <EntityIdentifier value={row.original.equipmentId} size="sm" />
       </span>
     ),

@@ -208,6 +208,19 @@ const EquipmentPage = lazy(() =>
   ),
 );
 
+/**
+ * Equipment Detail — a read-only detail of ONE stored fictional equipment item at
+ * the dynamic `/equipment/:equipmentId`, with URL-driven Overview / Maintenance
+ * tabs. **Code-split**; it reuses no TanStack/Recharts and carries no RHF/Zod. It is
+ * registered AFTER the static `/equipment` (a FEATURE_ROUTES entry) so the list is
+ * never captured dynamically.
+ */
+const EquipmentDetailsPage = lazy(() =>
+  import("../../features/equipment/detail/components/EquipmentDetailsPage.js").then(
+    (m) => ({ default: m.EquipmentDetailsPage }),
+  ),
+);
+
 const ResultsPage = lazy(() =>
   import("../../features/results/list/components/ResultsPage.js").then((m) => ({
     default: m.ResultsPage,
@@ -488,6 +501,19 @@ export function AppRoutes() {
           element={
             <Suspense fallback={<ShellRouteFallback label="Loading QC run…" />}>
               <QualityControlRunDetailsPage />
+            </Suspense>
+          }
+        />
+        {/* Equipment Detail — the dynamic 2-segment route. The exact `/equipment`
+            registry is a FEATURE_ROUTES entry (rendered via the NAV_ITEMS map
+            below); this dynamic child never captures it. */}
+        <Route
+          path="equipment/:equipmentId"
+          element={
+            <Suspense
+              fallback={<ShellRouteFallback label="Loading equipment…" />}
+            >
+              <EquipmentDetailsPage />
             </Suspense>
           }
         />

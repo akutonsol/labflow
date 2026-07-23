@@ -74,14 +74,24 @@ describe("equipment registry — route & shell", () => {
 });
 
 describe("equipment registry — table", () => {
-  it("renders all 8 equipment with an accessible caption; no detail links yet", () => {
+  it("renders all 8 equipment; the name links to detail; rows are not clickable", () => {
     renderEquip();
     expect(
       screen.getByRole("table", { name: /Equipment registry/i }),
     ).toBeInTheDocument();
     expect(bodyEquipIds().length).toBe(8);
-    // Equipment Detail route is not built yet — the table exposes no links.
-    expect(within(table()).queryAllByRole("link")).toHaveLength(0);
+    // The equipment name is a descriptive Link to its detail route (one per row).
+    const detailLinks = within(table())
+      .getAllByRole("link")
+      .filter((a) => a.getAttribute("href")?.startsWith("/equipment/"));
+    expect(detailLinks.length).toBe(8);
+    expect(detailLinks[0]).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/equipment\/EQP-DEMO-/),
+    );
+    // Rows themselves are not wrapped in a link (only the name cell links).
+    for (const tr of within(table()).getAllByRole("row"))
+      expect(tr.closest("a")).toBeNull();
   });
 
   it("shows stored maintenance context including a verbatim stored 'overdue' status", () => {

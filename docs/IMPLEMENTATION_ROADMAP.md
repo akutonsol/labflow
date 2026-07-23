@@ -346,6 +346,27 @@ priority&kind`; search excludes the result payload), a stored-status summary (si
   breadcrumb-placeholder test moved to `/inventory`. Code-split (~5 kB gzip), reuses the shared
   `data` (TanStack) chunk, no Recharts/RHF/Zod/telemetry. Equipment Detail (+ maintenance tab) not
   yet built. See CUSTOMIZATION.md "Equipment Registry".
+- **8B — Equipment Detail (done):** a **read-only** detail of ONE stored fictional equipment item at
+  the dynamic, lazy `/equipment/:equipmentId` with URL-driven **Overview** / **Maintenance** tabs. It
+  connects to no instrument, calculates no readiness/uptime/utilization, and performs no maintenance
+  action. A `found`/`not-found` lookup renders "Equipment not found" for an unknown id (never
+  fabricated); a broken required relationship throws `EquipmentDetailModelError` (caught → "Equipment
+  details are unavailable"). **Overview:** identity, placement, maintenance context (stored
+  `lastMaintenanceAt`/`nextMaintenanceAt` verbatim — no due/overdue conclusion — + a tab switch), QC
+  context (stored run count + stored-status distribution + attention + latest run), work context
+  (stored count + distribution + active). **Maintenance:** every stored `MaintenanceRecord` (newest
+  first) with type + **stored** status ("Stored status", `overdue` verbatim) + dates + notes +
+  performer (name/role only from a stored `performedById`), plus a `MaintenanceTimeline` deriving
+  Scheduled/Completed events from stored dates only (no "Started" — the schema has no start
+  timestamp; documented) with a "not an audit log or live service record" caveat. Date/status
+  independence is tested (old date derives no overdue; maintenance `overdue` leaves equipment status
+  unchanged; equipment dates are stored, not recomputed). `lastCommunicationAt` is **not** surfaced.
+  Entry points: the Registry equipment-name Link + optional route-string links from QC Run Detail and
+  Work-item Detail (no cross-feature imports; their models/tests unchanged). `EQUIPMENT_ATTENTION_
+STATUSES`/`ACTIVE_WORK_ITEM_STATUSES`/`QC_ATTENTION_STATUSES` were extracted to `equipment/shared`.
+  **No** patient/order/specimen/result-value data; **no** control/maintenance actions; no side
+  effects. Code-split (~5 kB gzip), no TanStack/Recharts/RHF/Zod/telemetry. **Equipment module
+  complete** (8A · 8B). See CUSTOMIZATION.md "Equipment Detail".
 
 ### Phase 8 — Inventory
 

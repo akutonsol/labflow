@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { WorkflowStatusBadge } from "../../../../components/status/index.js";
 import {
   EntityIdentifier,
@@ -104,7 +105,13 @@ export function QualityControlRunRelationships({
               term: "Equipment",
               children: (
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-fg">{equipment.name}</span>
+                  <Link
+                    to={`/equipment/${equipment.equipmentId}`}
+                    className="w-fit rounded-sm text-fg underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={`View ${equipment.name} equipment detail`}
+                  >
+                    {equipment.name}
+                  </Link>
                   <EntityIdentifier value={equipment.equipmentId} size="sm" />
                 </span>
               ),

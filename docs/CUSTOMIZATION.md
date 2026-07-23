@@ -1373,6 +1373,60 @@ state, and calculates no readiness/uptime/utilization.
 > stored-status rule, attention set, count derivation, sorting/filter logic, and disclaimers
 > untouched.
 
+## Equipment Detail (`/equipment/:equipmentId`)
+
+A **read-only** detail of ONE stored fictional equipment item with URL-driven Overview /
+Maintenance tabs. It connects to no instrument, calculates no readiness, and performs no
+maintenance action.
+
+| Concern                 | File                                                                       |
+| ----------------------- | -------------------------------------------------------------------------- |
+| Shared status source    | `src/features/equipment/shared/equipmentStatus.ts`                         |
+| Lookup + builder        | `src/features/equipment/detail/model/buildEquipmentDetailModel.ts`         |
+| Maintenance activity    | `src/features/equipment/detail/model/maintenanceActivity.ts`               |
+| Demo adapter            | `src/features/equipment/detail/model/demoAdapter.ts`                       |
+| Page (+ tabs/not-found) | `src/features/equipment/detail/components/EquipmentDetailsPage.tsx`        |
+| Route                   | `src/app/router/AppRoutes.tsx` (`/equipment/:equipmentId`, after the list) |
+
+- **Route order + entry points.** Registered after the static `/equipment`. The Registry's
+  equipment name links here (rows stay non-clickable). Two optional navigation-only links point
+  here from where equipment already appears — QC Run Detail and Work-item Detail — as plain route
+  strings (no cross-feature imports; those features' models/tests are unchanged). To add a future
+  per-equipment link elsewhere, point a `Link` at `/equipment/${equipmentId}`.
+- **Tabs.** `?tab=overview` (default, omitted) / `?tab=maintenance`; invalid → Overview; unrelated
+  params preserved; back/forward restores. One tablist via the shared `Tabs` (ARIA + keyboard).
+- **Lookup, never fabrication.** `buildEquipmentDetailLookup` returns `found`/`not-found`; an unknown
+  id renders "Equipment not found". A broken required relationship throws
+  `EquipmentDetailModelError` (caught → "Equipment details are unavailable"). Maintenance/QC/work may
+  be empty.
+- **Stored dates, independent of status.** `lastMaintenanceAt`/`nextMaintenanceAt` are the stored
+  equipment fields shown verbatim (never recomputed from records or compared to the clock); each
+  maintenance record's status is stored (a stored `overdue` shown verbatim, labelled "Stored
+  status"). Do **not** compute overdue/due-soon/days-until or surface `lastCommunicationAt` as a live
+  indicator. Do not add readiness/uptime/utilization.
+- **Maintenance activity.** `deriveMaintenanceActivity` emits Scheduled/Completed events from stored
+  dates only — no "Started" (the schema has no start timestamp) and no `overdue` event. It is a
+  presentation over stored timestamps — **not an audit log or live service record** (caveat shown).
+  If a future schema adds a `startedAt`, add a Started event there.
+- **Staff wording.** The performer is projected only from a stored `performedById`/
+  `performedByDisplay` (name + role, "stored maintenance context") — never "certified/authorized/
+  approved by", "responsible engineer", or "currently assigned"; no contacts/bio/schedule.
+- **Where real instrument/maintenance services belong.** Reimplement `equipmentDetailSource()` in
+  `detail/model/demoAdapter.ts` from governed endpoints; keep calling `buildEquipmentDetailLookup`.
+  Instrument connect/disconnect/restart/lockout, calibration, maintenance scheduling/start/complete/
+  cancel, status changes, telemetry, and readiness/uptime computation are separate governed services
+  — never this adapter or these components.
+
+> **Example prompt for an AI assistant:** _"Connect the LabFlow Equipment Detail feature to governed
+> equipment, maintenance, QC-run, work-item, department, facility, and staff APIs. Preserve canonical
+> stored statuses, accessible URL-driven tabs, stored-only maintenance dates, explicit missing
+> states, privacy-conscious staff projection, and deterministic maintenance history. Replace only the
+> demo adapter. Do not infer readiness, calculate overdue maintenance or uptime, connect to
+> instruments, change equipment state, or add scheduling/calibration/service actions unless
+> separately specified, operationally governed, authorized, secured, validated, tested, monitored,
+> and documented."_ → reimplement `equipmentDetailSource()` in `detail/model/demoAdapter.ts`; leave
+> the lookup, stored-only projection, maintenance activity, and disclaimers untouched.
+
 ## Navigation & routing
 
 The navigation information architecture lives in one typed file:
